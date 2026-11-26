@@ -21,6 +21,8 @@ const reviewedShapes = [
     { colors: ["BLUE"], ram: { BLUE: 2 }, tags: ["Corpo", "Merc"], power: 8, keywords: ["GO_SOLO"] },
     { colors: ["GREEN"], ram: { GREEN: 2 }, tags: ["Arasaka", "Corpo"], power: 7, keywords: ["GO_SOLO", "BLOCKER"] }
 ];
+const ROYCE_SHAPE = canonicalSerialize({ colors: ["RED"], ram: { RED: 2 }, tags: ["Maelstrom", "Ganger"], cost: { kind: "EDDIES", amount: 6 }, power: 6, sell: true,
+    mechanics: { keywords: ["GO_SOLO"], abilities: [], modifiers: [{ kind: "POWER_PER_EQUIPPED_GEAR_DURING_OWN_TURN", amount: 2 }] } });
 export function supportsFieldLegend(card: DeepReadonly<CardRevisionSnapshot> | undefined, context: EngineContext) {
     const m = card?.mechanics, policy = context.content.ruleset.gameplay?.turnSlice;
     if (hasCallTrashProgram(card)) return supportsCallTrashProgram(card, context); // Batch V73: its {Go Solo} shares the field-Legend lifecycle.
@@ -44,6 +46,13 @@ export function supportsFieldLegend(card: DeepReadonly<CardRevisionSnapshot> | u
     if (card?.type === "LEGEND" && card.execution?.scope === "COMBAT_TRIGGERS_V1" && hasLegendStealTrigger(card)) return supportsLegendStealTrigger(card, context);
     // Batch V41: likewise the Go Solo Legend with an {Attack} reveal for power.
     if (card?.type === "LEGEND" && card.execution?.scope === "COMBAT_TRIGGERS_V1" && hasLegendRevealEffect(card)) return supportsLegendReveal(card, context);
+    // Audit fix (2026-11-26): Royce: Psycho on the Edge, a Demo-admitted Go Solo Legend whose printed {Go Solo} was never offered. His
+    // complete shape is pinned literally; his "+2 power per equipped Gear during your turn" keeps applying on the field (characteristics.ts).
+    if (card?.type === "LEGEND" && card.execution?.scope === "NONCOMBAT_SLICE_V1" && card.execution.status === "SUPPORTED" && canonicalSerialize({ colors: card.colors, ram: card.ram, tags: card.tags, cost: card.printedCost, power: card.power, sell: card.sellProfile.allowed, mechanics: card.mechanics }) === ROYCE_SHAPE) {
+        if (!fieldLegendsEnabled(context) || !turnSliceAllows(policy, "cardPlay") || !turnSliceAllows(policy, "gear") || !turnSliceAllows(policy, "combat") || !turnSliceAllows(policy, "react") || !turnSliceAllows(policy, "combatResolution") || !card.provenance.reviewed)
+            return failure("UNSUPPORTED_FIELD_LEGEND", "The pinned per-Gear Go Solo Legend requires the field-Legend policy");
+        return success(null);
+    }
     if (!fieldLegendsEnabled(context) || !turnSliceAllows(policy, "cardPlay") || !turnSliceAllows(policy, "gear") || !turnSliceAllows(policy, "combat") || !turnSliceAllows(policy, "react") || !turnSliceAllows(policy, "combatResolution") || !card?.provenance.reviewed || card.execution?.scope !== "FIELD_LEGENDS_V1" || card.execution.status !== "SUPPORTED" || card.type !== "LEGEND" || card.printedCost.kind !== "EDDIES" || card.printedCost.amount !== 5 || card.power === undefined || !card.sellProfile.allowed || card.keywords.length || !m || m.equip || m.abilities.length || m.modifiers.length || m.restrictions?.length || !reviewedShapes.some(shape => canonicalSerialize(shape) === canonicalSerialize({ colors: card.colors, ram: card.ram, tags: card.tags, power: card.power, keywords: m.keywords })))
         return failure("UNSUPPORTED_FIELD_LEGEND", "Complete reviewed cost5 Go Solo Legend variant (Blue RAM2 Corpo/Merc power8, or Green RAM2 Arasaka/Corpo power7 with printed Blocker) and explicit field-Legend policy required");
     return success(null);

@@ -19,7 +19,9 @@ export function effectStealTargets(state: GameState, context: EngineContext): Gi
     const current = state.resolution.current, t = current?.trigger, subjectId = t?.kind === "DELAYED_FIGHT_OUTCOME" || t?.kind === "WHEN_GIG_STOLEN" && current?.effect.kind === "STEAL_GIG" && current.effect.valueNotSharedByFriendly ? t.subjectId : undefined, subject = subjectId ? state.objects.cards[subjectId] : undefined;
     if (current?.effect.kind !== "STEAL_GIG" || !subject || subject.face !== "UP" || subject.zone.zone !== "BATTLEFIELD" || subject.controllerId !== current.controllerId || !effectiveCardTypes(state, subject.id, context).includes("UNIT")) return [];
     const power = effectivePower(state, subject.id, context), rival = state.match.playerOrder.find(p => p !== current.controllerId);
-    if (power === null || !rival || reducedAllowance(state, subject.id, getGigStealAllowance(power, context)) < 1) return []; // Batch V57: less any reduction.
+    // Batch V57: less any reduction. Audit fix (2026-11-26): an effect steals its own fixed count (1), so the reduction comes off that count,
+    // not off the subject's power-based attack allowance.
+    if (power === null || !rival || getGigStealAllowance(power, context) < 1 || reducedAllowance(state, subject.id, current.effect.count) < 1) return [];
     const friendly = new Set(Object.values(state.objects.gigs).filter(g => g.controllerId === current.controllerId && g.location.zone === "GIGS" && g.roll.kind === "ROLLED").map(g => g.roll.kind === "ROLLED" ? g.roll.currentValue : 0));
     return stealableGigsFor(state, context, rival, subject.id).filter(g => !(current.effect.kind === "STEAL_GIG" && current.effect.valueNotSharedByFriendly) || g.roll.kind === "ROLLED" && !friendly.has(g.roll.currentValue)).map(g => g.id).sort();
 }

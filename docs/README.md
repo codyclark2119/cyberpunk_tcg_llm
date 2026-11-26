@@ -152,6 +152,12 @@ were recorded in their pull requests (#4, #7, #8); later batches have documents 
 | V7 (2026-11-15) | Royce: Don't Call Me Simon, Wild in the Streets, Delamain: Rideshare AI | [shared defeat filter and exact pin table](api-admission-batch-v7.md); coverage 42/151 |
 | V6 (2026-09-22) | Trust No One | [contract and executable slice](api-admission-batch-v6.md), [baseline verification](api-admission-batch-v6-verification.md) |
 
+## Engine card audit
+
+| Date | Document |
+| --- | --- |
+| 2026-11-26 | [Engine card audit and fixes: scopes 1 and 2](engine-card-audit-2026-11.md) |
+
 ## Demo format and self-play
 
 | Date | Document |
