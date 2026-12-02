@@ -13,6 +13,7 @@ import { triggersEnabled } from "./trigger-support";
 import { firstAttackHistoryEnabled } from "./first-attack-support";
 import { initialFirstAttackHistory } from "./first-attack-history";
 import { programPlayHistoryEnabled } from "./restriction-support";
+import { supportsFieldLegend } from "./field-legend-support";
 
 const Slug = z.string().min(1);
 const Readiness = z.enum(["READY", "SPENT"]);
@@ -50,9 +51,12 @@ export function composeScenario(input: unknown, context: EngineContext): Result<
         if (!r) return { code: "UNKNOWN_CARD", message: `${slug} is not in the content bundle`, path };
         return ok(r.type) ? null : { code: "WRONG_CARD_TYPE", message: `${slug} is a ${r.type}, not ${want}`, path };
     };
+    const fieldLegend = (slug: string) => { const r = revisionOf(slug); return r?.type === "LEGEND" && r.mechanics.keywords.includes("GO_SOLO") && supportsFieldLegend(r, context).ok; };
     for (const [seat, p] of sc.players.entries()) {
         const at = `players[${seat}]`, checks: (Issue | null)[] = [];
-        p.field.forEach((u, i) => { checks.push(typed(u.card, `${at}.field[${i}].card`, t => t === "UNIT", "a Unit")); (u.gear ?? []).forEach((g, j) => checks.push(typed(g, `${at}.field[${i}].gear[${j}]`, t => t === "GEAR", "a Gear"))); });
+        // A Legend with engine-supported {Go Solo} may stand on the field as a gone-solo Unit (it could have been played there); it
+        // counts as one of the player's three deck Legends.
+        p.field.forEach((u, i) => { checks.push(fieldLegend(u.card) ? null : typed(u.card, `${at}.field[${i}].card`, t => t === "UNIT", "a Unit")); (u.gear ?? []).forEach((g, j) => checks.push(typed(g, `${at}.field[${i}].gear[${j}]`, t => t === "GEAR", "a Gear"))); });
         p.legends.forEach((l, i) => { checks.push(typed(l.card, `${at}.legends[${i}].card`, t => t === "LEGEND", "a Legend")); (l.gear ?? []).forEach((g, j) => checks.push(typed(g, `${at}.legends[${i}].gear[${j}]`, t => t === "GEAR", "a Gear"))); });
         for (const zone of ["hand", "trash", "deck"] as const) p[zone].forEach((slug, i) => checks.push(typed(slug, `${at}.${zone}[${i}]`, t => t !== "LEGEND", "a main-deck card")));
         // Only a face-up Legend hosts Gear in the Legends area (validateGearAttachments).
@@ -73,8 +77,9 @@ export function composeScenario(input: unknown, context: EngineContext): Result<
     if (!format) return reject("UNSUPPORTED_FORMAT", "Scenarios require the CONSTRUCTED format policy");
     const fillers: string[][] = [], eddieCards: string[][] = [];
     for (const [seat, p] of sc.players.entries()) {
-        const main = [...p.field.flatMap(u => [u.card, ...(u.gear ?? [])]), ...p.legends.flatMap(l => l.gear ?? []), ...p.hand, ...p.trash, ...p.deck];
-        const legends = p.legends.map(l => revisionOf(l.card)!), counts = new Map<string, number>();
+        const soloed = p.field.filter(u => fieldLegend(u.card)).map(u => u.card), deckLegends = [...p.legends.map(l => l.card), ...soloed];
+        const main = [...p.field.flatMap(u => [...(fieldLegend(u.card) ? [] : [u.card]), ...(u.gear ?? [])]), ...p.legends.flatMap(l => l.gear ?? []), ...p.hand, ...p.trash, ...p.deck];
+        const legends = deckLegends.map(slug => revisionOf(slug)!), counts = new Map<string, number>();
         for (const slug of main) counts.set(slug, (counts.get(slug) ?? 0) + 1);
         const fits = (c: (typeof content.cards)[number]) => c.type !== "LEGEND" && c.colors.every(color => color === "NEUTRAL" || (c.ram?.[color] ?? 0) <= legends.reduce((n, l) => n + (l.ram?.[color] ?? 0), 0));
         const plain = (c: (typeof content.cards)[number]) => !c.mechanics.abilities.length && !c.mechanics.modifiers.length && !c.mechanics.keywords.length && !c.mechanics.restrictions?.length && !c.mechanics.equip;
@@ -84,7 +89,7 @@ export function composeScenario(input: unknown, context: EngineContext): Result<
         take(eddies, p.eddies.ready + p.eddies.spent, c => c.sellProfile.allowed && c.sellProfile.baseEddieValue === 1);
         if (eddies.length < p.eddies.ready + p.eddies.spent) return reject("INVALID_DECK", "Too few sellable 1-value cards fit this deck to stand for its Eddies", `players[${seat}].eddies`);
         take(fill, Math.max(0, format.mainDeck.min - main.length - eddies.length), () => true);
-        const deck = DeckSchema.safeParse({ name: "Scenario", legends: p.legends.map(l => l.card), cards: [...counts].map(([cardId, quantity]) => ({ cardId, quantity })) });
+        const deck = DeckSchema.safeParse({ name: "Scenario", legends: deckLegends, cards: [...counts].map(([cardId, quantity]) => ({ cardId, quantity })) });
         const legal = deck.success ? validateDeck(deck.data, content.cards as Parameters<typeof validateDeck>[1], content.ruleset as Parameters<typeof validateDeck>[2]) : null;
         if (!legal?.legal) return reject("INVALID_DECK", legal ? legal.issues.filter(i => i.severity === "error").map(i => i.message).join("; ") : "Not a deck", `players[${seat}]`);
         fillers.push(fill); eddieCards.push(eddies);
@@ -106,6 +111,8 @@ export function composeScenario(input: unknown, context: EngineContext): Result<
         // and field[i] is field slot i; attached Gear shares its host's zone (4.12) and follows all hosts.
         const legendIds = p.legends.map(l => add(l.card, "LEGENDS", l.face, l.readiness));
         const unitIds = p.field.map(u => add(u.card, "BATTLEFIELD", "UP", u.readiness));
+        // A gone-solo Legend carries the GO_SOLO status its entry gives it (card-movement.ts); scenarios start with no LAG.
+        p.field.forEach((u, i) => { if (fieldLegend(u.card)) (cards[unitIds[i]] as { statuses: string[] }).statuses = ["GO_SOLO"]; });
         const equip = (hostId: string, zone: string, gear: string[] = []) => { (cards[hostId] as { attachments: string[] }).attachments = gear.map(g => add(g, zone, "UP", "READY")); };
         p.legends.forEach((l, i) => equip(legendIds[i], "LEGENDS", l.gear));
         p.field.forEach((u, i) => equip(unitIds[i], "BATTLEFIELD", u.gear));

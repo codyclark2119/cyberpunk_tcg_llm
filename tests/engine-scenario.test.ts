@@ -141,3 +141,24 @@ test("a field MaxTac: Suppression Team observes for both seats", () => {
     ] });
     for (const player of s.match.playerOrder) assert.ok(observe(s, player, context).ok);
 });
+
+test("a Legend with supported Go Solo may stand on the field as a gone-solo Unit and counts as a deck Legend", () => {
+    const s = compose(scenario(x => {
+        x.players[1].legends = x.players[1].legends.filter(l => l.card !== "v-corporate-exile");
+        x.players[1].field.push({ card: "v-corporate-exile", readiness: "SPENT" });
+    }));
+    const seat1 = SCENARIO_PLAYERS[1], v = s.players[seat1].zones.BATTLEFIELD.find(id => s.objects.cards[id].cardId === "v-corporate-exile")!;
+    assert.ok(v);
+    assert.equal(s.players[seat1].zones.LEGENDS.length, 2);
+    assert.equal(s.objects.cards[v].face, "UP");
+    assert.deepEqual(s.objects.cards[v].statuses, ["GO_SOLO"]);
+    assert.equal(s.objects.cards[v].readiness, "SPENT");
+    assert.ok(validateState(s, context).ok);
+});
+
+test("a Legend without supported Go Solo is still refused on the field", () => {
+    refused(scenario(x => {
+        x.players[1].legends = x.players[1].legends.filter(l => l.card !== "viktor-vektor-sit-down-and-relax");
+        x.players[1].field.push({ card: "viktor-vektor-sit-down-and-relax", readiness: "READY" });
+    }), "WRONG_CARD_TYPE", "players[1].field[1].card");
+});

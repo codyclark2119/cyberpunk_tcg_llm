@@ -34,3 +34,12 @@ Regression tests: `tests/audit-fixes-scope2.test.ts` (each fails on the previous
   DASH) need new card revisions, since reviewed revisions are never edited in place; pending a decision.
 - Trigger timing (Called Legend {Call}, Satori's "wins a fight" order, rule 10.14.1 group order, Lizzy's in-effect play),
   hidden-information leaks (Mother of Daemons offer, V57/V58 observations) and the unruled readings are later scopes.
+
+## Scenario field Legends (2026-12-02, engine 0.4.101-scenario-field-legends)
+
+Cody's ruling: a Legend with {Go Solo} may legitimately be on the field as a Unit, because it could have been played there.
+`composeScenario` (`packages/engine/src/scenario.ts`, described in [engine-scenario-2026-11-21.md](engine-scenario-2026-11-21.md))
+now accepts such a Legend in a `field` entry, with the same `{card, readiness, gear?}` shape. The engine must support its
+field entry (`supportsFieldLegend`). It is placed face up on the field with the `GO_SOLO` status and counts as one of the
+player's three deck Legends, so `legends` lists only the other two; the unique-Legend and RAM rules apply across both lists.
+A Legend without supported {Go Solo} in `field` is still `WRONG_CARD_TYPE`. Tests: `tests/engine-scenario.test.ts`.
