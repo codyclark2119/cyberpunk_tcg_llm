@@ -6,8 +6,8 @@
     "manifest": {
       "schemaVersion": 1,
       "engine": {
-        "version": "0.4.99-audit-fixes-scope1",
-        "artifactHash": "33a703b3cba46e440619e1e5576e1692ae1ab23bfe3af30b1700ba34283c9a77"
+        "version": "0.4.100-audit-fixes-scope2",
+        "artifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293"
       },
       "ruleset": {
         "id": "beta",
@@ -102,7 +102,7 @@
         }
       ]
     },
-    "manifestHash": "d24141ae7d06eaf2068ae852752de4d48f9107bfe92e665ba10c848eb5a3353b",
+    "manifestHash": "1c03b054cfada8fafb1fc95ee86915f6e3a5404642be4f443ad4fe9632486036",
     "ruleset": {
       "id": "beta",
       "version": "turn-slice-1",
@@ -1288,9 +1288,9 @@
         "rulesetId": "beta",
         "rulesetVersion": "turn-slice-1",
         "rulesetHash": "09d828304bbf52612051c02a4d89172f5b9670ece545c5038330ed834dd222e0",
-        "contentManifestHash": "d24141ae7d06eaf2068ae852752de4d48f9107bfe92e665ba10c848eb5a3353b",
-        "engineVersion": "0.4.99-audit-fixes-scope1",
-        "engineArtifactHash": "33a703b3cba46e440619e1e5576e1692ae1ab23bfe3af30b1700ba34283c9a77",
+        "contentManifestHash": "1c03b054cfada8fafb1fc95ee86915f6e3a5404642be4f443ad4fe9632486036",
+        "engineVersion": "0.4.100-audit-fixes-scope2",
+        "engineArtifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293",
         "cards": [
           {
             "cardId": "dev-legend-blue",
@@ -3485,27 +3485,15 @@
           "gigInstanceId": "p0-D8"
         }
       },
-      "actionId": "662493b5f588192705163a2799b7fb0f9e0b46d2575c11e38d3681f6d7556b00",
+      "actionId": "1aa373ffda55ae1581f40cc18549871d2f53af104cf6d0b02811331d52d0486f",
       "legalActions": [
-        {
-          "actorId": "00000000-0000-4000-8000-000000000001",
-          "action": {
-            "kind": "ROLL_GIG",
-            "gigInstanceId": "p0-D12"
-          },
-          "actionId": "3023e842847a0099eba15e323a9d91683f75a5b0738bb042e8d1496ae7861333",
-          "descriptor": {
-            "kind": "ROLL_GIG",
-            "label": "Roll D12"
-          }
-        },
         {
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
             "kind": "ROLL_GIG",
             "gigInstanceId": "p0-D8"
           },
-          "actionId": "662493b5f588192705163a2799b7fb0f9e0b46d2575c11e38d3681f6d7556b00",
+          "actionId": "1aa373ffda55ae1581f40cc18549871d2f53af104cf6d0b02811331d52d0486f",
           "descriptor": {
             "kind": "ROLL_GIG",
             "label": "Roll D8"
@@ -3515,12 +3503,12 @@
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
             "kind": "ROLL_GIG",
-            "gigInstanceId": "p0-D4"
+            "gigInstanceId": "p0-D6"
           },
-          "actionId": "ce9efb8cb1604073de4bef0c5615d0474a55d2f8b7ca7381f67e8b2188ba48ed",
+          "actionId": "73fb2818cf31fb3f23c0338b23e6f90c2d43e18aa566333a81398da0be0de8a0",
           "descriptor": {
             "kind": "ROLL_GIG",
-            "label": "Roll D4"
+            "label": "Roll D6"
           }
         },
         {
@@ -3529,7 +3517,7 @@
             "kind": "ROLL_GIG",
             "gigInstanceId": "p0-D10"
           },
-          "actionId": "d55178ed7992085965969b9a834f6d6fe79346547c959e472def0847880c957b",
+          "actionId": "81379ff40357bc69f51df41e4e7cc69533011b5e6b6905aa3b0edb9e78c10a1c",
           "descriptor": {
             "kind": "ROLL_GIG",
             "label": "Roll D10"
@@ -3539,12 +3527,24 @@
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
             "kind": "ROLL_GIG",
-            "gigInstanceId": "p0-D6"
+            "gigInstanceId": "p0-D4"
           },
-          "actionId": "fbba992e3ae265970deab5ed84f0a40cb6a20b5a93731529f24ce8435bdb9e94",
+          "actionId": "8966c8f49d10e538fc7658863f812086f5be4078e44444fa5ef4f51e0a7fcd0b",
           "descriptor": {
             "kind": "ROLL_GIG",
-            "label": "Roll D6"
+            "label": "Roll D4"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000001",
+          "action": {
+            "kind": "ROLL_GIG",
+            "gigInstanceId": "p0-D12"
+          },
+          "actionId": "e6e54e5e13e18622131515a1441c478f9c0111b3893e0c5d446ce1c382356343",
+          "descriptor": {
+            "kind": "ROLL_GIG",
+            "label": "Roll D12"
           }
         }
       ],
@@ -3899,8 +3899,8 @@
           }
         }
       ],
-      "stateHash": "1326e70bfe6af0cdc75db1de20f0a8554c888275a58130ff054289ab65027b11",
-      "positionHash": "14437136842df4d8ab52fa286018ef86190f8ffb1b1fb19c9c66bf2a3de372e8",
+      "stateHash": "488fb7c89c7137459b41daf62303a075d96651fe590e8e9ecd719b1cb84f2880",
+      "positionHash": "414a74d531b381256c3d5ba25270c8d6fb6b41798d9b0ef280127a3a0959f891",
       "observationHash": "c385c62d01bf4b1787d16808181b7c0b6114f71b855973575134fcf6700c8869",
       "step": "MAIN"
     },
@@ -3913,15 +3913,27 @@
           "cardInstanceId": "p0-c10"
         }
       },
-      "actionId": "4ff65355a25233868e7454dcccf9d68a5f2675631ca8f8382a66f483cc227228",
+      "actionId": "b6ea77ffb6540dadc433ae9f0e39e4b7ad8b0ca60c7276d05184d314bdf130c0",
       "legalActions": [
+        {
+          "actorId": "00000000-0000-4000-8000-000000000001",
+          "action": {
+            "kind": "CALL_LEGEND",
+            "cardInstanceId": "p0-c0"
+          },
+          "actionId": "47ef3bb7418dd2b254fa396f0b2b22868bc517263b99c60bb5939a507414d831",
+          "descriptor": {
+            "kind": "CALL_LEGEND",
+            "label": "Call face-down Legend 3"
+          }
+        },
         {
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
             "kind": "SELL_CARD",
             "cardInstanceId": "p0-c41"
           },
-          "actionId": "20a59583d312e07f996060f8eefe5ea89832050bcc96bdfca7180f8b6f9ff65f",
+          "actionId": "623c28ae3f9a5bbfd0e37d6ea4429b53d7eb661b73ac06b428a180fd6bd67ed3",
           "descriptor": {
             "kind": "SELL_CARD",
             "label": "Sell Slice Card 12"
@@ -3930,9 +3942,45 @@
         {
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
+            "kind": "CALL_LEGEND",
+            "cardInstanceId": "p0-c2"
+          },
+          "actionId": "8637d425c69bcd23588ce30893ec9323af3a6a09286d3098b320ae7667de2137",
+          "descriptor": {
+            "kind": "CALL_LEGEND",
+            "label": "Call face-down Legend 1"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000001",
+          "action": {
+            "kind": "CALL_LEGEND",
+            "cardInstanceId": "p0-c1"
+          },
+          "actionId": "932fb7a2b1b4d32f87865bc7468d813f2a7075de1b927df8339f218b705e2632",
+          "descriptor": {
+            "kind": "CALL_LEGEND",
+            "label": "Call face-down Legend 2"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000001",
+          "action": {
+            "kind": "SELL_CARD",
+            "cardInstanceId": "p0-c24"
+          },
+          "actionId": "96769e5b03c907723582df7aabd5069801e4f362af61daff4c85ee4498aa35d0",
+          "descriptor": {
+            "kind": "SELL_CARD",
+            "label": "Sell Slice Card 7"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000001",
+          "action": {
             "kind": "END_TURN"
           },
-          "actionId": "2b982a340f534cedf13feba2dc4dc8565b52e1a187145b56fca868bb24d8e3fc",
+          "actionId": "9b5b5b1c502cdd66492f2b8cc29bcfa2573ad36242a32d22a7f64a1af5ff4a02",
           "descriptor": {
             "kind": "END_TURN",
             "label": "END_TURN"
@@ -3944,7 +3992,7 @@
             "kind": "SELL_CARD",
             "cardInstanceId": "p0-c21"
           },
-          "actionId": "2de1af9222e04635e2785e3c2acbed507c525c2ac5afa4e7849c44ee40c47818",
+          "actionId": "a7671be3326d1e5eab20f72238fa05dbb687f25e7232dcc92108549c92975c99",
           "descriptor": {
             "kind": "SELL_CARD",
             "label": "Sell Slice Card 6"
@@ -3956,58 +4004,10 @@
             "kind": "SELL_CARD",
             "cardInstanceId": "p0-c10"
           },
-          "actionId": "4ff65355a25233868e7454dcccf9d68a5f2675631ca8f8382a66f483cc227228",
+          "actionId": "b6ea77ffb6540dadc433ae9f0e39e4b7ad8b0ca60c7276d05184d314bdf130c0",
           "descriptor": {
             "kind": "SELL_CARD",
             "label": "Sell Slice Card 2"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000001",
-          "action": {
-            "kind": "SELL_CARD",
-            "cardInstanceId": "p0-c11"
-          },
-          "actionId": "548ae6655ee1f4df023bedc0c594ce2c47256a263d244656a80f915c2bba02ce",
-          "descriptor": {
-            "kind": "SELL_CARD",
-            "label": "Sell Slice Card 2"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000001",
-          "action": {
-            "kind": "CALL_LEGEND",
-            "cardInstanceId": "p0-c0"
-          },
-          "actionId": "95a28ec221b4ee96d483fdf3bd7462ef8c5d86fbb1a7feb310787b24592f834f",
-          "descriptor": {
-            "kind": "CALL_LEGEND",
-            "label": "Call face-down Legend 3"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000001",
-          "action": {
-            "kind": "CALL_LEGEND",
-            "cardInstanceId": "p0-c1"
-          },
-          "actionId": "a6fe017cc7f6c8b7e8fb333a0aeddd00b183a663013374d8c86114e63721642c",
-          "descriptor": {
-            "kind": "CALL_LEGEND",
-            "label": "Call face-down Legend 2"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000001",
-          "action": {
-            "kind": "CALL_LEGEND",
-            "cardInstanceId": "p0-c2"
-          },
-          "actionId": "be2c248b72fada9c28a6e406854293115683375bd28801a77de393ce95dda379",
-          "descriptor": {
-            "kind": "CALL_LEGEND",
-            "label": "Call face-down Legend 1"
           }
         },
         {
@@ -4016,7 +4016,7 @@
             "kind": "SELL_CARD",
             "cardInstanceId": "p0-c18"
           },
-          "actionId": "e361a679191b9bd73780cb619af2a75514f16c52fc2419fd0f4438c38b5f9fd6",
+          "actionId": "bb835dd374735b192eada14ee21b2f28354afddb4b197f42226a55d3c461302f",
           "descriptor": {
             "kind": "SELL_CARD",
             "label": "Sell Slice Card 5"
@@ -4026,12 +4026,12 @@
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
             "kind": "SELL_CARD",
-            "cardInstanceId": "p0-c24"
+            "cardInstanceId": "p0-c11"
           },
-          "actionId": "e94743d3aceb87805598f588523edd7ac173641333f32d7b6b43bea3e48dde88",
+          "actionId": "e360e896c01c62852c95df2540b428e19f41576db222d3b68055ccb13cf1a8a5",
           "descriptor": {
             "kind": "SELL_CARD",
-            "label": "Sell Slice Card 7"
+            "label": "Sell Slice Card 2"
           }
         }
       ],
@@ -4387,8 +4387,8 @@
           }
         }
       ],
-      "stateHash": "f47bf005881d4cdb4debe85a53e8eed5fe2ad276f3f474e4d6e55b961fe4b11a",
-      "positionHash": "8eba04bd05ff0a393f0e91e346b131f837fb5d514646b817ed998e9dff3db970",
+      "stateHash": "81a3113bfd128abb73a872222fb7ade61a639aee086b46bae2950c2d0e403ca8",
+      "positionHash": "07f57792f42fef361f7f303d1d2e46acf230949c1e14c95f419831ab4b0ba83c",
       "observationHash": "fc0a9a86ddd2d18302b3f63bc37bff546114dadc86abe29c87aeaf6f39607540",
       "step": "MAIN"
     },
@@ -4401,38 +4401,15 @@
           "cardInstanceId": "p0-c0"
         }
       },
-      "actionId": "0cd15a0dd709a26f8be2cba07651fa36d6c66394edb8b6b49d1b04cb7a807425",
+      "actionId": "48e1dcbfb3a5b14a71dccd4a193545965baf23aac71cb2caeeeab2bf57ee9226",
       "legalActions": [
-        {
-          "actorId": "00000000-0000-4000-8000-000000000001",
-          "action": {
-            "kind": "CALL_LEGEND",
-            "cardInstanceId": "p0-c0"
-          },
-          "actionId": "0cd15a0dd709a26f8be2cba07651fa36d6c66394edb8b6b49d1b04cb7a807425",
-          "descriptor": {
-            "kind": "CALL_LEGEND",
-            "label": "Call face-down Legend 3"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000001",
-          "action": {
-            "kind": "END_TURN"
-          },
-          "actionId": "25d32adb30b150e5d0865ac75d40e0817ea65a8ab3e4ca7a2815c684fcc07d39",
-          "descriptor": {
-            "kind": "END_TURN",
-            "label": "END_TURN"
-          }
-        },
         {
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
             "kind": "CALL_LEGEND",
             "cardInstanceId": "p0-c2"
           },
-          "actionId": "808585395b3e4fbfbef1b64133cb875ca1faa704ca7bae7da9259fd996c25031",
+          "actionId": "47119881991047c92b24a7f6438b0482505a2370c55fc375d727b3d9a24b6348",
           "descriptor": {
             "kind": "CALL_LEGEND",
             "label": "Call face-down Legend 1"
@@ -4442,12 +4419,35 @@
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
             "kind": "CALL_LEGEND",
+            "cardInstanceId": "p0-c0"
+          },
+          "actionId": "48e1dcbfb3a5b14a71dccd4a193545965baf23aac71cb2caeeeab2bf57ee9226",
+          "descriptor": {
+            "kind": "CALL_LEGEND",
+            "label": "Call face-down Legend 3"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000001",
+          "action": {
+            "kind": "CALL_LEGEND",
             "cardInstanceId": "p0-c1"
           },
-          "actionId": "9e8fba7e3f0f2c5c2860344199bd74b262653612e57c35bb364ccc5f916d3b7e",
+          "actionId": "b17128fb4daadf13338a720b51d85c11ebec1f23b5a9f73f33fc85430485a6a1",
           "descriptor": {
             "kind": "CALL_LEGEND",
             "label": "Call face-down Legend 2"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000001",
+          "action": {
+            "kind": "END_TURN"
+          },
+          "actionId": "df6acc780cd2f05e8935b7c7150dc3111a5052dbdc82f6b445d261072173695c",
+          "descriptor": {
+            "kind": "END_TURN",
+            "label": "END_TURN"
           }
         }
       ],
@@ -4783,8 +4783,8 @@
           }
         }
       ],
-      "stateHash": "fc056776fd5cc8a3ffeaf3cef78e94eebe840dfb83adacc55d829f363bbb6f23",
-      "positionHash": "c273393a87db941431285b3940a7c683df46ee985e9f3b7b2563ee878ea1fa03",
+      "stateHash": "69e97dc8a8b431f382244353e0e16b233c1eec31ad24939d27079b2da7ab4a4c",
+      "positionHash": "80dd2836a761e1a1d7ab47b5d19c1510020322a408c384ec32816d0e3d5c373f",
       "observationHash": "9bb424bd93744fb126e93dbb3f9b11dde8b12f59d0ff4c3569f310528f10ae72",
       "step": "PAYMENT_SELECTION"
     },
@@ -4800,23 +4800,8 @@
           ]
         }
       },
-      "actionId": "40044dcf1f6c28458062ee1bb0944989d9d2517f8eb29c638cd48176d9bf86c8",
+      "actionId": "6250b0548b6349d0f84aace46d55dd846044cf3e570f4524a3b377c075ec45a8",
       "legalActions": [
-        {
-          "actorId": "00000000-0000-4000-8000-000000000001",
-          "action": {
-            "kind": "CHOOSE",
-            "choiceId": "9326e6ac69c3525534750c2a8a08746ea0b345762a95d6eab36374dfc9f7b8db",
-            "optionIndices": [
-              0
-            ]
-          },
-          "actionId": "0e4e75eaf67bdae40597f9d5914a590880d5b537aac315a7d4fcaeeac2ec0e41",
-          "descriptor": {
-            "kind": "CHOOSE",
-            "label": "Pay with legend 3"
-          }
-        },
         {
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
@@ -4826,10 +4811,25 @@
               1
             ]
           },
-          "actionId": "40044dcf1f6c28458062ee1bb0944989d9d2517f8eb29c638cd48176d9bf86c8",
+          "actionId": "6250b0548b6349d0f84aace46d55dd846044cf3e570f4524a3b377c075ec45a8",
           "descriptor": {
             "kind": "CHOOSE",
             "label": "Pay with eddie 1"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000001",
+          "action": {
+            "kind": "CHOOSE",
+            "choiceId": "9326e6ac69c3525534750c2a8a08746ea0b345762a95d6eab36374dfc9f7b8db",
+            "optionIndices": [
+              0
+            ]
+          },
+          "actionId": "8dc72adc4059bb9f80e0f9a34767dd9314baca9546be68ecac7cf162f3841c38",
+          "descriptor": {
+            "kind": "CHOOSE",
+            "label": "Pay with legend 3"
           }
         }
       ],
@@ -5227,8 +5227,8 @@
           }
         }
       ],
-      "stateHash": "bb37a37ccce33c38e093f2cda9a230d56b2dd532e2ee551d14fdc8833b0aab60",
-      "positionHash": "30f4d8fda4c6d43359c11cb13e72d4dd4b1b9c5367250eff5b1eb40db63878f0",
+      "stateHash": "a33229a7612dac3dd6567b0a87d606f6bf005318e64721550cb1e266c4dc0d14",
+      "positionHash": "e97180116a939d0e1d4dcb9eae167b7861f5815406405776cd3ff8e751ad5955",
       "observationHash": "86356b33fa5b1ed43596b63af49739792918650512656339d83b6a23cc3fd945",
       "step": "MAIN"
     },
@@ -5240,14 +5240,14 @@
           "kind": "END_TURN"
         }
       },
-      "actionId": "32e23aba4ba24c7d662b6796eb06b380c82342e3ed550c9401a19060b3df481f",
+      "actionId": "923aa02e077eaad34874cec4ac1d54e681ad63eb29b17f6b3fc2749da408dedc",
       "legalActions": [
         {
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
             "kind": "END_TURN"
           },
-          "actionId": "32e23aba4ba24c7d662b6796eb06b380c82342e3ed550c9401a19060b3df481f",
+          "actionId": "923aa02e077eaad34874cec4ac1d54e681ad63eb29b17f6b3fc2749da408dedc",
           "descriptor": {
             "kind": "END_TURN",
             "label": "END_TURN"
@@ -5663,8 +5663,8 @@
           }
         }
       ],
-      "stateHash": "bf2309f1c97e8f29c852f2eca01d96613073c1bb90bf75699b09f4536271b80d",
-      "positionHash": "5fd156c3f6fbc7dc584722f6495e6cbea6350e8b383d585ac5081f9cceeb0055",
+      "stateHash": "787ac7bf5b52cb63ad9e6fbc1aeeb7400bb788e06c9f34c3079c1eecce983f0b",
+      "positionHash": "6d326ae001bc633ffc9368c5f84ab409da552659b551eb6b9becbe8f8e95a0ac",
       "observationHash": "dd024744f160d71c656dffbaf3ffa1d294a3f48cce34853a0bd46e2f5a069c91",
       "step": "CHOOSE_GIG"
     },
@@ -5677,15 +5677,51 @@
           "gigInstanceId": "p1-D10"
         }
       },
-      "actionId": "21c116e900dcf0fd69867d9e5e063ee093bf798337fe0ca17fbdb4c6189cfc7e",
+      "actionId": "cc35c946cc0063ead0c70c11ce99f39d091b2e6db4e9ab50c3e233a92d5f1f27",
       "legalActions": [
+        {
+          "actorId": "00000000-0000-4000-8000-000000000004",
+          "action": {
+            "kind": "ROLL_GIG",
+            "gigInstanceId": "p1-D8"
+          },
+          "actionId": "1f8af34193ac0e14d3ca8e1dcf34b4da8f4029607fd2d29f79c88b95b2beaf04",
+          "descriptor": {
+            "kind": "ROLL_GIG",
+            "label": "Roll D8"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000004",
+          "action": {
+            "kind": "ROLL_GIG",
+            "gigInstanceId": "p1-D6"
+          },
+          "actionId": "229c7f0c2e9805581f318236d789a96a15012bfc629f95335da3f6349b32ca48",
+          "descriptor": {
+            "kind": "ROLL_GIG",
+            "label": "Roll D6"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000004",
+          "action": {
+            "kind": "ROLL_GIG",
+            "gigInstanceId": "p1-D4"
+          },
+          "actionId": "a2b05399587e50fab7e0e9ff0200bd23313d133410366362ab9368b767a951fa",
+          "descriptor": {
+            "kind": "ROLL_GIG",
+            "label": "Roll D4"
+          }
+        },
         {
           "actorId": "00000000-0000-4000-8000-000000000004",
           "action": {
             "kind": "ROLL_GIG",
             "gigInstanceId": "p1-D12"
           },
-          "actionId": "11ede9bd8c40a7dc5b02a8a725b9c97b977ee45b4f40d8362e14e16e6f21d439",
+          "actionId": "adbc2c13dcd5498ee3d60c3d2ff8f7b5676bb6be1a342452ffa3ccab41d5c8a0",
           "descriptor": {
             "kind": "ROLL_GIG",
             "label": "Roll D12"
@@ -5697,46 +5733,10 @@
             "kind": "ROLL_GIG",
             "gigInstanceId": "p1-D10"
           },
-          "actionId": "21c116e900dcf0fd69867d9e5e063ee093bf798337fe0ca17fbdb4c6189cfc7e",
+          "actionId": "cc35c946cc0063ead0c70c11ce99f39d091b2e6db4e9ab50c3e233a92d5f1f27",
           "descriptor": {
             "kind": "ROLL_GIG",
             "label": "Roll D10"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000004",
-          "action": {
-            "kind": "ROLL_GIG",
-            "gigInstanceId": "p1-D8"
-          },
-          "actionId": "5899d6952a3d43c8b0e69aa251013f7dabf4ff2d2b5aafff6da1f18b1a328aa9",
-          "descriptor": {
-            "kind": "ROLL_GIG",
-            "label": "Roll D8"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000004",
-          "action": {
-            "kind": "ROLL_GIG",
-            "gigInstanceId": "p1-D4"
-          },
-          "actionId": "8149819346c9325dbe4157b65b812c5ef1dabc164b7e0a6664a642e17d8a7fc5",
-          "descriptor": {
-            "kind": "ROLL_GIG",
-            "label": "Roll D4"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000004",
-          "action": {
-            "kind": "ROLL_GIG",
-            "gigInstanceId": "p1-D6"
-          },
-          "actionId": "d998f959d1a2c25701a69f7de15e7fe88f73b2e5a7a51ae7f1a21d5df2dbe3ad",
-          "descriptor": {
-            "kind": "ROLL_GIG",
-            "label": "Roll D6"
           }
         }
       ],
@@ -6107,8 +6107,8 @@
           }
         }
       ],
-      "stateHash": "78a929a26372f5c40027514d044ffb1cb28e7538f1eb97894c90caf12a8af7df",
-      "positionHash": "571f730abab5f753ef6970a2ab3e97c3c25c73883f979da8a6d21bc0d5849ea1",
+      "stateHash": "3ab55a377564c1637878b819133f1b34c9857228f7e895b1c0c618f8fcca5998",
+      "positionHash": "37d2bcdb6645472dc2b57636129b610ca7de1226108faae50846cc8bbc633f6c",
       "observationHash": "601db074761b2887aa7970a7b94e2cc20291eb7f4afc52817a145c384b7f4c8e",
       "step": "MAIN"
     },
@@ -6120,15 +6120,27 @@
           "kind": "END_TURN"
         }
       },
-      "actionId": "c9a273344ea98944001416f4469ea535b15bf7b3609989984040d57277f36c9b",
+      "actionId": "ce164565d680d54836b4c3aeaa3148d2bf7016c89513261bfa97419b1b35fa6d",
       "legalActions": [
         {
           "actorId": "00000000-0000-4000-8000-000000000004",
           "action": {
             "kind": "SELL_CARD",
-            "cardInstanceId": "p1-c38"
+            "cardInstanceId": "p1-c4"
           },
-          "actionId": "0f0a0c2a78e02955dcdb2db1399f237660a2de483d7c20e5a7e7a2e13f167dab",
+          "actionId": "058a734bd2ac8d5c922768d8a8a8c6d7feb40c1bdee63caf8234db457cc90f35",
+          "descriptor": {
+            "kind": "SELL_CARD",
+            "label": "Sell Slice Card 0"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000004",
+          "action": {
+            "kind": "SELL_CARD",
+            "cardInstanceId": "p1-c36"
+          },
+          "actionId": "0e92216606a23c89825833297d8c315b76242f8be03551481f6e379f75f63e76",
           "descriptor": {
             "kind": "SELL_CARD",
             "label": "Sell Slice Card 11"
@@ -6137,58 +6149,10 @@
         {
           "actorId": "00000000-0000-4000-8000-000000000004",
           "action": {
-            "kind": "CALL_LEGEND",
-            "cardInstanceId": "p1-c1"
-          },
-          "actionId": "123bfeb7bdfde25e6eaaa85595011d5a58a367e4dc20be680b6bfc8cab65b148",
-          "descriptor": {
-            "kind": "CALL_LEGEND",
-            "label": "Call face-down Legend 1"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000004",
-          "action": {
-            "kind": "CALL_LEGEND",
-            "cardInstanceId": "p1-c2"
-          },
-          "actionId": "1b7bbc96fa6683cba0a61f42b37211322f09b25c26a99a8ddc2997b1339e6edf",
-          "descriptor": {
-            "kind": "CALL_LEGEND",
-            "label": "Call face-down Legend 2"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000004",
-          "action": {
-            "kind": "CALL_LEGEND",
-            "cardInstanceId": "p1-c0"
-          },
-          "actionId": "20cb4859e4a09065eb372180d43f70f4d3528030302c75953c13390ce9904491",
-          "descriptor": {
-            "kind": "CALL_LEGEND",
-            "label": "Call face-down Legend 3"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000004",
-          "action": {
-            "kind": "SELL_CARD",
-            "cardInstanceId": "p1-c25"
-          },
-          "actionId": "b0beb897a14b4f4beb9bc5f73aff8a01e600b07a282d4f281f3ed78027af491f",
-          "descriptor": {
-            "kind": "SELL_CARD",
-            "label": "Sell Slice Card 7"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000004",
-          "action": {
             "kind": "SELL_CARD",
             "cardInstanceId": "p1-c7"
           },
-          "actionId": "c115148a39f97744e02872ae68cb3f94ea8d3c05e377d4c405e2b720b247dac5",
+          "actionId": "2490658bce59976e755303f737b31fb2951afd151a686a6e404ab61ccf8b5419",
           "descriptor": {
             "kind": "SELL_CARD",
             "label": "Sell Slice Card 1"
@@ -6198,23 +6162,24 @@
           "actorId": "00000000-0000-4000-8000-000000000004",
           "action": {
             "kind": "SELL_CARD",
-            "cardInstanceId": "p1-c36"
+            "cardInstanceId": "p1-c25"
           },
-          "actionId": "c59abd715addb7cde9acd51fdddea310344c51bfd6c798fd9ec80a925815df88",
+          "actionId": "7632837fe9885fab56760378cd1245908f5a920d7dca05b53401cfaca940a5b3",
           "descriptor": {
             "kind": "SELL_CARD",
-            "label": "Sell Slice Card 11"
+            "label": "Sell Slice Card 7"
           }
         },
         {
           "actorId": "00000000-0000-4000-8000-000000000004",
           "action": {
-            "kind": "END_TURN"
+            "kind": "CALL_LEGEND",
+            "cardInstanceId": "p1-c0"
           },
-          "actionId": "c9a273344ea98944001416f4469ea535b15bf7b3609989984040d57277f36c9b",
+          "actionId": "82062e0b84570ae3dd1a62629bbb36ce3d655ac555a697c64f3923f884aeaa0b",
           "descriptor": {
-            "kind": "END_TURN",
-            "label": "END_TURN"
+            "kind": "CALL_LEGEND",
+            "label": "Call face-down Legend 3"
           }
         },
         {
@@ -6223,7 +6188,7 @@
             "kind": "SELL_CARD",
             "cardInstanceId": "p1-c26"
           },
-          "actionId": "d0c23fd32f6a77afab0f9a4f77874e5970afba5a7e4e7f979453417f5ce4ade2",
+          "actionId": "828dddfde2a6831139fd41d1f57676abb1b2b93a300b9c194f64c6b8014c8ef6",
           "descriptor": {
             "kind": "SELL_CARD",
             "label": "Sell Slice Card 7"
@@ -6233,12 +6198,47 @@
           "actorId": "00000000-0000-4000-8000-000000000004",
           "action": {
             "kind": "SELL_CARD",
-            "cardInstanceId": "p1-c4"
+            "cardInstanceId": "p1-c38"
           },
-          "actionId": "ea748275f2fa8eb889f76090a91ace7f76fe38a291ac8ce8393a30b60420800b",
+          "actionId": "93eea33dca2f59b1da945d16a20ab3ed822938a0d9a26953e4f8b9f71a25b8cc",
           "descriptor": {
             "kind": "SELL_CARD",
-            "label": "Sell Slice Card 0"
+            "label": "Sell Slice Card 11"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000004",
+          "action": {
+            "kind": "CALL_LEGEND",
+            "cardInstanceId": "p1-c2"
+          },
+          "actionId": "9e732972c3f2100949189fcd29c672ff9a94ea4ad5bc1b9aa7ef2b72814d3c36",
+          "descriptor": {
+            "kind": "CALL_LEGEND",
+            "label": "Call face-down Legend 2"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000004",
+          "action": {
+            "kind": "END_TURN"
+          },
+          "actionId": "ce164565d680d54836b4c3aeaa3148d2bf7016c89513261bfa97419b1b35fa6d",
+          "descriptor": {
+            "kind": "END_TURN",
+            "label": "END_TURN"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000004",
+          "action": {
+            "kind": "CALL_LEGEND",
+            "cardInstanceId": "p1-c1"
+          },
+          "actionId": "f9ccb05b529c107aab6eae054ec5525e78d435b2b1ab3ded8ec19758f3e77b0b",
+          "descriptor": {
+            "kind": "CALL_LEGEND",
+            "label": "Call face-down Legend 1"
           }
         }
       ],
@@ -6674,8 +6674,8 @@
           }
         }
       ],
-      "stateHash": "f8a8ea7b7e1e4bea812e2cc7d5d2a9c615c023258354ec352289ab240e5952e4",
-      "positionHash": "48bf114d813cb3d59c167ad4715dac51a14361e0aea5154c67bb78f2a195dc82",
+      "stateHash": "52a0a466793a41b026132a892f73f63774d736a8056e78ce9ccdcb0b87a8429f",
+      "positionHash": "7d65a85f03ec4ebb4e76f2c1c84de7b8c5d3560f13c0d4bf884265acd06a0a21",
       "observationHash": "c9dc660e56471cfd4aee31e69d0b0c93fb24d7e3f6efd6c1f9aa7ee716e24135",
       "step": "CHOOSE_GIG"
     }
@@ -6684,13 +6684,13 @@
     {
       "schemaVersion": 2,
       "positionId": "slice-gig-choice",
-      "engineVersion": "0.4.99-audit-fixes-scope1",
-      "engineArtifactHash": "33a703b3cba46e440619e1e5576e1692ae1ab23bfe3af30b1700ba34283c9a77",
+      "engineVersion": "0.4.100-audit-fixes-scope2",
+      "engineArtifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.99-audit-fixes-scope1",
-          "artifactHash": "33a703b3cba46e440619e1e5576e1692ae1ab23bfe3af30b1700ba34283c9a77"
+          "version": "0.4.100-audit-fixes-scope2",
+          "artifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293"
         },
         "ruleset": {
           "id": "beta",
@@ -6785,7 +6785,7 @@
           }
         ]
       },
-      "contentManifestHash": "d24141ae7d06eaf2068ae852752de4d48f9107bfe92e665ba10c848eb5a3353b",
+      "contentManifestHash": "1c03b054cfada8fafb1fc95ee86915f6e3a5404642be4f443ad4fe9632486036",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -6795,9 +6795,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "turn-slice-1",
           "rulesetHash": "09d828304bbf52612051c02a4d89172f5b9670ece545c5038330ed834dd222e0",
-          "contentManifestHash": "d24141ae7d06eaf2068ae852752de4d48f9107bfe92e665ba10c848eb5a3353b",
-          "engineVersion": "0.4.99-audit-fixes-scope1",
-          "engineArtifactHash": "33a703b3cba46e440619e1e5576e1692ae1ab23bfe3af30b1700ba34283c9a77",
+          "contentManifestHash": "1c03b054cfada8fafb1fc95ee86915f6e3a5404642be4f443ad4fe9632486036",
+          "engineVersion": "0.4.100-audit-fixes-scope2",
+          "engineArtifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293",
           "cards": [
             {
               "cardId": "dev-legend-blue",
@@ -8748,7 +8748,7 @@
           "counter": 86
         }
       },
-      "stateHash": "e038120bbd612a0b57efbb961bbf931c4365fec2b9769a866dbf3b1aaa6d4df8",
+      "stateHash": "ff29e9b1b377f5cf3a0ce330d610a959ae05802211f464ba381cbbbdb4f61d06",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -9081,21 +9081,9 @@
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
             "kind": "ROLL_GIG",
-            "gigInstanceId": "p0-D12"
-          },
-          "actionId": "3023e842847a0099eba15e323a9d91683f75a5b0738bb042e8d1496ae7861333",
-          "descriptor": {
-            "kind": "ROLL_GIG",
-            "label": "Roll D12"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000001",
-          "action": {
-            "kind": "ROLL_GIG",
             "gigInstanceId": "p0-D8"
           },
-          "actionId": "662493b5f588192705163a2799b7fb0f9e0b46d2575c11e38d3681f6d7556b00",
+          "actionId": "1aa373ffda55ae1581f40cc18549871d2f53af104cf6d0b02811331d52d0486f",
           "descriptor": {
             "kind": "ROLL_GIG",
             "label": "Roll D8"
@@ -9105,12 +9093,12 @@
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
             "kind": "ROLL_GIG",
-            "gigInstanceId": "p0-D4"
+            "gigInstanceId": "p0-D6"
           },
-          "actionId": "ce9efb8cb1604073de4bef0c5615d0474a55d2f8b7ca7381f67e8b2188ba48ed",
+          "actionId": "73fb2818cf31fb3f23c0338b23e6f90c2d43e18aa566333a81398da0be0de8a0",
           "descriptor": {
             "kind": "ROLL_GIG",
-            "label": "Roll D4"
+            "label": "Roll D6"
           }
         },
         {
@@ -9119,7 +9107,7 @@
             "kind": "ROLL_GIG",
             "gigInstanceId": "p0-D10"
           },
-          "actionId": "d55178ed7992085965969b9a834f6d6fe79346547c959e472def0847880c957b",
+          "actionId": "81379ff40357bc69f51df41e4e7cc69533011b5e6b6905aa3b0edb9e78c10a1c",
           "descriptor": {
             "kind": "ROLL_GIG",
             "label": "Roll D10"
@@ -9129,16 +9117,28 @@
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
             "kind": "ROLL_GIG",
-            "gigInstanceId": "p0-D6"
+            "gigInstanceId": "p0-D4"
           },
-          "actionId": "fbba992e3ae265970deab5ed84f0a40cb6a20b5a93731529f24ce8435bdb9e94",
+          "actionId": "8966c8f49d10e538fc7658863f812086f5be4078e44444fa5ef4f51e0a7fcd0b",
           "descriptor": {
             "kind": "ROLL_GIG",
-            "label": "Roll D6"
+            "label": "Roll D4"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000001",
+          "action": {
+            "kind": "ROLL_GIG",
+            "gigInstanceId": "p0-D12"
+          },
+          "actionId": "e6e54e5e13e18622131515a1441c478f9c0111b3893e0c5d446ce1c382356343",
+          "descriptor": {
+            "kind": "ROLL_GIG",
+            "label": "Roll D12"
           }
         }
       ],
-      "positionHash": "783cccd715fe80dc3168d1bb00e28f3301af844d9e7fee44ae90ccff1d7e52cb",
+      "positionHash": "9c6dd4217929afefcdb5c0c166d5aac8ac88aec3c0e6884d9b1d1160f5e39f68",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -9148,13 +9148,13 @@
     {
       "schemaVersion": 2,
       "positionId": "slice-main-choice",
-      "engineVersion": "0.4.99-audit-fixes-scope1",
-      "engineArtifactHash": "33a703b3cba46e440619e1e5576e1692ae1ab23bfe3af30b1700ba34283c9a77",
+      "engineVersion": "0.4.100-audit-fixes-scope2",
+      "engineArtifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.99-audit-fixes-scope1",
-          "artifactHash": "33a703b3cba46e440619e1e5576e1692ae1ab23bfe3af30b1700ba34283c9a77"
+          "version": "0.4.100-audit-fixes-scope2",
+          "artifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293"
         },
         "ruleset": {
           "id": "beta",
@@ -9249,7 +9249,7 @@
           }
         ]
       },
-      "contentManifestHash": "d24141ae7d06eaf2068ae852752de4d48f9107bfe92e665ba10c848eb5a3353b",
+      "contentManifestHash": "1c03b054cfada8fafb1fc95ee86915f6e3a5404642be4f443ad4fe9632486036",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -9259,9 +9259,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "turn-slice-1",
           "rulesetHash": "09d828304bbf52612051c02a4d89172f5b9670ece545c5038330ed834dd222e0",
-          "contentManifestHash": "d24141ae7d06eaf2068ae852752de4d48f9107bfe92e665ba10c848eb5a3353b",
-          "engineVersion": "0.4.99-audit-fixes-scope1",
-          "engineArtifactHash": "33a703b3cba46e440619e1e5576e1692ae1ab23bfe3af30b1700ba34283c9a77",
+          "contentManifestHash": "1c03b054cfada8fafb1fc95ee86915f6e3a5404642be4f443ad4fe9632486036",
+          "engineVersion": "0.4.100-audit-fixes-scope2",
+          "engineArtifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293",
           "cards": [
             {
               "cardId": "dev-legend-blue",
@@ -11215,7 +11215,7 @@
           "counter": 87
         }
       },
-      "stateHash": "1326e70bfe6af0cdc75db1de20f0a8554c888275a58130ff054289ab65027b11",
+      "stateHash": "488fb7c89c7137459b41daf62303a075d96651fe590e8e9ecd719b1cb84f2880",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -11549,10 +11549,22 @@
         {
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
+            "kind": "CALL_LEGEND",
+            "cardInstanceId": "p0-c0"
+          },
+          "actionId": "47ef3bb7418dd2b254fa396f0b2b22868bc517263b99c60bb5939a507414d831",
+          "descriptor": {
+            "kind": "CALL_LEGEND",
+            "label": "Call face-down Legend 3"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000001",
+          "action": {
             "kind": "SELL_CARD",
             "cardInstanceId": "p0-c41"
           },
-          "actionId": "20a59583d312e07f996060f8eefe5ea89832050bcc96bdfca7180f8b6f9ff65f",
+          "actionId": "623c28ae3f9a5bbfd0e37d6ea4429b53d7eb661b73ac06b428a180fd6bd67ed3",
           "descriptor": {
             "kind": "SELL_CARD",
             "label": "Sell Slice Card 12"
@@ -11561,9 +11573,45 @@
         {
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
+            "kind": "CALL_LEGEND",
+            "cardInstanceId": "p0-c2"
+          },
+          "actionId": "8637d425c69bcd23588ce30893ec9323af3a6a09286d3098b320ae7667de2137",
+          "descriptor": {
+            "kind": "CALL_LEGEND",
+            "label": "Call face-down Legend 1"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000001",
+          "action": {
+            "kind": "CALL_LEGEND",
+            "cardInstanceId": "p0-c1"
+          },
+          "actionId": "932fb7a2b1b4d32f87865bc7468d813f2a7075de1b927df8339f218b705e2632",
+          "descriptor": {
+            "kind": "CALL_LEGEND",
+            "label": "Call face-down Legend 2"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000001",
+          "action": {
+            "kind": "SELL_CARD",
+            "cardInstanceId": "p0-c24"
+          },
+          "actionId": "96769e5b03c907723582df7aabd5069801e4f362af61daff4c85ee4498aa35d0",
+          "descriptor": {
+            "kind": "SELL_CARD",
+            "label": "Sell Slice Card 7"
+          }
+        },
+        {
+          "actorId": "00000000-0000-4000-8000-000000000001",
+          "action": {
             "kind": "END_TURN"
           },
-          "actionId": "2b982a340f534cedf13feba2dc4dc8565b52e1a187145b56fca868bb24d8e3fc",
+          "actionId": "9b5b5b1c502cdd66492f2b8cc29bcfa2573ad36242a32d22a7f64a1af5ff4a02",
           "descriptor": {
             "kind": "END_TURN",
             "label": "END_TURN"
@@ -11575,7 +11623,7 @@
             "kind": "SELL_CARD",
             "cardInstanceId": "p0-c21"
           },
-          "actionId": "2de1af9222e04635e2785e3c2acbed507c525c2ac5afa4e7849c44ee40c47818",
+          "actionId": "a7671be3326d1e5eab20f72238fa05dbb687f25e7232dcc92108549c92975c99",
           "descriptor": {
             "kind": "SELL_CARD",
             "label": "Sell Slice Card 6"
@@ -11587,58 +11635,10 @@
             "kind": "SELL_CARD",
             "cardInstanceId": "p0-c10"
           },
-          "actionId": "4ff65355a25233868e7454dcccf9d68a5f2675631ca8f8382a66f483cc227228",
+          "actionId": "b6ea77ffb6540dadc433ae9f0e39e4b7ad8b0ca60c7276d05184d314bdf130c0",
           "descriptor": {
             "kind": "SELL_CARD",
             "label": "Sell Slice Card 2"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000001",
-          "action": {
-            "kind": "SELL_CARD",
-            "cardInstanceId": "p0-c11"
-          },
-          "actionId": "548ae6655ee1f4df023bedc0c594ce2c47256a263d244656a80f915c2bba02ce",
-          "descriptor": {
-            "kind": "SELL_CARD",
-            "label": "Sell Slice Card 2"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000001",
-          "action": {
-            "kind": "CALL_LEGEND",
-            "cardInstanceId": "p0-c0"
-          },
-          "actionId": "95a28ec221b4ee96d483fdf3bd7462ef8c5d86fbb1a7feb310787b24592f834f",
-          "descriptor": {
-            "kind": "CALL_LEGEND",
-            "label": "Call face-down Legend 3"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000001",
-          "action": {
-            "kind": "CALL_LEGEND",
-            "cardInstanceId": "p0-c1"
-          },
-          "actionId": "a6fe017cc7f6c8b7e8fb333a0aeddd00b183a663013374d8c86114e63721642c",
-          "descriptor": {
-            "kind": "CALL_LEGEND",
-            "label": "Call face-down Legend 2"
-          }
-        },
-        {
-          "actorId": "00000000-0000-4000-8000-000000000001",
-          "action": {
-            "kind": "CALL_LEGEND",
-            "cardInstanceId": "p0-c2"
-          },
-          "actionId": "be2c248b72fada9c28a6e406854293115683375bd28801a77de393ce95dda379",
-          "descriptor": {
-            "kind": "CALL_LEGEND",
-            "label": "Call face-down Legend 1"
           }
         },
         {
@@ -11647,7 +11647,7 @@
             "kind": "SELL_CARD",
             "cardInstanceId": "p0-c18"
           },
-          "actionId": "e361a679191b9bd73780cb619af2a75514f16c52fc2419fd0f4438c38b5f9fd6",
+          "actionId": "bb835dd374735b192eada14ee21b2f28354afddb4b197f42226a55d3c461302f",
           "descriptor": {
             "kind": "SELL_CARD",
             "label": "Sell Slice Card 5"
@@ -11657,16 +11657,16 @@
           "actorId": "00000000-0000-4000-8000-000000000001",
           "action": {
             "kind": "SELL_CARD",
-            "cardInstanceId": "p0-c24"
+            "cardInstanceId": "p0-c11"
           },
-          "actionId": "e94743d3aceb87805598f588523edd7ac173641333f32d7b6b43bea3e48dde88",
+          "actionId": "e360e896c01c62852c95df2540b428e19f41576db222d3b68055ccb13cf1a8a5",
           "descriptor": {
             "kind": "SELL_CARD",
-            "label": "Sell Slice Card 7"
+            "label": "Sell Slice Card 2"
           }
         }
       ],
-      "positionHash": "14437136842df4d8ab52fa286018ef86190f8ffb1b1fb19c9c66bf2a3de372e8",
+      "positionHash": "414a74d531b381256c3d5ba25270c8d6fb6b41798d9b0ef280127a3a0959f891",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -11676,13 +11676,13 @@
     {
       "schemaVersion": 2,
       "positionId": "slice-payment-choice",
-      "engineVersion": "0.4.99-audit-fixes-scope1",
-      "engineArtifactHash": "33a703b3cba46e440619e1e5576e1692ae1ab23bfe3af30b1700ba34283c9a77",
+      "engineVersion": "0.4.100-audit-fixes-scope2",
+      "engineArtifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.99-audit-fixes-scope1",
-          "artifactHash": "33a703b3cba46e440619e1e5576e1692ae1ab23bfe3af30b1700ba34283c9a77"
+          "version": "0.4.100-audit-fixes-scope2",
+          "artifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293"
         },
         "ruleset": {
           "id": "beta",
@@ -11777,7 +11777,7 @@
           }
         ]
       },
-      "contentManifestHash": "d24141ae7d06eaf2068ae852752de4d48f9107bfe92e665ba10c848eb5a3353b",
+      "contentManifestHash": "1c03b054cfada8fafb1fc95ee86915f6e3a5404642be4f443ad4fe9632486036",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -11787,9 +11787,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "turn-slice-1",
           "rulesetHash": "09d828304bbf52612051c02a4d89172f5b9670ece545c5038330ed834dd222e0",
-          "contentManifestHash": "d24141ae7d06eaf2068ae852752de4d48f9107bfe92e665ba10c848eb5a3353b",
-          "engineVersion": "0.4.99-audit-fixes-scope1",
-          "engineArtifactHash": "33a703b3cba46e440619e1e5576e1692ae1ab23bfe3af30b1700ba34283c9a77",
+          "contentManifestHash": "1c03b054cfada8fafb1fc95ee86915f6e3a5404642be4f443ad4fe9632486036",
+          "engineVersion": "0.4.100-audit-fixes-scope2",
+          "engineArtifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293",
           "cards": [
             {
               "cardId": "dev-legend-blue",
@@ -13777,7 +13777,7 @@
           "counter": 87
         }
       },
-      "stateHash": "fc056776fd5cc8a3ffeaf3cef78e94eebe840dfb83adacc55d829f363bbb6f23",
+      "stateHash": "69e97dc8a8b431f382244353e0e16b233c1eec31ad24939d27079b2da7ab4a4c",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -14116,13 +14116,13 @@
             "kind": "CHOOSE",
             "choiceId": "9326e6ac69c3525534750c2a8a08746ea0b345762a95d6eab36374dfc9f7b8db",
             "optionIndices": [
-              0
+              1
             ]
           },
-          "actionId": "0e4e75eaf67bdae40597f9d5914a590880d5b537aac315a7d4fcaeeac2ec0e41",
+          "actionId": "6250b0548b6349d0f84aace46d55dd846044cf3e570f4524a3b377c075ec45a8",
           "descriptor": {
             "kind": "CHOOSE",
-            "label": "Pay with legend 3"
+            "label": "Pay with eddie 1"
           }
         },
         {
@@ -14131,17 +14131,17 @@
             "kind": "CHOOSE",
             "choiceId": "9326e6ac69c3525534750c2a8a08746ea0b345762a95d6eab36374dfc9f7b8db",
             "optionIndices": [
-              1
+              0
             ]
           },
-          "actionId": "40044dcf1f6c28458062ee1bb0944989d9d2517f8eb29c638cd48176d9bf86c8",
+          "actionId": "8dc72adc4059bb9f80e0f9a34767dd9314baca9546be68ecac7cf162f3841c38",
           "descriptor": {
             "kind": "CHOOSE",
-            "label": "Pay with eddie 1"
+            "label": "Pay with legend 3"
           }
         }
       ],
-      "positionHash": "c273393a87db941431285b3940a7c683df46ee985e9f3b7b2563ee878ea1fa03",
+      "positionHash": "80dd2836a761e1a1d7ab47b5d19c1510020322a408c384ec32816d0e3d5c373f",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -14158,9 +14158,9 @@
       "rulesetId": "beta",
       "rulesetVersion": "turn-slice-1",
       "rulesetHash": "09d828304bbf52612051c02a4d89172f5b9670ece545c5038330ed834dd222e0",
-      "contentManifestHash": "d24141ae7d06eaf2068ae852752de4d48f9107bfe92e665ba10c848eb5a3353b",
-      "engineVersion": "0.4.99-audit-fixes-scope1",
-      "engineArtifactHash": "33a703b3cba46e440619e1e5576e1692ae1ab23bfe3af30b1700ba34283c9a77",
+      "contentManifestHash": "1c03b054cfada8fafb1fc95ee86915f6e3a5404642be4f443ad4fe9632486036",
+      "engineVersion": "0.4.100-audit-fixes-scope2",
+      "engineArtifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293",
       "cards": [
         {
           "cardId": "dev-legend-blue",
@@ -16118,5 +16118,5 @@
       "counter": 88
     }
   },
-  "finalStateHash": "f8a8ea7b7e1e4bea812e2cc7d5d2a9c615c023258354ec352289ab240e5952e4"
+  "finalStateHash": "52a0a466793a41b026132a892f73f63774d736a8056e78ce9ccdcb0b87a8429f"
 }
