@@ -130,7 +130,9 @@ from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
 # default, ``engine_probe=False`` / ``--no-engine-probe`` turns it off) for questions whose preload looked up a card.
 # v13 (2026-11-26): no prompt text change beyond this stamp; adds the restriction check (``_verify_answer``, on by
 # default, ``verify_restrictions=False`` / ``--no-verify-restrictions`` turns it off).
-ASSISTANT_PROMPT_VERSION = "assistant-chat-v13"
+# v14 (2026-12-02): the probe prompt gains placement rules and one worked example, and engine_scenario normalizes
+# single-reading slips (``engine_scenario.normalize``): in the v13 Mac runs all 68 probe scenarios were rejected.
+ASSISTANT_PROMPT_VERSION = "assistant-chat-v14"
 MAX_TOOL_CALLS = 6
 MAX_TOOL_CALLS_LIMIT = 16           # the most a run may allow (scripts/eval_assistant.py --max-tool-calls)
 MAX_TOKENS_LIMIT = 16384            # per model step; same as scripts/mlx_chat_worker.py (see the docstring)
@@ -142,10 +144,16 @@ DEFAULT_ENGINE_PROBE = True
 PROBE_MAX_TOKENS = 1024  # the probe step runs with thinking off
 PROBE_ATTEMPTS = 2       # a rejected scenario goes back to the model once with its error
 PROBE_PROMPT = ("Before you answer, test this on the game engine. Call engine_scenario once: set up the exact "
-                "situation the question describes (the cards it names, which area each card is in, ready or spent, "
-                "whose turn it is) and the steps to try, so the engine shows what happens. Use the card slugs from "
-                "the card lookups above. If the question is not about what a card or a play does in a situation, "
-                "reply with the single word NONE.")
+                "situation the question describes and the steps to try, so the engine shows what happens. Use the card "
+                "slugs from the card lookups above. Units go on a player's field (READY or SPENT, with any Gear in "
+                "gear); Programs and Gear to be played start in the hand; Legends go in legends with face UP (Called) "
+                "or DOWN. Each step names the card it uses in card, and target is the card or \"gig\" it acts on. "
+                "Example: {\"setup\": {\"activeSeat\": 0, \"players\": [{\"field\": [{\"card\": \"<your-unit>\", "
+                "\"readiness\": \"READY\"}], \"hand\": [\"<your-program>\"]}, {\"field\": [{\"card\": "
+                "\"<rival-unit>\", \"readiness\": \"SPENT\"}]}]}, \"steps\": [{\"kind\": \"PLAY_CARD\", \"card\": "
+                "\"<your-program>\"}, {\"kind\": \"DECLARE_ATTACK\", \"card\": \"<your-unit>\", \"target\": "
+                "\"<rival-unit>\"}]}. If the question is not about what a card or a play does in a situation, reply "
+                "with the single word NONE.")
 DEFAULT_VERIFY_RESTRICTIONS = True
 RESTRICTION_RE = re.compile(r"\b(?:cannot|can't|can not|may not|must not|not allowed|isn't allowed|is not able|"
                             r"isn't able|unable|never)\b|^\W*no\b", re.I | re.M)
