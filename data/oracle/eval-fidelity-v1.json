@@ -2,16 +2,16 @@
   "report_version": "engine-check-fidelity-v1",
   "catalog": {
     "index": "data/oracle/positions-v1.jsonl",
-    "sha256": "d83cbff529b2da032c01a31aa803f601d7ff9a2bba48edb8dfffb00f4f0b0bb3",
+    "sha256": "16101b9704764126ea12de5d52154b2a380ff8cd9ece6f0a008407aba527ee8d",
     "positions": 677,
     "engine": {
-      "version": "0.4.100-audit-fixes-scope2",
-      "artifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293"
+      "version": "0.4.101-scenario-field-legends",
+      "artifactHash": "e5ac65dc631d382dfca97a7f4dbcc0deebe97b030f1d08c0b77d535b2be9b2e8"
     }
   },
   "eval": {
     "index": "data/oracle/eval-positions-v1.jsonl",
-    "sha256": "3e2c88b1799018c3d140420947181d95fb2e79f2cc9677267c255e091b9bec85",
+    "sha256": "c2fee3c9b7202a64fb1daf9370b0453d349e3078ca7b16344a61edd623a72446",
     "positions": 309,
     "seeds": {
       "prefix": "engine-oracle-eval-v1",
@@ -24,8 +24,8 @@
       ]
     },
     "engine": {
-      "version": "0.4.100-audit-fixes-scope2",
-      "artifactHash": "98e37a023dbabd61e808cc4c998efb17836e8a3abd4aedbc6d800c39a1234293"
+      "version": "0.4.101-scenario-field-legends",
+      "artifactHash": "e5ac65dc631d382dfca97a7f4dbcc0deebe97b030f1d08c0b77d535b2be9b2e8"
     }
   },
   "distinct_questions": 728,
