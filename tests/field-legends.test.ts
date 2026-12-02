@@ -11,7 +11,7 @@ import { vDyingNightReplay } from "./field-legends-replay";
 import { actions, take, choose, end, finishChoices, stockEddies } from "./delayed-effects-focused";
 import { KIROSHI } from "./private-information-fixture";
 import { MANDIBULAR } from "./gear-capabilities-fixture";
-import { MANTIS, ROYCE } from "./gear-fixture";
+import { MANTIS } from "./gear-fixture";
 import { JACKIE, SATORI } from "./combat-triggers-fixture";
 import { DELAMAIN } from "./end-turn-history-fixture";
 import { PSYCHO } from "./combat-restrictions-fixture";
@@ -239,7 +239,8 @@ for (const mutation of ["gear-location", "duplicate-host", "face-down-field", "l
     if (mutation === "gear-location") s.objects.cards[s.objects.cards[host].attachments[0]].zone.zone = "LEGENDS";
     if (mutation === "duplicate-host") s.players[actor].zones.LEGENDS.push(host);
     if (mutation === "face-down-field") s.objects.cards[host].face = "DOWN";
-    if (mutation === "legacy-field") { const royce = context.content.cards.find(r => r.id === ROYCE)!; s.objects.cards[host].cardId = royce.id; s.objects.cards[host].revision = royce.revision; }
+    // A CALL-only legacy Legend without {Go Solo} (Royce can Go Solo since the 2026-11-26 audit fix) cannot stand on the field.
+    if (mutation === "legacy-field") { const legacy = context.content.cards.find(r => r.id === "viktor-vektor-sit-down-and-relax")!; s.objects.cards[host].cardId = legacy.id; s.objects.cards[host].revision = legacy.revision; }
     if (mutation === "unknown-payment") s.resolution.legendEntryContinuation!.actorId = rival;
     if (mutation === "wrong-choice") s.resolution.choice!.options.pop();
     if (mutation === "duplicate-payment") { const p = new RulesView(s, context).listPaymentSources(actor)[0]; s.resolution.legendEntryContinuation!.selectedSources = [p, p]; }

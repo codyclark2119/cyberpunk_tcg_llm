@@ -37,8 +37,10 @@ export function createFightOutcomeEffect(m: TurnMutation) {
 }
 /** The friendly Unit whose outcome in this fight matches the registration, with the opposing Unit, or undefined. */
 function matchFight(state: GameState, e: FightOutcomeEffect, result: FightResult, context: EngineContext) {
-    const on = registration(state, e, context)?.on, winner = result.winnerId, margin = Math.abs(result.attackerComparisonPower - result.defenderComparisonPower);
-    // Batch V47: "wins a fight by 3+ power": the winner's comparison power exceeds the loser's by at least 3.
+    const on = registration(state, e, context)?.on, winner = result.winnerId;
+    // Batch V47: "wins a fight by 3+ power": the winner's comparison power exceeds the loser's by at least 3. Audit fix (2026-11-26): signed
+    // from the winner's side, so a lower-power win (Johnny Silverhand against a CORPO Unit) never qualifies.
+    const margin = winner === result.attackerId ? result.attackerComparisonPower - result.defenderComparisonPower : result.defenderComparisonPower - result.attackerComparisonPower;
     const subjectId = on === "FRIENDLY_UNIT_LOSES" ? result.loserIds.find(id => state.objects.cards[id]?.controllerId === e.controllerId)
         : on === "FRIENDLY_UNIT_WINS_BY_3" && winner && state.objects.cards[winner]?.controllerId === e.controllerId && margin >= 3 ? winner : undefined;
     return subjectId ? { subjectId, opposingId: subjectId === result.attackerId ? result.defenderId : result.attackerId } : undefined;

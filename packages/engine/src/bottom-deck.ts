@@ -13,6 +13,7 @@ import { expirePowerOnHiddenEntry } from "./temporary-power";
 import { expireKeywordGrantsOnDeparture } from "./play-pin-effects";
 import { expireReadyLocksOnDeparture } from "./ready-lock";
 import { cardRevision, effectivePower } from "./characteristics";
+import { referencedPower } from "./combat-resolution-policy";
 
 /** Batch V15: public effective Units on the field, filtered by relation and readiness; "lowest-power" keeps every tied minimum. */
 export function bottomDeckTargets(state: GameState, actor: PlayerId, target: BottomDeckTarget, context: EngineContext): CardInstanceId[] {
@@ -22,7 +23,8 @@ export function bottomDeckTargets(state: GameState, actor: PlayerId, target: Bot
         // Batch V44: "with power 0" reads the referenced power, so a negative value counts as 0 (2.10.1).
         && (target.power === undefined || (effectivePower(state, c.id, context) ?? 1) <= 0)).map(c => c.id).sort();
     if (!target.lowestPower) return candidates;
-    const powers = candidates.map(id => [id, effectivePower(state, id, context)] as const).filter((p): p is readonly [CardInstanceId, number] => p[1] !== null);
+    // Audit fix (2026-11-26): "lowest-power" compares referenced power, so a negative value counts as 0 and ties with 0 (2.10.1).
+    const powers = candidates.map(id => { const p = effectivePower(state, id, context); return [id, p === null ? null : referencedPower(p)] as const; }).filter((p): p is readonly [CardInstanceId, number] => p[1] !== null);
     const lowest = Math.min(...powers.map(p => p[1]));
     return powers.filter(p => p[1] === lowest).map(p => p[0]);
 }

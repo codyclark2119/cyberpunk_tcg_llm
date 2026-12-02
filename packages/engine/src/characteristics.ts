@@ -1,3 +1,4 @@
+import { supportsFieldLegend } from "./field-legend-support";
 import { supportsFreeCallUnit } from "./free-call-support";
 import { supportsSpendTriggerCard } from "./spend-trigger-support";
 import { supportsModalProgram } from "./modal-program-support";
@@ -56,7 +57,8 @@ export function applicablePowerModifiers(state: GameState, id: CardInstanceId, c
         if (modifier.kind === "ALTERNATIVE_PLAY_COST_IF_FIXER_EMPTY" && supportsModalProgram(revision, context).ok) continue; // Batch V83: payment only.
         if ((modifier.kind === "MAY_REROLL_FIXER_GIG_ONCE" || modifier.kind === "DRAW_ON_EXTREME_GIG_ROLL") && supportsLegendSpendCard(revision, context).ok) continue; // Batch V81: roll riders only.
         if (modifier.kind !== "POWER_PER_EQUIPPED_GEAR_DURING_OWN_TURN") throw new Error("UNSUPPORTED_CONTINUOUS_MODIFIERS");
-        if (card.face === "UP" && card.zone.zone === "LEGENDS" && state.timing.turn > 0 && state.timing.activePlayer === card.controllerId)
+        // Audit fix (2026-11-26): "this Legend" is still a Legend after {Go Solo}, so the bonus applies on the field too.
+        if (card.face === "UP" && (card.zone.zone === "LEGENDS" || card.zone.zone === "BATTLEFIELD" && supportsFieldLegend(revision, context).ok) && state.timing.turn > 0 && state.timing.activePlayer === card.controllerId)
             result.push({ sourceId: id, subjectId: id, kind: modifier.kind, amount: modifier.amount * gear.length });
     }
     // Live source-controlled persistent contribution (10.22/10.23). Readiness and historical first
