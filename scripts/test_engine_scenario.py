@@ -507,6 +507,45 @@ def test_reviewed_content_holds_every_admitted_card():
     assert set(engine) == {"version", "artifactHash"}
 
 
+TYPES = {"u1": "UNIT", "u2": "UNIT", "prog": "PROGRAM", "gear1": "GEAR", "leg": "LEGEND"}
+
+
+def test_normalize_rewrites_only_single_reading_slips_and_says_what_it_changed():
+    setup = {"activeSeat": "0", "players": [
+        {"seat": 0, "field": [{"card": "u1", "readiness": "READY"}, {"card": "prog", "readiness": "READY"},
+                              {"card": "leg", "readiness": "SPENT"}],
+         "hand": ["leg2-unknown"], "deck": ["unit", "u2"], "eddies": {"ready": [], "spent": "2"},
+         "gigs": [{"die": "d6", "value": "3"}]}]}
+    steps = [{"kind": "DECLARE_ATTACK", "target": "u1", "choice": None},
+             {"kind": "CALL_LEGEND", "target": "leg"}, {"kind": "PLAY_CARD", "card": "prog", "target": "field"}]
+    fixed, fixed_steps, notes = es.normalize(setup, steps, TYPES)
+    me, rival = fixed["players"]
+    assert fixed["activeSeat"] == 0 and rival == {} and "seat" not in me
+    assert me["field"] == [{"card": "u1", "readiness": "READY"}]
+    assert me["hand"] == ["leg2-unknown", "prog"] and me["legends"] == [{"card": "leg", "face": "UP", "readiness": "SPENT"}]
+    assert me["deck"] == ["u2"] and me["eddies"] == {"ready": 0, "spent": 2}
+    assert me["gigs"] == [{"die": "D6", "value": 3}]
+    assert fixed_steps == [{"kind": "DECLARE_ATTACK", "card": "u1"}, {"kind": "CALL_LEGEND", "card": "leg"},
+                           {"kind": "PLAY_CARD", "card": "prog"}]
+    assert len(notes) >= 8 and all(isinstance(n, str) for n in notes)
+    assert setup["players"][0]["seat"] == 0, "the caller's request is not modified"
+
+
+def test_normalize_leaves_requests_with_more_than_one_reading_alone():
+    setup = {"activeSeat": 0, "players": [{"field": [{"card": "u1", "readiness": "READY"},
+                                                     {"card": "u2", "readiness": "READY"}]}, {}]}
+    steps = [{"kind": "DECLARE_ATTACK", "target": "gig"}]  # two ready Units could attack
+    fixed, fixed_steps, notes = es.normalize(setup, steps, TYPES)
+    assert fixed == setup and fixed_steps == steps and notes == []
+    one = {"activeSeat": 0, "players": [{"field": [{"card": "u1", "readiness": "READY"},
+                                                   {"card": "u2", "readiness": "SPENT"}]}, {}]}
+    _, fixed_steps, notes = es.normalize(one, steps, TYPES)
+    assert fixed_steps == [{"kind": "DECLARE_ATTACK", "target": "gig", "card": "u1"}] and len(notes) == 1
+    good = {"activeSeat": 0, "players": [{"field": [{"card": "u1", "readiness": "READY"}]}, {}]}
+    good_steps = [{"kind": "DECLARE_ATTACK", "card": "u1", "target": "gig"}]
+    assert es.normalize(good, good_steps, TYPES) == (good, good_steps, [])
+
+
 def main() -> int:
     tests = [value for name, value in globals().items() if name.startswith("test_") and callable(value)]
     for test in tests:
