@@ -742,6 +742,202 @@
    }
   },
   {
+   "id": "cody-quiz-17",
+   "also": [
+    "official-52a67afb"
+   ],
+   "what": "Kerry Eurodyne is played, then Valentino gives her Adrenaline: may she attack, and is her {Spend} ability offered that turn?",
+   "setup": {
+    "activeSeat": 0,
+    "players": [
+     {
+      "field": [],
+      "legends": [
+       {
+        "card": "yorinobu-arasaka-embracing-destruction",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "saburo-arasaka-stubborn-patriarch",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "goro-takemura-hands-unclean",
+        "face": "DOWN",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [
+       "kerry-eurodyne-the-last-rockerboy",
+       "valentino-street-racer"
+      ],
+      "trash": [],
+      "deck": [],
+      "gigs": [
+       {
+        "die": "D10",
+        "value": 9
+       }
+      ],
+      "eddies": {
+       "ready": 7,
+       "spent": 0
+      }
+     },
+     {
+      "field": [
+       {
+        "card": "mox-inciters",
+        "readiness": "SPENT"
+       }
+      ],
+      "legends": [
+       {
+        "card": "jackie-welles-pour-one-out-for-me",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "wakako-okada-peace-and-harmony",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "evelyn-parker-beautiful-enigma",
+        "face": "DOWN",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [],
+      "trash": [],
+      "deck": [],
+      "gigs": [],
+      "eddies": {
+       "ready": 0,
+       "spent": 0
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "kind": "PLAY_CARD",
+     "card": "kerry-eurodyne-the-last-rockerboy"
+    },
+    {
+     "kind": "PLAY_CARD",
+     "card": "valentino-street-racer"
+    }
+   ],
+   "preconditions": [
+    {
+     "kind": "offered",
+     "after": 1,
+     "action": "DECLARE_ATTACK",
+     "card": "kerry-eurodyne-the-last-rockerboy"
+    }
+   ],
+   "reading": {
+    "kind": "offered",
+    "after": 1,
+    "action": "ACTIVATE_ABILITY",
+    "card": "kerry-eurodyne-the-last-rockerboy"
+   },
+   "answers": {
+    "true": "A",
+    "false": "B"
+   }
+  },
+  {
+   "id": "cody-quiz-17-control",
+   "control_for": "cody-quiz-17",
+   "what": "Control: Kerry already on the field and ready offers her {Spend} ability (with a 9 Gig).",
+   "setup": {
+    "activeSeat": 0,
+    "players": [
+     {
+      "field": [
+       {
+        "card": "kerry-eurodyne-the-last-rockerboy",
+        "readiness": "READY"
+       }
+      ],
+      "legends": [
+       {
+        "card": "yorinobu-arasaka-embracing-destruction",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "saburo-arasaka-stubborn-patriarch",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "goro-takemura-hands-unclean",
+        "face": "DOWN",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [],
+      "trash": [],
+      "deck": [],
+      "gigs": [
+       {
+        "die": "D10",
+        "value": 9
+       }
+      ],
+      "eddies": {
+       "ready": 0,
+       "spent": 0
+      }
+     },
+     {
+      "field": [],
+      "legends": [
+       {
+        "card": "jackie-welles-pour-one-out-for-me",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "wakako-okada-peace-and-harmony",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "evelyn-parker-beautiful-enigma",
+        "face": "DOWN",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [],
+      "trash": [],
+      "deck": [],
+      "gigs": [],
+      "eddies": {
+       "ready": 0,
+       "spent": 0
+      }
+     }
+    ]
+   },
+   "steps": [],
+   "reading": {
+    "kind": "offered",
+    "after": -1,
+    "action": "ACTIVATE_ABILITY",
+    "card": "kerry-eurodyne-the-last-rockerboy"
+   },
+   "answers": {
+    "true": true,
+    "false": false
+   }
+  },
+  {
    "id": "cody-quiz-19",
    "also": [
     "official-8ef00678"
@@ -828,6 +1024,119 @@
      "^psycho-squad \\[p0-c\\d+\\] seat 0: BATTLEFIELD -> \\(not visible\\)$",
      "^seat 0 DECK count: \\d+ -> \\d+$"
     ]
+   },
+   "answers": {
+    "true": "A",
+    "false": "B"
+   }
+  },
+  {
+   "id": "cody-quiz-22",
+   "what": "After Augmented Negotiators redirects the rival's attack with Blocker, is Secondhand Bombus offered to redirect it again?",
+   "setup": {
+    "activeSeat": 1,
+    "players": [
+     {
+      "field": [
+       {
+        "card": "augmented-negotiators",
+        "readiness": "READY"
+       },
+       {
+        "card": "secondhand-bombus",
+        "readiness": "READY"
+       },
+       {
+        "card": "dexter-deshawn-one-last-chance",
+        "readiness": "SPENT"
+       }
+      ],
+      "legends": [
+       {
+        "card": "viktor-vektor-sit-down-and-relax",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "muamar-reyes-el-capita-n",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "dum-dum-maelstrom-triggerman",
+        "face": "DOWN",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [],
+      "trash": [],
+      "deck": [],
+      "gigs": [],
+      "eddies": {
+       "ready": 0,
+       "spent": 0
+      }
+     },
+     {
+      "field": [
+       {
+        "card": "modded-kusanagi",
+        "readiness": "READY"
+       }
+      ],
+      "legends": [
+       {
+        "card": "jackie-welles-pour-one-out-for-me",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "wakako-okada-peace-and-harmony",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "evelyn-parker-beautiful-enigma",
+        "face": "DOWN",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [],
+      "trash": [],
+      "deck": [],
+      "gigs": [],
+      "eddies": {
+       "ready": 0,
+       "spent": 0
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "kind": "DECLARE_ATTACK",
+     "card": "modded-kusanagi",
+     "target": "dexter-deshawn-one-last-chance"
+    },
+    {
+     "kind": "DECLARE_BLOCKER",
+     "card": "augmented-negotiators"
+    }
+   ],
+   "preconditions": [
+    {
+     "kind": "diff",
+     "step": 1,
+     "patterns": [
+      "augmented-negotiators"
+     ]
+    }
+   ],
+   "reading": {
+    "kind": "offered",
+    "after": 1,
+    "action": "DECLARE_BLOCKER",
+    "card": "secondhand-bombus"
    },
    "answers": {
     "true": "A",
@@ -1761,6 +2070,111 @@
    }
   },
   {
+   "id": "cody-quiz2-03",
+   "also": [
+    "official-a9898c53"
+   ],
+   "what": "Les Elemens bottom-decks seat 0's Augmented Negotiators wearing Kiroshi Optics: both go to the bottom of the deck with no order choice for anyone (the engine shuffles them with the seeded RNG, bottom-deck.ts, rule 11.15.1).",
+   "setup": {
+    "activeSeat": 1,
+    "players": [
+     {
+      "field": [
+       {
+        "card": "augmented-negotiators",
+        "readiness": "READY",
+        "gear": [
+         "kiroshi-optics"
+        ]
+       }
+      ],
+      "legends": [
+       {
+        "card": "viktor-vektor-sit-down-and-relax",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "muamar-reyes-el-capita-n",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "dum-dum-maelstrom-triggerman",
+        "face": "DOWN",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [],
+      "trash": [],
+      "deck": [],
+      "gigs": [],
+      "eddies": {
+       "ready": 0,
+       "spent": 0
+      }
+     },
+     {
+      "field": [],
+      "legends": [
+       {
+        "card": "jackie-welles-pour-one-out-for-me",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "wakako-okada-peace-and-harmony",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "evelyn-parker-beautiful-enigma",
+        "face": "DOWN",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [
+       "les-e-le-mens"
+      ],
+      "trash": [],
+      "deck": [],
+      "gigs": [],
+      "eddies": {
+       "ready": 5,
+       "spent": 0
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "kind": "PLAY_CARD",
+     "card": "les-e-le-mens"
+    }
+   ],
+   "preconditions": [
+    {
+     "kind": "diff",
+     "step": 0,
+     "patterns": [
+      "^augmented-negotiators \\[p0-c\\d+\\] seat 0: BATTLEFIELD -> \\(not visible\\)$",
+      "^kiroshi-optics \\[p0-c\\d+\\] seat 0: BATTLEFIELD -> \\(not visible\\)$",
+      "^seat 0 DECK count: \\d+ -> \\d+$"
+     ]
+    }
+   ],
+   "reading": {
+    "kind": "pending",
+    "step": 0,
+    "choice_kind": "ORDER",
+    "option": "."
+   },
+   "answers": {
+    "true": "B",
+    "false": "A"
+   }
+  },
+  {
    "id": "cody-quiz2-05",
    "also": [
     "official-39880a7d"
@@ -1974,6 +2388,114 @@
    }
   },
   {
+   "id": "cody-quiz2-13",
+   "also": [
+    "official-a7a5ef6e"
+   ],
+   "what": "The rival attacks seat 0's Gig area: is Augmented Negotiators offered as a Blocker?",
+   "setup": {
+    "activeSeat": 1,
+    "players": [
+     {
+      "field": [
+       {
+        "card": "augmented-negotiators",
+        "readiness": "READY"
+       }
+      ],
+      "legends": [
+       {
+        "card": "viktor-vektor-sit-down-and-relax",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "muamar-reyes-el-capita-n",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "dum-dum-maelstrom-triggerman",
+        "face": "DOWN",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [],
+      "trash": [],
+      "deck": [],
+      "gigs": [
+       {
+        "die": "D6",
+        "value": 3
+       }
+      ],
+      "eddies": {
+       "ready": 0,
+       "spent": 0
+      }
+     },
+     {
+      "field": [
+       {
+        "card": "modded-kusanagi",
+        "readiness": "READY"
+       }
+      ],
+      "legends": [
+       {
+        "card": "jackie-welles-pour-one-out-for-me",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "wakako-okada-peace-and-harmony",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "evelyn-parker-beautiful-enigma",
+        "face": "DOWN",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [],
+      "trash": [],
+      "deck": [],
+      "gigs": [],
+      "eddies": {
+       "ready": 0,
+       "spent": 0
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "kind": "DECLARE_ATTACK",
+     "card": "modded-kusanagi",
+     "target": "gig area"
+    }
+   ],
+   "preconditions": [
+    {
+     "kind": "offered",
+     "after": -1,
+     "action": "DECLARE_ATTACK",
+     "card": "modded-kusanagi"
+    }
+   ],
+   "reading": {
+    "kind": "offered",
+    "after": 0,
+    "action": "DECLARE_BLOCKER",
+    "card": "augmented-negotiators"
+   },
+   "answers": {
+    "true": "A",
+    "false": "B"
+   }
+  },
+  {
    "id": "cody-quiz2-16",
    "also": [
     "official-0c648b1b"
@@ -2057,6 +2579,103 @@
    "reading": {
     "kind": "out_of_reach",
     "why": "Same as cody-quiz-06: the key is about the Gear's cost as a characteristic; the engine shows only what was paid (6 printed, 4 paid with two face-up Legends)."
+   }
+  },
+  {
+   "id": "cody-quiz2-22",
+   "also": [
+    "official-46f2758e"
+   ],
+   "what": "With no Eddies, seat 0 Calls a face-down Legend: is spending that same Legend offered to pay the 1 Eddie?",
+   "setup": {
+    "activeSeat": 0,
+    "players": [
+     {
+      "field": [],
+      "legends": [
+       {
+        "card": "viktor-vektor-sit-down-and-relax",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "muamar-reyes-el-capita-n",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "dum-dum-maelstrom-triggerman",
+        "face": "DOWN",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [],
+      "trash": [],
+      "deck": [],
+      "gigs": [],
+      "eddies": {
+       "ready": 0,
+       "spent": 0
+      }
+     },
+     {
+      "field": [],
+      "legends": [
+       {
+        "card": "jackie-welles-pour-one-out-for-me",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "wakako-okada-peace-and-harmony",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "evelyn-parker-beautiful-enigma",
+        "face": "DOWN",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [],
+      "trash": [],
+      "deck": [],
+      "gigs": [],
+      "eddies": {
+       "ready": 0,
+       "spent": 0
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "kind": "CALL_LEGEND",
+     "card": "viktor-vektor-sit-down-and-relax"
+    },
+    {
+     "kind": "CHOOSE",
+     "choice": "LEGENDS slot 0 of seat 0"
+    }
+   ],
+   "preconditions": [
+    {
+     "kind": "diff",
+     "step": 1,
+     "patterns": [
+      "^viktor-vektor-sit-down-and-relax \\[p0-c0\\] seat 0: face-down Legend -> face up in LEGENDS \\(spent\\)$"
+     ]
+    }
+   ],
+   "reading": {
+    "kind": "pending",
+    "step": 0,
+    "choice_kind": "PAYMENT",
+    "option": "^LEGENDS slot 0 of seat 0$"
+   },
+   "answers": {
+    "true": "A",
+    "false": "B"
    }
   },
   {
@@ -2352,6 +2971,104 @@
     "after": 0,
     "action": "DECLARE_ATTACK",
     "card": "adam-smasher-ender-of-legends"
+   },
+   "answers": {
+    "true": "A",
+    "false": "B"
+   }
+  },
+  {
+   "id": "cody-quiz2-31",
+   "also": [
+    "official-74bedc21"
+   ],
+   "what": "Goro Takemura, Losing His Way ({Attack}) attacks with all three Legends face up (so its {Attack} applies), Yorinobu, Embracing Destruction among them (first friendly ARASAKA attack: draw 1): both trigger at once; does seat 0 choose their order?",
+   "setup": {
+    "activeSeat": 0,
+    "players": [
+     {
+      "field": [
+       {
+        "card": "goro-takemura-losing-his-way",
+        "readiness": "READY"
+       }
+      ],
+      "legends": [
+       {
+        "card": "yorinobu-arasaka-embracing-destruction",
+        "face": "UP",
+        "readiness": "READY"
+       },
+       {
+        "card": "saburo-arasaka-stubborn-patriarch",
+        "face": "UP",
+        "readiness": "READY"
+       },
+       {
+        "card": "goro-takemura-hands-unclean",
+        "face": "UP",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [],
+      "trash": [],
+      "deck": [
+       "valentino-street-racer",
+       "valentino-street-racer"
+      ],
+      "gigs": [],
+      "eddies": {
+       "ready": 0,
+       "spent": 0
+      }
+     },
+     {
+      "field": [
+       {
+        "card": "mox-inciters",
+        "readiness": "SPENT"
+       }
+      ],
+      "legends": [
+       {
+        "card": "jackie-welles-pour-one-out-for-me",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "wakako-okada-peace-and-harmony",
+        "face": "DOWN",
+        "readiness": "READY"
+       },
+       {
+        "card": "evelyn-parker-beautiful-enigma",
+        "face": "DOWN",
+        "readiness": "READY"
+       }
+      ],
+      "hand": [],
+      "trash": [],
+      "deck": [],
+      "gigs": [],
+      "eddies": {
+       "ready": 0,
+       "spent": 0
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "kind": "DECLARE_ATTACK",
+     "card": "goro-takemura-losing-his-way",
+     "target": "mox-inciters"
+    }
+   ],
+   "reading": {
+    "kind": "pending",
+    "step": 0,
+    "choice_kind": "ORDER",
+    "option": "^Resolve Goro Takemura: Losing His Way"
    },
    "answers": {
     "true": "A",
