@@ -6,7 +6,7 @@
  },
  "checks": {
   "path": "data/scenario/quiz-checks-v1.json",
-  "sha256": "c4d71f4623d8de207bfa0c1cbe019b59f08fae14c243d39fdf36738ed516ba13",
+  "sha256": "fe3483f415cb03b1b834f88e22bfde49a30dc97920f21c7d8a9456cc5a4f6536",
   "version": "engine-scenario-checks-v1"
  },
  "gold": {
@@ -15,9 +15,9 @@
   "data/gold/official_basic_test.jsonl": "8e08192d9598ce3c72d16b13cad185fbd4fdf4949a6765f3d9c3af320e0bed67"
  },
  "summary": {
-  "questions": 24,
-  "question_ids_covered": 39,
-  "agrees": 22,
+  "questions": 30,
+  "question_ids_covered": 50,
+  "agrees": 28,
   "disagrees": 0,
   "setup_failed": 0,
   "stopped": 0,
@@ -104,6 +104,26 @@
    ]
   },
   {
+   "id": "cody-quiz-17",
+   "key": "B",
+   "also": [
+    "official-52a67afb"
+   ],
+   "reading": false,
+   "engine_answer": "B",
+   "outcome": "agrees",
+   "evidence": []
+  },
+  {
+   "id": "cody-quiz-17-control",
+   "control_for": "cody-quiz-17",
+   "outcome": "control_ok",
+   "reading": true,
+   "evidence": [
+    "Activate Kerry Eurodyne: The Last Rockerboy: Spend to draw 2"
+   ]
+  },
+  {
    "id": "cody-quiz-19",
    "key": "A",
    "also": [
@@ -115,6 +135,16 @@
    "evidence": [
     "psycho-squad [p0-c3] seat 0: BATTLEFIELD -> (not visible)",
     "seat 0 DECK count: 34 -> 35"
+   ]
+  },
+  {
+   "id": "cody-quiz-22",
+   "key": "A",
+   "reading": true,
+   "engine_answer": "A",
+   "outcome": "agrees",
+   "evidence": [
+    "Block with Secondhand Bombus"
    ]
   },
   {
@@ -214,6 +244,17 @@
    ]
   },
   {
+   "id": "cody-quiz2-03",
+   "key": "A",
+   "also": [
+    "official-a9898c53"
+   ],
+   "reading": false,
+   "engine_answer": "A",
+   "outcome": "agrees",
+   "evidence": []
+  },
+  {
    "id": "cody-quiz2-05",
    "key": "A",
    "also": [
@@ -240,6 +281,19 @@
    ]
   },
   {
+   "id": "cody-quiz2-13",
+   "key": "A",
+   "also": [
+    "official-a7a5ef6e"
+   ],
+   "reading": true,
+   "engine_answer": "A",
+   "outcome": "agrees",
+   "evidence": [
+    "Block with Augmented Negotiators"
+   ]
+  },
+  {
    "id": "cody-quiz2-16",
    "key": "B",
    "also": [
@@ -253,6 +307,19 @@
     "corpo-security [p0-c3] seat 0: power 2 -> 5; attachments [] -> ['p0-c4']",
     "zetatech-berserk [p0-c4] seat 0: zone HAND -> BATTLEFIELD; face DOWN -> UP; power None -> 3",
     "seat 0 eddies ready/spent: 6/0 -> 2/4"
+   ]
+  },
+  {
+   "id": "cody-quiz2-22",
+   "key": "A",
+   "also": [
+    "official-46f2758e"
+   ],
+   "reading": true,
+   "engine_answer": "A",
+   "outcome": "agrees",
+   "evidence": [
+    "LEGENDS slot 0 of seat 0"
    ]
   },
   {
@@ -290,6 +357,19 @@
    "outcome": "agrees",
    "evidence": [
     "Attack with Adam Smasher: Ender of Legends"
+   ]
+  },
+  {
+   "id": "cody-quiz2-31",
+   "key": "A",
+   "also": [
+    "official-74bedc21"
+   ],
+   "reading": true,
+   "engine_answer": "A",
+   "outcome": "agrees",
+   "evidence": [
+    "Resolve Goro Takemura: Losing His Way (p0-c3) for Goro Takemura: Losing His Way"
    ]
   },
   {
