@@ -110,3 +110,15 @@ test("B6: Royce: Psycho on the Edge may Go Solo for 6 and keeps his per-Gear bon
     assert.equal(s.objects.cards[royce].attachments.length, 1);
     assert.equal(effectivePower(s, royce, context), inLegends, "the +2 per equipped Gear still applies on the field");
 });
+
+test("B6: a face-up Legend with no printed power still lists its legal actions (Royce's pin does not throw)", async () => {
+    const { composeScenario, listLegalActions, SCENARIO_PLAYERS } = await import("../packages/engine/src/index");
+    const { reviewedUnionContext } = await import("./reviewed-union-fixture");
+    const context = reviewedUnionContext(), [A] = SCENARIO_PLAYERS;
+    const down = (card: string) => ({ card, face: "DOWN" as const, readiness: "READY" as const });
+    const player = (p: object) => ({ field: [], legends: [], hand: [], trash: [], deck: [], gigs: [], eddies: { ready: 0, spent: 0 }, ...p });
+    const s = unwrap(composeScenario({ seed: "audit-b6-viktor", activeSeat: 0, players: [
+        player({ legends: [{ card: "viktor-vektor-sit-down-and-relax", face: "UP", readiness: "READY" }, down("v-corporate-exile"), down("royce-psycho-on-the-edge")], eddies: { ready: 9, spent: 0 } }),
+        player({ legends: ["goro-takemura-hands-unclean", "saburo-arasaka-stubborn-patriarch", "jackie-welles-pour-one-out-for-me"].map(down) })] } as never, context)) as GameState;
+    assert.ok(listLegalActions(s, A, context).ok);
+});

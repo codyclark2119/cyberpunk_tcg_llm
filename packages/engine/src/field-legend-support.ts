@@ -48,7 +48,7 @@ export function supportsFieldLegend(card: DeepReadonly<CardRevisionSnapshot> | u
     if (card?.type === "LEGEND" && card.execution?.scope === "COMBAT_TRIGGERS_V1" && hasLegendRevealEffect(card)) return supportsLegendReveal(card, context);
     // Audit fix (2026-11-26): Royce: Psycho on the Edge, a Demo-admitted Go Solo Legend whose printed {Go Solo} was never offered. His
     // complete shape is pinned literally; his "+2 power per equipped Gear during your turn" keeps applying on the field (characteristics.ts).
-    if (card?.type === "LEGEND" && card.execution?.scope === "NONCOMBAT_SLICE_V1" && card.execution.status === "SUPPORTED" && canonicalSerialize({ colors: card.colors, ram: card.ram, tags: card.tags, cost: card.printedCost, power: card.power, sell: card.sellProfile.allowed, mechanics: card.mechanics }) === ROYCE_SHAPE) {
+    if (card?.type === "LEGEND" && card.execution?.scope === "NONCOMBAT_SLICE_V1" && card.execution.status === "SUPPORTED" && canonicalSerialize({ colors: card.colors, ram: card.ram, tags: card.tags, cost: card.printedCost, power: card.power ?? null, sell: card.sellProfile.allowed, mechanics: card.mechanics }) === ROYCE_SHAPE) {
         if (!fieldLegendsEnabled(context) || !turnSliceAllows(policy, "cardPlay") || !turnSliceAllows(policy, "gear") || !turnSliceAllows(policy, "combat") || !turnSliceAllows(policy, "react") || !turnSliceAllows(policy, "combatResolution") || !card.provenance.reviewed)
             return failure("UNSUPPORTED_FIELD_LEGEND", "The pinned per-Gear Go Solo Legend requires the field-Legend policy");
         return success(null);
