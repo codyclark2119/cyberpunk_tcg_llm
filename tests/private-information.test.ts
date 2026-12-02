@@ -243,7 +243,7 @@ test("Kiroshi ATTACK and Satori fight-win trigger coexist at distinct timings", 
     assert.equal(r.state.resolution.current!.trigger!.source.cardId, KIROSHI); r = look(r.state);
     const hand = r.state.players[viewer].zones.HAND.length; const fight = act(r.state,a => a.action.kind === "PASS_REACT");
     assert.equal(fight.state.players[viewer].zones.HAND.length, hand + 1); assert.equal(fight.state.timing.step, "MAIN");
-    const kinds = fight.events.map(e => e.payload.kind); assert.ok(kinds.indexOf("FIGHT_RESULT") < kinds.indexOf("EFFECT_PENDING")); assert.ok(fight.events.findIndex(e => e.payload.kind === "CARD_MOVED" && e.payload.from.zone === "DECK") < kinds.indexOf("CARD_DEFEATED"));
+    const kinds = fight.events.map(e => e.payload.kind); assert.ok(kinds.indexOf("FIGHT_RESULT") < kinds.indexOf("EFFECT_PENDING")); assert.ok(kinds.indexOf("CARD_DEFEATED") < fight.events.findIndex(e => e.payload.kind === "CARD_MOVED" && e.payload.from.zone === "DECK")); // Engine card audit T2: the win draw resolves after the defeat.
     assert.deepEqual(fight.state.privateKnowledge, r.state.privateKnowledge);
 });
 test("Kiroshi, Mantis, Satori and a legally played rival Floor It compose via ordinary power queries", () => {

@@ -43,3 +43,18 @@ now accepts such a Legend in a `field` entry, with the same `{card, readiness, g
 field entry (`supportsFieldLegend`). It is placed face up on the field with the `GO_SOLO` status and counts as one of the
 player's three deck Legends, so `legends` lists only the other two; the unique-Legend and RAM rules apply across both lists.
 A Legend without supported {Go Solo} in `field` is still `WRONG_CARD_TYPE`. Tests: `tests/engine-scenario.test.ts`.
+
+## Fix scope 3, part 1: trigger order (2026-12-02, engine 0.4.102-audit-trigger-order)
+
+| # | Rules | Change |
+|---|---|---|
+| T3 | 10.13, 10.14.1 | The turn player still resolves first. Once a player has started resolving a batch, they finish all of their pending effects, new ones included, before the other player resolves theirs. Before, the turn player's new effect cut into the rival's remaining group, a state the trigger validator itself rejected. `nextTriggerGroup` and the `INVALID_TRIGGER_PRIORITY` check now share `resolvingPlayer` (`trigger-queries.ts`). |
+| T2 | 11.4.2.2.1, 11.4.3, 10.13 | "Wins a fight" triggers (Satori, Sword of Saburo; Johnny Silverhand: Never Stop Fighting) no longer resolve in a batch of their own before the fight's defeats. They are captured before the defeats move anything, like "loses a fight" bindings, and resolve in the post-fight DEFEAT batch together with the DEFEATED triggers and fired next-fight outcomes. The old order was a documented approximation (combat-triggers-report.md, V46, V47, V51); the FIGHT trigger origin is no longer started. |
+
+Tests that asserted the old order now assert the new one: `tests/combat-triggers.test.ts` (Satori ordering after the
+defeat, Satori after Reboot's prevention) and `tests/private-information.test.ts` (Kiroshi and Satori). Regression tests:
+`tests/audit-fixes-scope3.test.ts`. Replays with a fight won by a Unit with a "wins a fight" trigger change their event
+order and, where that trigger now shares a batch with DEFEATED triggers, gain or lose ordering choices.
+
+T1 (a Legend Called by an effect resolves its {Call} as a pending effect) and T4 (Lizzy Wizzy plays her Program inside her
+effect) are later parts of this scope.
