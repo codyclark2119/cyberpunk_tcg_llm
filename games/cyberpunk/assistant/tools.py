@@ -839,6 +839,32 @@ def _engine_scenario_tool() -> Tool:
 
 TOOLS["engine_scenario"] = _engine_scenario_tool()
 
+
+def _engine_try(args: dict) -> tuple[dict, dict]:
+    """``engine_try`` (``engine_template.py``): code lays out the board for one named play, the engine plays it."""
+    from games.cyberpunk.assistant import engine_scenario as es
+    from games.cyberpunk.assistant import engine_template as et
+
+    try:
+        result = et.run(args)
+    except es.ScenarioError as exc:
+        extra = {k: v for k, v in exc.extra.items() if k == "engine_errors"}
+        raise ToolError(exc.kind, str(exc), **extra) from exc
+    named = [args.get("card"), args.get("target"), *[a.get("card") for a in args.get("also") or []
+                                                      if isinstance(a, dict)]]
+    return result, _sources(card_slugs=[s for s in named if isinstance(s, str) and s in cards_by_slug()])
+
+
+def _engine_try_tool() -> Tool:
+    from games.cyberpunk.assistant import engine_template as et
+
+    return Tool("engine_try", et.DESCRIPTION, et.PARAMETERS, _engine_try)
+
+
+# Tools only the engine probe offers (loop._engine_probe); the main loop never lists them. ``call_tool`` runs them,
+# and the chat page shows their calls in the probe's trace like any other.
+PROBE_TOOLS: dict[str, Tool] = {"engine_try": _engine_try_tool()}
+
 _JSON_TYPES = {"string": str, "integer": int, "boolean": bool, "object": dict, "array": list}
 
 
@@ -887,7 +913,7 @@ def _error(name: str, kind: str, message: str, **extra: Any) -> dict:
 
 def call_tool(name: Any, args: Any = None) -> dict:
     """Validate and run one tool. Always returns a JSON-serialisable dict; never raises for bad input."""
-    tool = TOOLS.get(name) if isinstance(name, str) else None
+    tool = (TOOLS.get(name) or PROBE_TOOLS.get(name)) if isinstance(name, str) else None
     if tool is None:
         return _error(str(name), "unknown_tool", f"No tool named {name!r}. Tools: {', '.join(TOOLS)}.")
     args = {} if args is None else args
