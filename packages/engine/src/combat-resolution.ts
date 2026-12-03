@@ -68,10 +68,12 @@ function advanceDefeats(m: TurnMutation) {
     m.state.resolution.choice = null;
     // Batch V51: a loser's "loses a fight" binding is captured before the defeats move it.
     const lost = continuation.fightResult ? fightLostBindings(m.state, continuation.fightResult, m.context) : [];
+    // Engine card audit T2 (11.4.2.2.1, 11.4.3): so are the winner's "wins a fight" bindings; they resolve with the DEFEATED triggers.
+    const won = continuation.fightResult ? discoverTriggers(m.state, { kind: "FIGHT", result: continuation.fightResult }, m.context) : [];
     const result = defeatCards(m, continuation.defeats, continuation.orders), outcomes = continuation.fightOutcomes;
     if (!result.ok) return result;
     // Batch V46: fired next-fight-outcome effects resolve after the fight ends, together with its DEFEATED triggers.
-    if ((outcomes || lost.length) && continuation.fightResult) return beginTriggers(m, { kind: "DEFEAT", defeated: result.value.defeated, fight: { result: continuation.fightResult, outcomes: outcomes ?? [] } }, [...result.value.triggered, ...(outcomes ?? []).map(fightOutcomeBinding), ...lost]);
+    if ((outcomes || lost.length || won.length) && continuation.fightResult) return beginTriggers(m, { kind: "DEFEAT", defeated: result.value.defeated, fight: { result: continuation.fightResult, outcomes: outcomes ?? [] } }, [...result.value.triggered, ...won, ...(outcomes ?? []).map(fightOutcomeBinding), ...lost]);
     return triggersEnabled(m.context) ? beginTriggers(m, { kind: "DEFEAT", defeated: result.value.defeated }, result.value.triggered) : finishCombat(m);
 }
 export function continueDefeatOrder(m: TurnMutation, index: number) {
@@ -167,7 +169,8 @@ export function resolveCombat(m: TurnMutation) {
         const result = evaluateFight(m.state, m.context, id => view.getEffectivePower(id));
         m.emit(result.event);
         recordFightWin(m, result.event.winnerId); // Batch V52.
-        return triggersEnabled(m.context) ? beginTriggers(m, { kind: "FIGHT", result: result.event }) : completeFightResult(m, result.event);
+        // Engine card audit T2: "wins a fight" triggers no longer resolve before the defeats; completeFightResult captures them for the DEFEAT batch.
+        return completeFightResult(m, result.event);
     }
     const power = view.getEffectivePower(c.attackerId);
     if (power === null) return failure("UNSUPPORTED_NULL_STEAL_POWER", "Null is not a numeric power");
@@ -186,7 +189,8 @@ export function completeFightResult(m: TurnMutation, result: FightResult) {
     const fired = triggersEnabled(m.context) ? fireFightOutcomes(m, result) : [];
     if (!outcome.defeats.length) {
         const lost = fightLostBindings(m.state, result, m.context); // Batch V51: a loser that is not defeated still lost.
-        return fired.length || lost.length ? beginTriggers(m, { kind: "DEFEAT", defeated: [], fight: { result: FightResultSchema.parse(result), outcomes: fired } }, [...fired.map(fightOutcomeBinding), ...lost]) : finishCombat(m);
+        const won = triggersEnabled(m.context) ? discoverTriggers(m.state, { kind: "FIGHT", result }, m.context) : []; // Engine card audit T2.
+        return fired.length || lost.length || won.length ? beginTriggers(m, { kind: "DEFEAT", defeated: [], fight: { result: FightResultSchema.parse(result), outcomes: fired } }, [...won, ...fired.map(fightOutcomeBinding), ...lost]) : finishCombat(m);
     }
     m.state.resolution.defeatContinuation = { ...outcome, ...(triggersEnabled(m.context) ? { fightResult: FightResultSchema.parse(result) } : {}), ...(fired.length ? { fightOutcomes: fired } : {}), orders: outcome.defeats.map(d => ({ targetId: d.targetId, cardIds: [] })) };
     return advanceDefeats(m);

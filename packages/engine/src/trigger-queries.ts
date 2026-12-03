@@ -127,9 +127,17 @@ export function pendingTrigger(state: GameState, binding: TriggerBinding, ordina
     const { sourceId, controllerId, ...trigger } = binding;
     return { id: triggerId(state, binding, ordinal), sourceId, controllerId, causedBySequence: sequence, effect, ...(primitiveIndex === 1 ? { primitiveIndex } : {}), trigger: { ...trigger, ordinal, turn: state.timing.turn } };
 }
+/** The player now resolving this batch: the controller of its last resolved effect (undefined before any has resolved). */
+export function resolvingPlayer(state: GameState) {
+    const c = state.resolution.triggerContinuation, last = c?.resolvedIds[c.resolvedIds.length - 1];
+    return last === undefined ? undefined : c!.bindings.find(b => triggerId(state, b, c!.ordinal) === last)?.controllerId;
+}
 export function nextTriggerGroup(state: GameState) {
-    const pending = state.resolution.pending;
-    const actor = pending.some(e => e.controllerId === state.timing.activePlayer) ? state.timing.activePlayer : state.match.playerOrder.find(id => pending.some(e => e.controllerId === id));
+    const pending = state.resolution.pending, resolving = resolvingPlayer(state);
+    // 10.13: the turn player resolves first. 10.14.1: a player who has started resolving finishes all of their pending effects,
+    // new ones included, before the other player resolves theirs (engine card audit T3).
+    const actor = resolving !== undefined && pending.some(e => e.controllerId === resolving) ? resolving
+        : pending.some(e => e.controllerId === state.timing.activePlayer) ? state.timing.activePlayer : state.match.playerOrder.find(id => pending.some(e => e.controllerId === id));
     return pending.filter(e => e.controllerId === actor).sort((a, b) => a.sourceId! < b.sourceId! ? -1 : a.sourceId! > b.sourceId! ? 1 : a.id < b.id ? -1 : 1);
 }
 /** 6.7: a swap needs a rolled friendly Gig and a rolled rival Gig, both in Gig areas. */

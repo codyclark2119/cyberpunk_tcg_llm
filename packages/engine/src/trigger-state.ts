@@ -54,7 +54,7 @@ import { listSpendUnitTargets } from "./targeted-spend-queries";
 import { supportsEffectiveTriggerSource, supportsTriggerCard, triggersEnabled } from "./trigger-support";
 import { supportsLegendStealTrigger } from "./legend-steal-support";
 import { supportsLegendReveal } from "./legend-reveal-support";
-import { discardingPlayer, discoverTriggers, nextTriggerGroup, pendingTrigger, stealerIsLegend, stealerIsCorpoOrGangerUnit, stolenGigParity, swapSidesAvailable, trashCardTargets, triggerChoice, triggerGigTargets, triggerId } from "./trigger-queries";
+import { discardingPlayer, discoverTriggers, nextTriggerGroup, pendingTrigger, resolvingPlayer, stealerIsLegend, stealerIsCorpoOrGangerUnit, stolenGigParity, swapSidesAvailable, trashCardTargets, triggerChoice, triggerGigTargets, triggerId } from "./trigger-queries";
 import { discardedCostMatchesFriendlyGig } from "./discard";
 import { fightOutcomeBinding, registration, validFightOutcomes } from "./fight-outcome";
 import { effectStealTargets } from "./fight-steal";
@@ -122,6 +122,8 @@ function validBinding(state: GameState, b: TriggerBinding, context: EngineContex
         return Boolean(d && supportsDelayedAttackGear(r, context).ok && canonicalSerialize(b) === canonicalSerialize(delayedBinding(d)));
     }
     if (origin.kind === "END_TURN") return b.kind === "WHEN_OWN_TURN_ENDS" && (b.sourceId === b.subjectId || r?.type === "GEAR" && ability.inherited === "EQUIPPED_HOST" && supportsEndTurnCard(r, context).ok) && b.controllerId === origin.playerId && ability.conditions.every(c => testCondition(state, b.controllerId, c, context, b.subjectId));
+    // Engine card audit T2 (11.4.2.2.1, 11.4.3): a "wins a fight" binding is captured before the fight's defeats and resolves with its DEFEATED triggers.
+    if (b.kind === "WHEN_FIGHT_WON" && origin.kind === "DEFEAT") return Boolean(origin.fight) && !origin.effectSource && b.gigInstanceId === undefined && b.subjectId === origin.fight!.result.winnerId && validFightFact(state, origin.fight!.result) && fightWinGuardAllows(state, b.sourceId, b.subjectId, b.abilityId, context);
     if (origin.kind === "FIGHT") return b.kind === "WHEN_FIGHT_WON" && b.subjectId === origin.result.winnerId && validFightFact(state, origin.result) && fightWinGuardAllows(state, b.sourceId, b.subjectId, b.abilityId, context);
     if (origin.kind === "DEFEAT" && (b.gigInstanceId === undefined || !origin.fight)) return b.kind === "WHEN_DEFEATED" && origin.defeated.some(d => d.targetId === b.subjectId) && !["BATTLEFIELD", "LEGENDS"].includes(subject.zone.zone);
     if (origin.kind === "BLOCK") return (b.kind === "WHEN_BLOCKER_USED" && b.subjectId === origin.subjectId
@@ -228,7 +230,7 @@ export function validateTriggerState(state: GameState, context: EngineContext) {
             return failure("INVALID_TRIGGER_BATCH", "Every steal trigger must be captured once per stolen Gig");
     }
     // Batch V46: a post-fight batch carries the historical fight and exactly the registrations it fired; only then may it hold no defeat.
-    if (c.origin.kind === "DEFEAT" && (c.origin.fight ? c.origin.effectSource || !validFightFact(state, c.origin.fight.result) || !validFightOutcomes(state, c.origin.fight.result, c.origin.fight.outcomes, context) || c.origin.fight.outcomes.some(o => !c.bindings.some(b => canonicalSerialize(b) === canonicalSerialize(fightOutcomeBinding(o)))) || !c.origin.fight.outcomes.length && !c.bindings.some(b => b.kind === "WHEN_FIGHT_LOST") : !c.origin.defeated.length)) return failure("INVALID_FIGHT_OUTCOME", "A post-fight batch needs its historical fight and exactly the next-fight-outcome effects it fired");
+    if (c.origin.kind === "DEFEAT" && (c.origin.fight ? c.origin.effectSource || !validFightFact(state, c.origin.fight.result) || !validFightOutcomes(state, c.origin.fight.result, c.origin.fight.outcomes, context) || c.origin.fight.outcomes.some(o => !c.bindings.some(b => canonicalSerialize(b) === canonicalSerialize(fightOutcomeBinding(o)))) || !c.origin.fight.outcomes.length && !c.bindings.some(b => b.kind === "WHEN_FIGHT_LOST" || b.kind === "WHEN_FIGHT_WON") : !c.origin.defeated.length)) return failure("INVALID_FIGHT_OUTCOME", "A post-fight batch needs its historical fight and exactly the next-fight-outcome effects it fired");
     if (c.origin.kind === "DEFEAT" && (new Set(c.origin.defeated.map(d => d.targetId)).size !== c.origin.defeated.length || c.origin.defeated.some(d => !state.objects.cards[d.defeatedBy] || !state.objects.cards[d.targetId] || ["BATTLEFIELD", "LEGENDS"].includes(state.objects.cards[d.targetId].zone.zone)))) return failure("INVALID_DEFEATED_TRIGGER", "Defeat declaration and movement must precede the pending batch");
     // Batch V47: an effect steal names the subject of a fired steal registration and one Gig it now controls; every steal
     // binding of that Gig is captured once, as in a Steal Step.
@@ -269,9 +271,9 @@ export function validateTriggerState(state: GameState, context: EngineContext) {
         const binding = c.bindings.find(b => triggerId(state, b, c.ordinal) === e.id);
         if (!binding || canonicalSerialize(e) !== canonicalSerialize(pendingTrigger(state, binding, c.ordinal, e.causedBySequence, context, e.primitiveIndex ?? 0))) return failure("INVALID_PENDING_TRIGGER", "Pending effect must equal its immutable ability and semantic origin");
     }
-    const activeIds = c.bindings.filter(b => b.controllerId === state.timing.activePlayer).map(b => triggerId(state, b, c.ordinal));
-    const rivalHasResolved = c.resolvedIds.some(id => !activeIds.includes(id));
-    if ((r.current && r.current.controllerId !== state.timing.activePlayer || rivalHasResolved) && activeIds.some(id => !c.resolvedIds.includes(id))) return failure("INVALID_TRIGGER_PRIORITY", "Turn player's pending effects precede the rival's");
+    // 10.13 and 10.14.1 (engine card audit T3): the turn player starts; the current effect changes hands only once its resolver has nothing pending.
+    const resolving = resolvingPlayer(state), lead = resolving ?? state.timing.activePlayer;
+    if (r.current && r.current.controllerId !== lead && r.pending.some(e => e.controllerId === lead)) return failure("INVALID_TRIGGER_PRIORITY", "The resolving player's pending effects precede the other player's");
     if (c.phase === "SELECT" ? Boolean(r.current) || nextTriggerGroup(state).length < 2 : !r.current) return failure("INVALID_TRIGGER_PHASE", "Ordering is strategic only with multiple eligible effects; effect choices require a current effect");
     if (c.phase !== "SELECT" && (!r.current || !["DEFEAT_UNIT", "READY_EDDIES", "DISCARD_CARDS", "DECREASE_GIG_UP_TO", "ADJUST_GIG_UP_TO", "OPTIONAL_DECREASE_FRIENDLY_GIG_THEN_DRAW_IF_MIN", "LOOK_AT_FRIENDLY_FACE_DOWN_LEGEND", "POWER_UNTIL_END_OF_TURN", "SPEND_UNIT", "READY_UNIT", "RETURN_TRASH_UNIT_TO_HAND", "PLAY_UNIT_FREE", "MAY_PLAY_PROGRAM_FREE_FROM_HAND_OR_TRASH_THEN_BOTTOM_DECK", "SEARCH_GEAR", "SEARCH_COST_MATCHING_GIGS", "SEARCH_TOP_MAY_TRASH", "TRASH_THEN_RETURN_PROGRAM", "GRANT_KEYWORD_UNTIL_END_OF_TURN", "PREVENT_UNIT_READY", "SWAP_GIGS", "READY_LEGENDS_UP_TO", "READY_UNITS_UP_TO", "SPEND_UNITS_PER_VALUE_PAIR", "DISCARD_PROGRAMS_THEN_BOTTOM_DECK", "STOLEN_GIG_PARITY_DRAW_OR_RIVAL_DISCARD", "CHOOSE_TYPE_REVEAL_TOP_ADD_AND_READY_EDDIE", "FORCE_RIVAL_UNIT_ATTACK", "STEAL_GIG", "PLAY_GEAR_FREE", "PROGRAM_PLAY_FRIENDLY_POWER_THIS_TURN", "MAY_CALL_LEGEND_FREE", "MAY_RETURN_TRASH_CARD_TO_HAND", "MAY_PAY_FOR_POWER_EQUAL_TO_FRIENDLY_MAX_GIG", "SEARCH_TOP_TRASH_ONE"].includes(r.current.effect.kind))) return failure("INVALID_TRIGGER_PHASE", "Only reviewed adjustment/look/discard/ready/power/spend/trash-return primitives pause for choices");
     // Batch V47: an effect steal pauses only for a Gig choice between at least two rival Gigs its fired subject may steal (Batch V67: or its first-steal Gear host).

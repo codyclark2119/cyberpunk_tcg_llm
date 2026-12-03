@@ -133,30 +133,33 @@ test("zero/negative comparisons preserve no winner, no fight-win trigger and no 
     assert.ok(f.attackerPower <= 0); assert.ok(f.defenderPower <= 0); assert.equal(f.winnerId, null);
     assert.equal(r.events.some(e => ["CARD_DEFEATED", "EFFECT_PENDING"].includes(e.payload.kind)), false);
 });
-test("two Satori sources create a real controller ordering choice before defeat; either order resolves both", () => {
-    assert.ok(order); assert.equal(order.resolution.pending.length, 2); assert.equal(order.timing.combat.stage, "TRIGGER_RESOLUTION");
-    const sources = order.resolution.pending.map(e => e.sourceId); assert.equal(new Set(sources).size, 2);
-    const view = new RulesView(order, context), host = order.resolution.pending[0].trigger!.subjectId;
+// Engine card audit T2 (11.4.2.2.1, 11.4.3): "wins a fight" triggers resolve after the fight's defeats, with its DEFEATED triggers.
+const won = (s: GameState) => s.resolution.pending.filter(e => e.trigger?.kind === "WHEN_FIGHT_WON");
+test("two Satori sources create a real controller ordering choice after the defeat; either order resolves both", () => {
+    assert.ok(order); assert.equal(won(order).length, 2); assert.equal(order.timing.combat.stage, "TRIGGER_RESOLUTION");
+    const fought = order.timing.combat; assert.ok("target" in fought && fought.target?.kind === "CARD" && order.objects.cards[fought.target.cardInstanceId].zone.zone === "TRASH", "the defeat came first");
+    const sources = won(order).map(e => e.sourceId); assert.equal(new Set(sources).size, 2);
+    const view = new RulesView(order, context), host = won(order)[0].trigger!.subjectId;
     assert.equal(view.getEffectivePower(host), 7); assert.equal(view.getEffectiveTriggeredAbilities(host).filter(b => b.kind === "WHEN_FIGHT_WON").length, 2);
     for (const index of [0, 1]) {
         const selected = order.resolution.choice!.options[index]; assert.ok(selected.kind === "EFFECT");
         const r = choose(order, index); assert.equal(r.events.find(e => e.payload.kind === "TRIGGER_ORDER_SELECTED")!.payload.kind, "TRIGGER_ORDER_SELECTED");
         const resolved = r.events.filter(e => e.payload.kind === "EFFECT_RESOLVED"); assert.ok(resolved[0].payload.kind === "EFFECT_RESOLVED"); assert.equal(resolved[0].payload.effectId, selected.effectId);
-        assert.equal(draws(r.events.slice(0, r.events.findIndex(e => e.payload.kind === "CARD_DEFEATED"))).length, 2);
+        assert.ok(draws(r.events).length >= 2); assert.equal(r.events.some(e => e.payload.kind === "CARD_DEFEATED"), false);
         assert.equal(r.state.resolution.triggerContinuation, undefined); assert.equal(r.state.timing.window, "MAIN");
     }
 });
 test("already pending inherited triggers survive Gear detachment and retain historical fight winner", () => {
-    const m = new TurnMutation(order, context), gear = order.resolution.pending[0].sourceId!, host = order.resolution.pending[0].trigger!.subjectId;
+    const m = new TurnMutation(order, context), gear = won(order)[0].sourceId!, host = won(order)[0].trigger!.subjectId;
     unwrap(processDeparture(m, gear, "TRASH")); m.state.resolution.stage = "CHOICE";
     const state = unwrap(validateState(m.state, context)); assert.equal(new RulesView(state, context).getEffectivePower(host), 5);
-    const r = choose(state); assert.equal(draws(r.events.slice(0, r.events.findIndex(e => e.payload.kind === "CARD_DEFEATED"))).length, 2);
+    const r = choose(state); assert.ok(draws(r.events).length >= 2);
     assert.equal(r.state.objects.cards[gear].zone.zone, "TRASH"); assert.equal(r.state.timing.window, "MAIN");
 });
-test("Satori draw occurs on truthful win before Reboot prevention; protected loser is not DEFEATED", () => {
+test("Satori draw occurs on truthful win after Reboot prevention; protected loser is not DEFEATED", () => {
     const p = combat(), armed = playProgram(p.state), r = pass(armed.state);
     const kinds = r.events.map(e => e.payload.kind); assert.ok(kinds.includes("FIGHT_DEFEAT_PREVENTED"));
-    assert.ok(kinds.indexOf("EFFECT_RESOLVED") < kinds.indexOf("FIGHT_DEFEAT_PREVENTED"));
+    assert.ok(kinds.indexOf("FIGHT_DEFEAT_PREVENTED") < kinds.indexOf("EFFECT_RESOLVED")); // Engine card audit T2.
     const f = r.events.find(e => e.payload.kind === "FIGHT_RESULT")!.payload; assert.ok(f.kind === "FIGHT_RESULT"); assert.equal(f.winnerId, p.attacker);
     assert.equal(draws(r.events).length, 1); assert.equal(kinds.includes("CARD_DEFEATED"), false); assert.equal(r.state.objects.cards[p.defender].zone.zone, "BATTLEFIELD");
 });
@@ -241,20 +244,21 @@ test("trigger ordering/optional observations expose public source and power, wit
     const host = order.resolution.pending[0].trigger!.subjectId;
     for (const actor of order.match.playerOrder) assert.equal(unwrap(observe(order, actor, context)).players.flatMap(p => p.cards).find(c => c.publicId === host)!.effectivePower, 7);
 });
+const wonBinding = (s: ReturnType<typeof GameStateSchema.parse>) => s.resolution.triggerContinuation!.bindings.find(b => b.kind === "WHEN_FIGHT_WON")!;
 test("invalid or forged trigger state, missing bindings, order, actor and history fail atomically", () => {
     const before = hashReplayState(order);
     const mutations = [
         (s: ReturnType<typeof GameStateSchema.parse>) => { s.resolution.pending.pop(); },
         (s: ReturnType<typeof GameStateSchema.parse>) => { s.resolution.pending.push(s.resolution.pending[0]); },
-        (s: ReturnType<typeof GameStateSchema.parse>) => { s.resolution.triggerContinuation!.bindings[0].controllerId = rival; },
+        (s: ReturnType<typeof GameStateSchema.parse>) => { wonBinding(s).controllerId = rival; },
         (s: ReturnType<typeof GameStateSchema.parse>) => { s.resolution.pending[0].trigger!.source.revision++; },
-        (s: ReturnType<typeof GameStateSchema.parse>) => { s.resolution.triggerContinuation!.bindings[0].subjectId = s.resolution.triggerContinuation!.bindings[0].sourceId; },
+        (s: ReturnType<typeof GameStateSchema.parse>) => { wonBinding(s).subjectId = wonBinding(s).sourceId; },
         (s: ReturnType<typeof GameStateSchema.parse>) => { s.resolution.triggerContinuation!.phase = "OPTIONAL"; },
         (s: ReturnType<typeof GameStateSchema.parse>) => { s.timing.combat = { stage: "NONE" }; },
         (s: ReturnType<typeof GameStateSchema.parse>) => { s.timing.actingPlayer = rival; },
         (s: ReturnType<typeof GameStateSchema.parse>) => { s.turnHistory!.turn++; },
         (s: ReturnType<typeof GameStateSchema.parse>) => { delete s.turnHistory!.blueUnitOrGearPlays[rival]; },
-        (s: ReturnType<typeof GameStateSchema.parse>) => { const o = s.resolution.triggerContinuation!.origin; if (o.kind === "FIGHT") o.result.winnerId = o.result.defenderId; }
+        (s: ReturnType<typeof GameStateSchema.parse>) => { const o = s.resolution.triggerContinuation!.origin; if (o.kind === "DEFEAT" && o.fight) o.fight.result.winnerId = o.fight.result.defenderId; }
     ];
     for (const mutate of mutations) { const s = GameStateSchema.parse(order); mutate(s); assert.equal(validateState(s, context).ok, false); }
     assert.equal(applyAction(order, { actorId: rival, action: legal(order)[0].action }, context).ok, false);
