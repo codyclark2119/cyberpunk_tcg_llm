@@ -69,3 +69,20 @@ effect) are later parts of this scope.
 Tests: `tests/api-admission-batch-v99.test.ts` (the decline-only offer) and `tests/api-admission-batch-v57.test.ts` (both
 seats observe the steal reduction). Replays where Mother of Daemons faces a steal without a paying card gain a decline-only
 choice, and observation hashes change where these effects exist.
+
+## Fix scope 3, part 2: free-Called {Call} (2026-12-03, engine 0.4.104-audit-call-pending)
+
+Cody asked for accuracy over ease, and the rules call for the {Call} to be an ordinary pending effect:
+
+- 5.7.3: an effect that says "Call a Legend" uses the Call a Legend action, so a free Call makes a Called Legend and its {Call} triggers (11.22.1).
+- 11.22.2 and 10.14: the {Call} becomes pending when the Legend is revealed, in the middle of the calling effect, and waits only for that effect to finish.
+- 10.12, 10.13 and 10.14.1: its controller orders it among their own pending effects; the players' order is unchanged.
+- 9.6 and 9.17: pending effects resolve before the React Step and before the attack ends.
+
+| # | Change |
+|---|---|
+| T1 | A free Call (Tyger's Whisper, T-Bug, Arasaka Emergency Radioport) adds a `WHEN_CALLED` binding to the batch resolving now, recorded in `effectCalls`. Chrome Reverie's free Call, made by a Program outside any batch, waits in `turnHistory.callTriggers` and joins the action's next batch, or starts a `CALL` batch as the action ends. When the controller picks the {Call}, the batch is set aside (`resolution.suspendedBatch`, phase `CALL`) and the {Call} resolves through the same Legend activation a paid Call uses, so all seven {Call} shapes keep their reviewed handling. The batch then resumes, with any "when spent" or Rival-change bindings the {Call} caused joining it. `turnHistory.queuedCall` and `queuedCallsNext`, which resolved the {Call} only after the action or attack, are removed. |
+
+Before, V: Streetkid Called by the Radioport trashed 3 only after the attack ended, and a {Call} could never be ordered before another pending effect. Tests: `tests/audit-fixes-t1.test.ts` (ordering in both directions, before the React Step; the set-aside batch's validation), and the V84, V86 and V87 tests and `tests/audit-fixes-scope1.test.ts` (B7), which now expect the {Call} inside its batch.
+
+Not changed: the paid Call action still resolves its {Call} at once. When paying for it spends an equipped card, a "when spent" trigger can be pending with the {Call}, and 10.12 would let the player order them; that is a follow-up. T4 (Lizzy Wizzy plays her Program inside her effect) is not part of this change.
