@@ -183,7 +183,7 @@ and card questions with Qwen3 native tool calling, run on the Mac through MLX.
 
 Models run only on Cody's Mac (M3 Max, 64 GB; Qwen3-8B 4-bit about 1.4 s per move). Cloud sessions cannot run them.
 
-- Ask Cody before every model run, and first check that no other job (a model batch or an engine baseline
+- Ask Cody before every model run, and check first that no other job (a model batch or an engine baseline
   regeneration) is using the Mac. Only one runs at a time.
 - Never call the model server, including the assistant's check command, while a benchmark runs.
 - Run a quiz batch from its own git worktree at the commit being measured, under `caffeinate`, with a status file
@@ -197,11 +197,47 @@ Models run only on Cody's Mac (M3 Max, 64 GB; Qwen3-8B 4-bit about 1.4 s per mov
 - Each area has one owner and one open PR at a time. The engine and composeScenario are one area; the assistant
   (prompt, probe, templates, eval runs) is another. Ask the owner of the other area for changes instead of editing
   its files.
-- Branches are `claude/*`; Cody merges every PR. A PR that adds or removes Python tests edits only its own pin rows
-  in `scripts/run_tests.sh`.
+- One PR per part of a task, from a `claude/*` branch to master, never stacked. Cody merges every PR. Pushing and
+  opening PRs need his approval unless he has already given it for the task.
+- `git reset`, `rebase`, `checkout`, `restore`, `clean`, `stash` and `rm` are denied in `.claude/settings.json`. Work
+  around them (`git merge --ff-only origin/master` to catch up, a new commit to undo), never by another route.
+- CI is local: GitHub runs nothing by itself. Run `scripts/run_tests.sh --quick` before calling a PR ready, and never
+  dispatch a GitHub run or wait on a check unless Cody asks. A PR that adds or removes Python tests edits only its own
+  pin rows in `scripts/run_tests.sh`. After a failure, rerun only the failing step (`--only`) while fixing it.
 - Never edit `scripts/common.py`: frozen experiments pin its sha256. Never loosen an environment lock file.
-- Every tool gets a UI; nothing lingers as a command-line-only command. Deck tools are format agnostic, and the AI,
-  not rules in code, judges which cards serve a strategy.
+- Every tool gets a UI; nothing lingers as a command-line-only command. Deck tools are format agnostic. The AI, not
+  rules in code, judges which cards serve a strategy: code supplies every card fact, answers show which tools ran,
+  and example prompts are tests, never hard-coded as the only paths.
+- Write plans and status as dated documents (`docs/`, indexed in `docs/README.md`) rather than leaving them only in
+  chat, so a later session can pick them up.
+
+## Subagents and token use
+
+The main session is the thinker: it plans, proposes scopes, decides every implementation step, writes the prompts,
+reviews and commits. It does not read to build understanding.
+
+| Role | Model | Does |
+|---|---|---|
+| Main session | Opus | Plans, scopes, decides steps, writes fully spelled-out prompts, reviews, commits |
+| Explorer | Haiku | Reads one bounded area and reports patterns |
+| Reasoning explorer | Sonnet (one at most, reason stated) | Replaces Haiku when the explorer must reason, not summarise |
+| Coder | Sonnet | Carries out coding steps exactly as written; does not plan, design or choose syntax |
+| Scoped reviewer | Opus | Reviews one approved scope |
+
+1. The main session reads directly only a single file under about 200 lines that it is about to edit, or a diff it
+   is about to commit. Repository files, plans, test output and logs otherwise go through explorers.
+2. Give each Haiku explorer one bounded area: one module, one tool and its tests, one plan document, one UI page or
+   one data folder. It reports function and file names with line numbers, data flow, conventions and open questions,
+   briefly and with no pasted file bodies. Use the one Sonnet explorer only to trace a bug across modules or judge
+   code against a spec, and say why.
+3. From the reports, propose scopes (per issue, file or topic), each with one line on what its reviewer or coder
+   covers. Show them to Cody and wait for his approval before starting any scoped agent.
+4. After approval, coding goes to Sonnet agents with prompts that spell out the files, functions, step-by-step edits
+   and the code to write. Run at most 2 coding agents at a time, and give each only the findings it needs.
+5. Delegate only when writing the prompt and running the agent costs fewer tokens than doing the work; otherwise do
+   it directly with no agents.
+6. Show Cody the verbatim prompt of every agent before or with starting it. Prompts reused for several agents are
+   shown once, with a note of which agents share them.
 
 ## Documentation
 
