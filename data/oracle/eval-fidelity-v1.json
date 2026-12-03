@@ -2,16 +2,16 @@
   "report_version": "engine-check-fidelity-v1",
   "catalog": {
     "index": "data/oracle/positions-v1.jsonl",
-    "sha256": "044064c676f6644d8a532f426bd4235acc3e4e3c516586c797b08b71d31ddd09",
+    "sha256": "49be668416b95dc75162777ebbe49c54c93f85d0ac24b42bc2802e707b1aa116",
     "positions": 682,
     "engine": {
-      "version": "0.4.102-audit-trigger-order",
-      "artifactHash": "85f64d806342e241910fd4efef54a62e0e7d8907739600857a944f42bbb483ab"
+      "version": "0.4.103-audit-public-info",
+      "artifactHash": "c35b652b585274214a68a2260b9d28d674e777f2add72043bd225fb338cf2860"
     }
   },
   "eval": {
     "index": "data/oracle/eval-positions-v1.jsonl",
-    "sha256": "42ae575f989d44d814693a9c0da4c10eefca350698ccc9d86ea36079d8190d6f",
+    "sha256": "95816de78b3c710385464801dea632508577e7bdf172f37a58de6a30d1c9bffe",
     "positions": 309,
     "seeds": {
       "prefix": "engine-oracle-eval-v1",
@@ -24,8 +24,8 @@
       ]
     },
     "engine": {
-      "version": "0.4.102-audit-trigger-order",
-      "artifactHash": "85f64d806342e241910fd4efef54a62e0e7d8907739600857a944f42bbb483ab"
+      "version": "0.4.103-audit-public-info",
+      "artifactHash": "c35b652b585274214a68a2260b9d28d674e777f2add72043bd225fb338cf2860"
     }
   },
   "distinct_questions": 728,

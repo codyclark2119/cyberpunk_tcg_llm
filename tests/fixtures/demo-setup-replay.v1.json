@@ -6,8 +6,8 @@
     "manifest": {
       "schemaVersion": 1,
       "engine": {
-        "version": "0.4.102-audit-trigger-order",
-        "artifactHash": "85f64d806342e241910fd4efef54a62e0e7d8907739600857a944f42bbb483ab"
+        "version": "0.4.103-audit-public-info",
+        "artifactHash": "c35b652b585274214a68a2260b9d28d674e777f2add72043bd225fb338cf2860"
       },
       "ruleset": {
         "id": "beta",
@@ -162,7 +162,7 @@
         }
       ]
     },
-    "manifestHash": "fbeff1fb96815691ea163233fb06026936d222acda46713fa53e9c2cfec85803",
+    "manifestHash": "679b7fc200e752c42520e870ed6a9b2ac37ee8ecef930185979a4b669bd63fc6",
     "ruleset": {
       "id": "beta",
       "version": "demo-overtime-1",
@@ -3326,9 +3326,9 @@
         "rulesetId": "beta",
         "rulesetVersion": "demo-overtime-1",
         "rulesetHash": "0cf3dcd40766cd4b699e16842a0b6a66d3b1ecdf9b678986bf7686139dc800ab",
-        "contentManifestHash": "fbeff1fb96815691ea163233fb06026936d222acda46713fa53e9c2cfec85803",
-        "engineVersion": "0.4.102-audit-trigger-order",
-        "engineArtifactHash": "85f64d806342e241910fd4efef54a62e0e7d8907739600857a944f42bbb483ab",
+        "contentManifestHash": "679b7fc200e752c42520e870ed6a9b2ac37ee8ecef930185979a4b669bd63fc6",
+        "engineVersion": "0.4.103-audit-public-info",
+        "engineArtifactHash": "c35b652b585274214a68a2260b9d28d674e777f2add72043bd225fb338cf2860",
         "cards": [
           {
             "cardId": "afterparty-at-lizzie-s",
@@ -4840,13 +4840,13 @@
     {
       "schemaVersion": 2,
       "positionId": "demo-setup-first-second",
-      "engineVersion": "0.4.102-audit-trigger-order",
-      "engineArtifactHash": "85f64d806342e241910fd4efef54a62e0e7d8907739600857a944f42bbb483ab",
+      "engineVersion": "0.4.103-audit-public-info",
+      "engineArtifactHash": "c35b652b585274214a68a2260b9d28d674e777f2add72043bd225fb338cf2860",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.102-audit-trigger-order",
-          "artifactHash": "85f64d806342e241910fd4efef54a62e0e7d8907739600857a944f42bbb483ab"
+          "version": "0.4.103-audit-public-info",
+          "artifactHash": "c35b652b585274214a68a2260b9d28d674e777f2add72043bd225fb338cf2860"
         },
         "ruleset": {
           "id": "beta",
@@ -5001,7 +5001,7 @@
           }
         ]
       },
-      "contentManifestHash": "fbeff1fb96815691ea163233fb06026936d222acda46713fa53e9c2cfec85803",
+      "contentManifestHash": "679b7fc200e752c42520e870ed6a9b2ac37ee8ecef930185979a4b669bd63fc6",
       "state": {
         "setup": {
           "stage": "FIRST_PLAYER",
@@ -5027,9 +5027,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "demo-overtime-1",
           "rulesetHash": "0cf3dcd40766cd4b699e16842a0b6a66d3b1ecdf9b678986bf7686139dc800ab",
-          "contentManifestHash": "fbeff1fb96815691ea163233fb06026936d222acda46713fa53e9c2cfec85803",
-          "engineVersion": "0.4.102-audit-trigger-order",
-          "engineArtifactHash": "85f64d806342e241910fd4efef54a62e0e7d8907739600857a944f42bbb483ab",
+          "contentManifestHash": "679b7fc200e752c42520e870ed6a9b2ac37ee8ecef930185979a4b669bd63fc6",
+          "engineVersion": "0.4.103-audit-public-info",
+          "engineArtifactHash": "c35b652b585274214a68a2260b9d28d674e777f2add72043bd225fb338cf2860",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -6502,7 +6502,7 @@
           "counter": 4
         }
       },
-      "stateHash": "e89459bf547ee5b06c4a8f93d4bdac37a34ee8b9f31bca799a88daac8a389ba1",
+      "stateHash": "be41fa8299a0125b08d661a142ef2b5f48e0754c24b3be78c5e09c2424ddf00a",
       "observation": {
         "format": "DEMO_STARTER_V1",
         "firstPlayerRolls": [
@@ -6660,7 +6660,7 @@
           }
         }
       ],
-      "positionHash": "4460378fba3df52efee2ca2ddced8c1b1fafea7676c84cc71b099026df144aae",
+      "positionHash": "482af5dd67ce86cebc38772b60961a7451982f0aca2e00769bc0b4d5c361b87c",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -6923,8 +6923,8 @@
           }
         }
       ],
-      "stateHash": "b53676439a72f50f048b07ce02a974da2c492b41fd9ac81ef8c48612ebc17fd3",
-      "positionHash": "ff90ca0193748280795dd95d575e7c917f550a4d7269c50cd75dd58956df08f6",
+      "stateHash": "71b98beef11e5215c6b5d673276098cba155d5244abecd30bbe8951c5ebbe724",
+      "positionHash": "f68fbea50ef62c600a6393f15ce13ecc7e25b192832e9d4cc3b9555bc488fd65",
       "observationHash": "43313a9211898ec9b90ee6ae098169b5e8bf73aa64ad666f1685af9fa62759c3",
       "step": "CUT_DECISION"
     },
@@ -7483,8 +7483,8 @@
           }
         }
       ],
-      "stateHash": "84aa9eff8b3c08036166f9bdd2c4c175e27cfcd5ce0a593ffbeb7b0c6d9df620",
-      "positionHash": "e411062338208e3986d1c2261855381877e738dacd2b994420c407f4762311b0",
+      "stateHash": "3c72a81f1a4d82150335d2c632df3c4fbf6ff689429e4d9c028557b154374883",
+      "positionHash": "32b1750cc15bc4f5e1cac7d2b887d8a098487353bde426306a8dd7677acb2716",
       "observationHash": "15ef40c00f01bd6dd63371565dbf1c0d679b902ce6ddd17a260e82e89cf6111a",
       "step": "CUT_DECISION"
     },
@@ -8071,8 +8071,8 @@
           }
         }
       ],
-      "stateHash": "5312d7d659ddb0de88e20fbcdc1e1866e75aa05051b6c2c3abd95534057c6813",
-      "positionHash": "b803a06e26a8f76d4ba46f912b2d6248c609cfe7418635b603ff71d4e1a7d95a",
+      "stateHash": "b2585dd6cb45831582d125a23c81ee3d2a4736abab1649cea39ffbc3a940eff4",
+      "positionHash": "7d14cb624d8d264923203cac6f2580e1d9ac89e3bea5824aba569bfd3b295f9a",
       "observationHash": "4d8953afed14c65b0e43f559f4f50604db621f4da31c621599436133e9df9b69",
       "step": "CUT_DECISION"
     },
@@ -8271,8 +8271,8 @@
           }
         }
       ],
-      "stateHash": "735a428ef4d7b7335ddc3993d40cd0b870e74844048c95350be965bd73d79bf6",
-      "positionHash": "051f786a516f12977caec0f05c5a142ae1eaf0099bf2eb931ab9e98abf60ba06",
+      "stateHash": "7095a489f7891e797795da1578936eb7ab421ec46a2d892149d079d2a0962b6d",
+      "positionHash": "9886f49a8ebda7e811b5f6acf9b26b332622a9be71be4601425b6457c1f15530",
       "observationHash": "0a7a78ff74152b15d88f68d9a7e9b9cdb9d699732af31655220773fd9885ccea",
       "step": "CUT_DECISION"
     },
@@ -8679,8 +8679,8 @@
           }
         }
       ],
-      "stateHash": "b4879116409620036dd9493bb13cac097c2c183badb2eab552116c374bf0eb08",
-      "positionHash": "d64824e73328968c0887eef3f8922b30ca51dc6da0e5f0fb8a381e593e1ab59f",
+      "stateHash": "400dd3d2498297c89fff164f98d42c4b9d8c4d1299b4906bd68ec21fadf27603",
+      "positionHash": "9329fd676e9f4cc8c01e72af15bcab116d69683b4121846196ed5f331c658752",
       "observationHash": "b184c4c72106d6939aeaf883e3e91e8adbe078a1aa2601406dbb71d67793329d",
       "step": "MULLIGAN_DECISION"
     },
@@ -9293,8 +9293,8 @@
           }
         }
       ],
-      "stateHash": "216fa7af9f534601d991c8ee0e238b41b70636a3a6c92f1254408fe8dd5861b3",
-      "positionHash": "b1d4f9a444de85240ffba217572efb643262f9ac7f9ffe127fbb26a9d3843beb",
+      "stateHash": "9804efec440a998c90e34c0bfac2bc9479e36f52cb98cbe03b93f60010c74115",
+      "positionHash": "5b5289d2a789d0fce41de4db2eb70e4410b70cfd8ded7451bc8b4ac1f0f6e17f",
       "observationHash": "03d2738c1341e07b35564c3760cbee360e129ae4f8f89ec8cad9fb6bc6de6e0d",
       "step": "MULLIGAN_DECISION"
     }
@@ -9324,9 +9324,9 @@
       "rulesetId": "beta",
       "rulesetVersion": "demo-overtime-1",
       "rulesetHash": "0cf3dcd40766cd4b699e16842a0b6a66d3b1ecdf9b678986bf7686139dc800ab",
-      "contentManifestHash": "fbeff1fb96815691ea163233fb06026936d222acda46713fa53e9c2cfec85803",
-      "engineVersion": "0.4.102-audit-trigger-order",
-      "engineArtifactHash": "85f64d806342e241910fd4efef54a62e0e7d8907739600857a944f42bbb483ab",
+      "contentManifestHash": "679b7fc200e752c42520e870ed6a9b2ac37ee8ecef930185979a4b669bd63fc6",
+      "engineVersion": "0.4.103-audit-public-info",
+      "engineArtifactHash": "c35b652b585274214a68a2260b9d28d674e777f2add72043bd225fb338cf2860",
       "cards": [
         {
           "cardId": "afterparty-at-lizzie-s",
@@ -10802,5 +10802,5 @@
       "counter": 86
     }
   },
-  "finalStateHash": "216fa7af9f534601d991c8ee0e238b41b70636a3a6c92f1254408fe8dd5861b3"
+  "finalStateHash": "9804efec440a998c90e34c0bfac2bc9479e36f52cb98cbe03b93f60010c74115"
 }
