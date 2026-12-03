@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CardRevisionSnapshotSchema, GameStateSchema, hashCanonical, type CardInstanceId, type CardRevisionSnapshot, type GameState, type GigInstanceId, type PlayerId } from "@tcg/domain";
-import { createGameWithEvents, validateState } from "@tcg/engine";
+import { createGameWithEvents, observe, validateState } from "@tcg/engine";
 import { supportsTriggerCard } from "../packages/engine/src/trigger-support";
 import { supportsStealReductionProgram } from "../packages/engine/src/steal-reduction-support";
 import { supportsReactPlay } from "../packages/engine/src/react-support";
@@ -100,6 +100,8 @@ test("in the actor's Main: the chosen rival Unit steals 1 fewer this turn; a DRO
     const onDrone = playTake(hand.state, hand.id, octant.id);
     assert.deepEqual(drew(onDrone.events), [true]); assert.equal(onDrone.state.players[actor].zones.HAND.length, before);
     assert.deepEqual(onDrone.state.stealReductions?.map(x => x.targetId), [octant.id]);
+    // Engine card audit H2: the reduction is public, so both players observe it.
+    for (const viewer of [actor, rival]) assert.deepEqual(unwrap(observe(onDrone.state, viewer, context)).stealReductions?.map(x => [x.targetId, x.amount]), [[octant.id, 1]]);
     const onOther = playTake(hand.state, hand.id, psycho.id);
     assert.deepEqual(drew(onOther.events), [false]); assert.equal(onOther.state.players[actor].zones.HAND.length, before - 1);
     const ended = take(onOther.state, context, a => a.action.kind === "END_TURN").state;
