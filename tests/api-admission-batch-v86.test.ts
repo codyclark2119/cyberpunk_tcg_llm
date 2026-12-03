@@ -83,7 +83,7 @@ test("T-Bug passes only its exact pin; any changed field is rejected by every ga
     for (const [name, edit] of forgeries) for (const gate of [supportsPlay, supportsTriggerCard, supportsFreeCallUnit]) assert.equal(gate(forge(edit), context).ok, false, name);
 });
 
-test("defeated in its own attack: it looks at every face-down Legend, Calls one for free, and the {Call} resolves after the attack", () => {
+test("defeated in its own attack: it looks at every face-down Legend, Calls one for free, and the {Call} resolves before the attack ends", () => {
     const a = arrange({ faceUp: 1 }), r = ownAttack(a), s = r.state;
     assert.ok(freeCallChoice(s)); assert.equal(s.objects.cards[a.tbug].zone.zone, "TRASH");
     assert.deepEqual(r.events.filter(e => e.payload.kind === "LEGEND_LOOKED_AT").map(e => (e.payload as { slot: number }).slot), [1, 2]);
@@ -93,11 +93,11 @@ test("defeated in its own attack: it looks at every face-down Legend, Calls one 
     assert.ok(validateState(called.state, context).ok);
     assert.equal(called.state.objects.cards[a.legends[2]].face, "UP"); assert.equal(called.state.players[actor].economy.callsThisTurn, 1);
     const kinds = called.events.map(e => e.payload.kind);
-    assert.ok(kinds.indexOf("ATTACK_ENDED") > kinds.indexOf("LEGEND_CALLED"), "the Call happens in the attack, its {Call} after");
+    // Engine card audit T1 (11.22.2, 9.17): the {Call} is pending in the fight's batch and resolves before the attack ends.
+    assert.ok(kinds.indexOf("ATTACK_ENDED") > kinds.lastIndexOf("EFFECT_RESOLVED") && kinds.lastIndexOf("EFFECT_RESOLVED") > kinds.indexOf("LEGEND_CALLED"), "the Call and its {Call} happen in the attack");
     assert.equal(hand(called.state), before + 1);
     assert.deepEqual((called.state.privateKnowledge ?? []).map(k => k.cardInstanceId), [a.legends[1]], "the Called Legend is no longer hidden");
     assert.equal(called.state.timing.step, "MAIN"); assert.equal(called.state.timing.actingPlayer, actor);
-    assert.equal(called.state.turnHistory?.queuedCall, undefined);
 });
 
 test("defeated in the rival's turn: its controller Calls for free, and a modal {Call} pauses for them before the rival acts again", () => {
@@ -105,16 +105,17 @@ test("defeated in the rival's turn: its controller Calls for free, and a modal {
     assert.ok(freeCallChoice(s)); assert.equal(s.timing.activePlayer, rival); assert.equal(s.timing.actingPlayer, actor);
     const called = pick(s, context, o => o.kind === "LEGEND_SLOT" && o.slot === 0).state;
     assert.ok(validateState(called, context).ok);
-    assert.equal(called.timing.combat.stage, "NONE"); assert.equal(called.turnHistory?.queuedCall?.started, true);
+    // Engine card audit T1: the {Call} resolves inside the fight's batch, which is set aside meanwhile.
+    assert.equal(called.timing.combat.stage, "TRIGGER_RESOLUTION"); assert.equal(called.resolution.suspendedBatch?.current.sourceId, a.legends[0]);
     assert.equal(called.timing.actingPlayer, actor); assert.equal(called.resolution.playContinuation?.phase, "MODE");
     assert.deepEqual(called.resolution.choice?.options, [{ kind: "MODE", mode: "POWER_UNTIL_END_OF_TURN" }, { kind: "MODE", mode: "DRAW" }]);
     const before = hand(called), done = pick(called, context, o => o.kind === "MODE" && o.mode === "DRAW").state;
     assert.equal(hand(done), before + 1); assert.equal(done.players[actor].economy.callsThisTurn, 1);
     assert.equal(done.timing.step, "MAIN"); assert.equal(done.timing.activePlayer, rival); assert.equal(done.timing.actingPlayer, rival);
-    assert.equal(done.turnHistory?.queuedCall, undefined);
+    assert.equal(done.resolution.suspendedBatch, undefined);
     const tamper = (edit: (d: ReturnType<typeof GameStateSchema.parse>) => void) => { const d = GameStateSchema.parse(called); edit(d); return validateState(d, context).ok; };
-    assert.equal(tamper(d => { delete d.turnHistory!.queuedCall; }), false, "the non-active player's {Call} needs its queued Call");
-    assert.equal(tamper(d => { d.turnHistory!.queuedCall!.legendId = a.legends[1]; }), false, "the queue names the Called Legend");
+    assert.equal(tamper(d => { delete d.resolution.suspendedBatch; }), false, "the non-active player's {Call} needs its suspended batch");
+    assert.equal(tamper(d => { d.resolution.suspendedBatch!.current.sourceId = a.legends[1]; }), false, "the suspended {Call} names the Called Legend");
 });
 
 test("declining Calls nothing; with every Legend face up it only finishes the attack", () => {

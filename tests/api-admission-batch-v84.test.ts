@@ -80,7 +80,7 @@ test("playing it offers each face-down Legend slot or no Call; the Legend is Cal
     const called = kinds.indexOf("LEGEND_CALLED"), resolved = r.events.findIndex(e => e.payload.kind === "EFFECT_RESOLVED" && r.events.slice(0, called).every(x => x.payload.kind !== "EFFECT_RESOLVED"));
     assert.ok(called >= 0 && resolved > called, "the {Play} effect finishes after the Call");
     assert.equal(hand(r.state), before + 1, "the Legend's {Call} drew 1 after the {Play}");
-    assert.equal(r.state.turnHistory?.queuedCall, undefined);
+    assert.equal(r.state.resolution.suspendedBatch, undefined);
     assert.equal(r.state.timing.step, "MAIN");
     assert.equal(actions(r.state, context).some(x => x.action.kind === "CALL_LEGEND"), false, "the once-per-turn Call is used");
 });
@@ -109,15 +109,17 @@ test("a Legend without a {Call} ability is Called with nothing queued", () => {
     assert.equal(hand(r.state), before); assert.equal(r.state.timing.step, "MAIN");
 });
 
-test("a modal {Call} pauses for its mode once the {Play} is done, and a pending Call is validated", () => {
+test("a modal {Call} pauses for its mode inside the {Play} batch, and a pending Call is validated", () => {
     const a = arrange({ legends: [MODAL, DRAW, DRAW] }), s = play(a.state).state, before = hand(s), r = callSlot(s, 0);
     assert.ok(validateState(r.state, context).ok);
-    assert.equal(r.state.resolution.triggerContinuation, undefined);
+    // Engine card audit T1: the {Play} batch is set aside while the {Call} resolves, then resumes (and ends).
+    assert.equal(r.state.resolution.triggerContinuation, undefined); assert.equal(r.state.resolution.suspendedBatch?.continuation.phase, "CALL");
     assert.equal(r.state.resolution.playContinuation?.sourceId, a.legends[0]); assert.equal(r.state.resolution.playContinuation?.phase, "MODE");
     assert.deepEqual(r.state.resolution.choice?.options, [{ kind: "MODE", mode: "POWER_UNTIL_END_OF_TURN" }, { kind: "MODE", mode: "DRAW" }]);
     const done = pick(r.state, context, o => o.kind === "MODE" && o.mode === "DRAW").state;
     assert.equal(done.timing.step, "MAIN"); assert.equal(hand(done), before + 1);
     const tamper = (s: GameState, edit: (d: ReturnType<typeof GameStateSchema.parse>) => void) => { const d = GameStateSchema.parse(s); edit(d); return validateState(d, context).ok; };
     assert.equal(tamper(s, d => { d.players[actor].economy.callsThisTurn = 1; }), false, "the choice needs a Call left this turn");
-    assert.equal(tamper(done, d => { d.turnHistory!.queuedCall = { playerId: actor, legendId: a.legends[0] }; }), false, "a queued Call needs its unfinished action");
+    assert.equal(tamper(done, d => { d.turnHistory!.callTriggers = [r.state.resolution.suspendedBatch!.continuation.bindings.find(b => b.kind === "WHEN_CALLED")!]; }), false, "a queued {Call} needs its unfinished action");
+    assert.equal(tamper(r.state, d => { d.resolution.suspendedBatch!.continuation.phase = "SELECT"; }), false, "a suspended batch is in its {Call} phase");
 });

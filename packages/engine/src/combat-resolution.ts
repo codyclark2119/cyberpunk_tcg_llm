@@ -18,7 +18,6 @@ import { answerLegendReplacement, LEGEND_REPLACEMENT_PROTOCOL, nextLegendReplace
 import { defeatOrderChoice, defeatsFromFightResult, evaluateFight, gigStealChoice, stealableGigsFor, unfinishedDefeatOrder } from "./combat-outcome-queries";
 import { fightLostBindings, fightOutcomeBinding, fireFightOutcomes } from "./fight-outcome";
 import { belowPowerStealerPower, recordBelowPowerSteal } from "./below-power-steal";
-import { startQueuedCall } from "./free-call-effect";
 
 export function finishCombat(m: TurnMutation) {
     const c = m.state.timing.combat;
@@ -31,9 +30,6 @@ export function finishCombat(m: TurnMutation) {
     // Batch V97: a Program a {Play} trigger chose during the attack is played once the attack has ended.
     const program = startQueuedProgramPlay(m);
     if (program) return program;
-    // Batch V86: a Legend an effect Called for free during the attack resolves its {Call} ability once the attack has ended.
-    const call = startQueuedCall(m);
-    if (call) return call;
     // 9.29 does not ready participants or expire Floor It's END_OF_TURN modifier.
     m.phase("MAIN");
     return success(null);

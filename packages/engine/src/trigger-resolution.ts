@@ -31,7 +31,7 @@ import { PendingEffectSchema, TriggerBindingSchema, TriggerOriginSchema, failure
 import type { TurnMutation } from "./turn";
 import { cardRevision } from "./characteristics";
 import { finishAction } from "./action-return";
-import { beginTriggerFreeCall, chooseFreeCall, chooseLookThenCall } from "./free-call-effect";
+import { beginTriggerFreeCall, chooseFreeCall, chooseLookThenCall, takeQueuedCalls } from "./free-call-effect";
 import { finishAttackEffects } from "./combat";
 import { applyProgramPlayPower } from "./braindance-legend";
 import { finishCombat, completeFightResult } from "./combat-resolution";
@@ -54,7 +54,10 @@ export function recordPlayedCard(m: TurnMutation, sourceId: CardInstanceId) {
     return beginTriggers(m, { kind: "PLAY", subjectId: sourceId });
 }
 function resume(m: TurnMutation, origin: TriggerOrigin): Result<null> {
-    m.state.resolution = { stage: "STATE_BASED_CHECKS", current: null, pending: [], discovered: [], choice: null };
+    const suspended = m.state.resolution.suspendedBatch;
+    m.state.resolution = { stage: "STATE_BASED_CHECKS", current: null, pending: [], discovered: [], choice: null, ...(suspended ? { suspendedBatch: suspended } : {}) };
+    // Engine card audit T1: a batch begun inside a suspended {Call} returns to that {Call}'s batch.
+    if (suspended) return resumeAfterCall(m);
     m.state.timing.actingPlayer = m.state.timing.activePlayer;
     const combat = m.state.timing.combat;
     if (origin.kind === "END_TURN") return finishEndTurn(m);
@@ -73,28 +76,28 @@ function resume(m: TurnMutation, origin: TriggerOrigin): Result<null> {
     // Batch V24 (9.20.2): after the steal triggers resolve, the Steal Step and the attack end.
     if (origin.kind === "STEAL") return finishCombat(m);
     // Batch V69: a SPEND batch returns where its action would have: to an open React Step, or to the Main Phase.
-    if (origin.kind === "SPEND" || origin.kind === "GIG_CHANGE") { // Batch V88: a GIG_CHANGE batch returns as a SPEND batch does.
+    if (origin.kind === "SPEND" || origin.kind === "GIG_CHANGE" || origin.kind === "CALL") { // Batch V88: a GIG_CHANGE batch returns as a SPEND batch does (engine card audit T1: so does a CALL batch).
         if ("target" in combat && combat.target) { m.state.timing.combat = { ...combat, stage: "RIVAL_REACT" }; return finishAttackEffects(m); }
         return finishAction(m);
     }
     return failure("INVALID_TRIGGER_RETURN", "Trigger batch must return to its original reviewed stage");
 }
 export type PreparedTriggerBatch = { origin: TriggerOrigin; ordinal: number; bindings: TriggerBinding[]; pending: PendingEffect[]; effectSpends?: CardInstanceId[]; effectGigChanges?: CardInstanceId[]; programPlay?: CardInstanceId;
-    effectPlays?: { subjectId: CardInstanceId; qualifyingOrdinal?: number }[]; freePlaySource?: CardInstanceId }; // Batch V96: a trash-Unit Program's two plays.
+    effectPlays?: { subjectId: CardInstanceId; qualifyingOrdinal?: number }[]; freePlaySource?: CardInstanceId; effectCalls?: CardInstanceId[] }; // Batch V96: a trash-Unit Program's two plays.
 /** Creation of pending work is separate from resolution, so a Program can finish before it starts. */
 export function prepareTriggerBatch(m: TurnMutation, origin: TriggerOrigin, captured?: readonly TriggerBinding[]): PreparedTriggerBatch | null {
     // Batch V69: "when spent" bindings waiting from a spend earlier in this action join this batch, after its own.
-    const queued = takeQueuedSpends(m), gigChanges = takeQueuedGigChanges(m); // Batch V88: and Rival-change bindings, after those.
+    const queued = takeQueuedSpends(m), gigChanges = takeQueuedGigChanges(m), calls = takeQueuedCalls(m); // Batch V88: and Rival-change bindings, after those (engine card audit T1: then free-Called {Call} bindings).
     const bindings = [...(captured ?? discoverTriggers(m.state, origin, m.context))].sort((a, b) => a.sourceId < b.sourceId ? -1 : a.sourceId > b.sourceId ? 1 : a.abilityId < b.abilityId ? -1 : a.abilityId > b.abilityId ? 1 : (a.gigInstanceId ?? "") < (b.gigInstanceId ?? "") ? -1 : 1);
-    bindings.push(...queued, ...gigChanges);
+    bindings.push(...queued, ...gigChanges, ...calls);
     if (!bindings.length) return null;
     const ordinal = ++m.state.turnHistory!.triggeredBatches, sequence = m.state.match.eventSequence;
     const pending = bindings.map(b => PendingEffectSchema.parse(pendingTrigger(m.state, b, ordinal, sequence, m.context)));
-    return { origin, ordinal, bindings, pending, ...(queued.length ? { effectSpends: spentSubjects(queued) } : {}), ...(gigChanges.length ? { effectGigChanges: gigChangeSubjects(gigChanges) } : {}) };
+    return { origin, ordinal, bindings, pending, ...(queued.length ? { effectSpends: spentSubjects(queued) } : {}), ...(gigChanges.length ? { effectGigChanges: gigChangeSubjects(gigChanges) } : {}), ...(calls.length ? { effectCalls: calls.map(b => b.subjectId) } : {}) };
 }
 export function activateTriggerBatch(m: TurnMutation, batch: PreparedTriggerBatch, alreadyAnnounced = false): Result<null> {
-    const { origin, ordinal, bindings, pending, effectSpends, effectGigChanges, programPlay, effectPlays, freePlaySource } = batch;
-    m.state.resolution = { stage: "DISCOVER_TRIGGERS", current: null, pending: pending.map(e => PendingEffectSchema.parse(e)), discovered: [], choice: null, triggerContinuation: { origin: TriggerOriginSchema.parse(origin), ordinal, bindings: bindings.map(b => TriggerBindingSchema.parse(b)), resolvedIds: [], phase: "SELECT", ...(effectSpends ? { effectSpends } : {}), ...(effectGigChanges ? { effectGigChanges } : {}), ...(programPlay ? { programPlay } : {}), ...(effectPlays ? { effectPlays } : {}), ...(freePlaySource ? { freePlaySource } : {}) } };
+    const { origin, ordinal, bindings, pending, effectSpends, effectGigChanges, programPlay, effectPlays, freePlaySource, effectCalls } = batch, suspended = m.state.resolution.suspendedBatch;
+    m.state.resolution = { ...(suspended ? { suspendedBatch: suspended } : {}), stage: "DISCOVER_TRIGGERS", current: null, pending: pending.map(e => PendingEffectSchema.parse(e)), discovered: [], choice: null, triggerContinuation: { origin: TriggerOriginSchema.parse(origin), ordinal, bindings: bindings.map(b => TriggerBindingSchema.parse(b)), resolvedIds: [], phase: "SELECT", ...(effectSpends ? { effectSpends } : {}), ...(effectGigChanges ? { effectGigChanges } : {}), ...(programPlay ? { programPlay } : {}), ...(effectPlays ? { effectPlays } : {}), ...(freePlaySource ? { freePlaySource } : {}), ...(effectCalls ? { effectCalls } : {}) } };
     const combat = m.state.timing.combat;
     if (origin.kind !== "END_TURN" && "target" in combat && combat.target) m.state.timing.combat = { ...combat, stage: "TRIGGER_RESOLUTION" }; // Batch V92: a PLAY batch too.
     if (!alreadyAnnounced) for (const e of pending) m.emit({ kind: "EFFECT_PENDING", effectId: e.id, sourceId: e.sourceId! });
@@ -121,12 +124,37 @@ export function beginTriggers(m: TurnMutation, origin: TriggerOrigin, captured?:
 export function appendDefeatedTriggers(m: TurnMutation, defeats: readonly DefeatInstruction[], captured: readonly TriggerBinding[]) {
     const c = m.state.resolution.triggerContinuation!;
     c.effectDefeats = [...(c.effectDefeats ?? []), ...defeats];
-    const sequence = m.state.match.eventSequence;
+    appendTriggerBindings(m, captured);
+}
+/** 10.14: newly pending bindings join the running batch, after its current ability. */
+export function appendTriggerBindings(m: TurnMutation, captured: readonly TriggerBinding[]) {
+    const c = m.state.resolution.triggerContinuation!, sequence = m.state.match.eventSequence;
     for (const b of captured) {
         c.bindings.push(TriggerBindingSchema.parse(b));
         const e = PendingEffectSchema.parse(pendingTrigger(m.state, b, c.ordinal, sequence, m.context));
         m.state.resolution.pending.push(e); m.emit({ kind: "EFFECT_PENDING", effectId: e.id, sourceId: e.sourceId! });
     }
+}
+/** Engine card audit T1 (10.12, 11.22.2): a free-Called Legend's {Call}, chosen from the pending effects, resolves through the same Legend
+ * activation a paid Call uses. The batch is set aside (phase CALL) meanwhile and resumes when the ability has resolved. */
+function suspendForCall(m: TurnMutation): Result<null> {
+    const r = m.state.resolution, c = r.triggerContinuation!, current = r.current!;
+    c.phase = "CALL";
+    m.state.resolution = { stage: "RESOLVE_EFFECT", current: null, pending: [], discovered: [], choice: null, suspendedBatch: { continuation: c, current, pending: r.pending } };
+    m.state.timing.actingPlayer = current.controllerId;
+    return m.startCallAbility(current.controllerId, current.sourceId!);
+}
+/** The {Call} has resolved: its batch resumes, with any "when spent" or Rival-change bindings the ability caused joining it (10.14). */
+export function resumeAfterCall(m: TurnMutation): Result<null> {
+    const s = m.state.resolution.suspendedBatch!;
+    m.state.resolution = { stage: "RESOLVE_EFFECT", current: s.current, pending: s.pending, discovered: [], choice: null, triggerContinuation: s.continuation };
+    const c = m.state.resolution.triggerContinuation!, spends = takeQueuedSpends(m), changes = takeQueuedGigChanges(m), calls = takeQueuedCalls(m);
+    if (spends.length) c.effectSpends = [...new Set([...(c.effectSpends ?? []), ...spentSubjects(spends)])];
+    if (changes.length) c.effectGigChanges = [...new Set([...(c.effectGigChanges ?? []), ...gigChangeSubjects(changes)])];
+    if (calls.length) c.effectCalls = [...(c.effectCalls ?? []), ...calls.map(b => b.subjectId)];
+    appendTriggerBindings(m, [...spends, ...changes, ...calls]);
+    m.state.timing.actingPlayer = s.current.controllerId;
+    return completed(m);
 }
 function offer(m: TurnMutation): Result<null> {
     const choice = triggerChoice(m.state, m.context), c = m.state.resolution.triggerContinuation!;
@@ -184,6 +212,7 @@ export function advanceTriggers(m: TurnMutation): Result<null> {
     }
     m.state.timing.actingPlayer = r.current.controllerId;
     r.stage = "RESOLVE_EFFECT"; r.choice = null;
+    if (r.current.trigger?.kind === "WHEN_CALLED") return suspendForCall(m);
     const e = r.current.effect;
     if (e.kind === "POWER_UNTIL_END_OF_TURN" && e.target.kind === "FRIENDLY_UNIT") {
         if (e.amount !== 2 || !r.current.sourceId || r.current.trigger?.kind !== "WHEN_PLAYED"

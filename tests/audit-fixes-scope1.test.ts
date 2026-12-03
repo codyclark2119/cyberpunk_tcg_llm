@@ -134,6 +134,5 @@ test("B7: two free Calls in one attack both resolve their {Call} abilities", () 
     }
     assert.equal(deck.a - s.players[actor].zones.DECK.length, 3, "the attacker's V: Streetkid {Call} resolved");
     assert.equal(deck.r - s.players[rival].zones.DECK.length, 3, "the rival's V: Streetkid {Call} resolved");
-    assert.equal(s.turnHistory?.queuedCall, undefined);
-    assert.equal(s.turnHistory?.queuedCallsNext, undefined);
+    assert.equal(s.resolution.suspendedBatch, undefined); assert.equal(s.turnHistory?.callTriggers, undefined);
 });

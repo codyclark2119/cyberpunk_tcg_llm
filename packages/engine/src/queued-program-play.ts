@@ -58,8 +58,7 @@ export function validateQueuedProgramPlay(state: GameState, context: EngineConte
         return failure("INVALID_QUEUED_PROGRAM_PLAY", "A free bottom-decked Program is the started queued play");
     if (!q) return success(null);
     const waiting = !q.started && (r.triggerContinuation || state.timing.combat.stage !== "NONE") && eligibleProgram(state, q.playerId, q.cardInstanceId, context);
-    // Audit fix (2026-11-26): the started Program's own play may start a trigger batch (Judy Alvarez: Braindance Maestro), as a queued
-    // {Call} may (validateQueuedCall).
+    // Audit fix (2026-11-26): the started Program's own play may start a trigger batch (Judy Alvarez: Braindance Maestro).
     const resolving = q.started && state.timing.combat.stage === "NONE" && (r.returnTo?.kind === "MAIN" || Boolean(r.triggerContinuation));
     if (!queuedProgramPlayEnabled(context) || !state.players[q.playerId] || !(waiting || resolving))
         return failure("INVALID_QUEUED_PROGRAM_PLAY", "A queued Program play waits for its action or attack with an eligible Program, or resolves in the Main Phase");
