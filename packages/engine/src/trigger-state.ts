@@ -15,7 +15,7 @@ import { attachedGear } from "./attachments";
 import { isFirstHostSteal, supportsGearStealCard } from "./gear-steal-support";
 import { getDiscardableCards } from "./discard";
 import { supportsFreeCallUnit } from "./free-call-support";
-import { freeCallSlots, lookedLegendCallable } from "./free-call-effect";
+import { freeCallSlots, lookedLegendCallable, validCallBinding } from "./free-call-effect";
 import { privateLookTargets } from "./private-knowledge";
 import { fightWinGuardAllows } from "./fight-win-support";
 import { belowPowerStealFires } from "./below-power-steal";
@@ -44,7 +44,7 @@ import { supportsFriendlyPlayPowerUnit } from "./friendly-play-power-support";
 import { friendlyValuePairCount, testCondition } from "./conditions";
 import { friendlyUnitReadyTargets, stolenGigReadyTargets, taggedLegendReadyTargets } from "./ready-unit";
 import { supportsAttackingReadyUnit } from "./attacking-ready-support";
-import { canonicalSerialize, failure, success, type GameState, type FightResult, type TriggerBinding } from "@tcg/domain";
+import { canonicalSerialize, failure, success, type GameState, type FightResult, type Result, type TriggerBinding } from "@tcg/domain";
 import { supportsAttackSearchUnit } from "./attack-search-support";
 import type { EngineContext } from "./state";
 import { cardRevision } from "./characteristics";
@@ -72,6 +72,8 @@ export function validFightFact(state: GameState, f: FightResult) {
 function validBinding(state: GameState, b: TriggerBinding, context: EngineContext) {
     const c = state.resolution.triggerContinuation!, source = state.objects.cards[b.sourceId], subject = state.objects.cards[b.subjectId], r = cardRevision(state, b.sourceId, context);
     const ability = r?.mechanics.abilities.find(a => a.id === b.abilityId);
+    // Engine card audit T1: a free-Called Legend's {Call} binding, recorded when its Legend was Called.
+    if (b.kind === "WHEN_CALLED") return Boolean(c.effectCalls?.includes(b.subjectId)) && validCallBinding(state, b, context);
     // Batch V46: a fired next-fight-outcome binding is exactly one outcome its DEFEAT origin's fight carries (checked there).
     if (b.kind === "DELAYED_FIGHT_OUTCOME") return c.origin.kind === "DEFEAT" && Boolean(c.origin.fight?.outcomes.some(o => canonicalSerialize(fightOutcomeBinding(o)) === canonicalSerialize(b)));
     // Batch V90: an armed end-of-turn defeat binding is exactly its record's, in the END_TURN batch.
@@ -148,7 +150,7 @@ function validBinding(state: GameState, b: TriggerBinding, context: EngineContex
             || b.kind === "WHEN_FRIENDLY_UNIT_STEALS_GIG" && ability.guard === "FIRST_OTHER_FRIENDLY_STEAL_BELOW_POWER_PER_TURN" && belowPowerStealFires(state, b.sourceId, steal.subjectId, b.gigInstanceId!) && subject.zone.zone === "BATTLEFIELD" && b.controllerId === state.objects.cards[steal.subjectId]?.controllerId
             // Batch V63: a face-up friendly Legend observing a CORPO or GANGER Unit's steal, once, on its first stolen Gig.
             || b.kind === "WHEN_FRIENDLY_UNIT_STEALS_GIG" && ability.guard === "FRIENDLY_CORPO_OR_GANGER_UNIT_STEALS" && b.gigInstanceId === [...steal.gigInstanceIds].sort()[0] && stealerIsCorpoOrGangerUnit(state, steal.subjectId, context) && subject.zone.zone === "LEGENDS" && b.controllerId === state.objects.cards[steal.subjectId]?.controllerId);
-    if (origin.kind === "DEFEAT" || origin.kind === "SPEND" || origin.kind === "GIG_CHANGE") return false;
+    if (origin.kind === "DEFEAT" || origin.kind === "SPEND" || origin.kind === "GIG_CHANGE" || origin.kind === "CALL") return false;
     if (origin.kind === "ATTACK") {
         if (b.kind === "WHEN_UNIT_ATTACKS") return b.sourceId === b.subjectId && source.face === "UP" && source.zone.zone === "LEGENDS" && supportsFirstAttackLegend(r, context).ok && state.objects.cards[origin.subjectId]?.controllerId === b.controllerId && isFirstArasakaAttack(state, origin.subjectId, context);
         return b.kind === "WHEN_ATTACKING" && b.subjectId === origin.subjectId;
@@ -160,30 +162,42 @@ function validBinding(state: GameState, b: TriggerBinding, context: EngineContex
         && source.face === "UP" && source.zone.zone === "LEGENDS" && played?.controllerId === b.controllerId && supportsLegendSpendCard(r, context).ok;
     return b.kind === "WHEN_CARD_PLAYED" && ability.guard === "FIRST_BLUE_UNIT_OR_GEAR_PLAY_PER_TURN" && r?.type === "LEGEND" && played?.controllerId === b.controllerId && revision?.colors.includes("BLUE") && effectiveCardTypes(state, played.id, context).some(t => t === "UNIT" || t === "GEAR") && state.turnHistory!.blueUnitOrGearPlays[b.controllerId] === 1;
 }
-export function validateTriggerState(state: GameState, context: EngineContext) {
+export function validateTriggerState(state: GameState, context: EngineContext, suspended = false): Result<null> {
     const r = state.resolution, c = r.triggerContinuation, history = state.turnHistory, enabled = triggersEnabled(context);
+    // Engine card audit T1: a batch set aside while its current {Call} resolves is validated as it stands, apart from the Legend activation.
+    if (r.suspendedBatch && !suspended) {
+        const b = r.suspendedBatch;
+        if (!enabled || b.continuation.phase !== "CALL" || b.current.trigger?.kind !== "WHEN_CALLED" || r.returnTo) return failure("INVALID_SUSPENDED_BATCH", "Only a batch whose current effect is a {Call} is set aside, and it returns to that batch");
+        const outer = validateTriggerState({ ...state, resolution: { stage: "RESOLVE_EFFECT", current: b.current, pending: b.pending, discovered: [], choice: null, triggerContinuation: b.continuation } } as GameState, context, true);
+        if (!outer.ok) return outer;
+    }
+    if (c?.phase === "CALL" && !suspended) return failure("INVALID_TRIGGER_PHASE", "A {Call} phase exists only in a suspended batch");
     const all = [...r.pending, ...(r.current ? [r.current] : []), ...r.discovered];
     if (!enabled && (c || history || all.some(e => e.trigger))) return failure("UNSUPPORTED_TRIGGER_POLICY", "Trigger/history data require the bounded policy");
     if (enabled && (!context.content.ruleset.gameplay?.turnSlice?.combatRestrictions || (!state.setup && (!history || history.turn !== state.timing.turn || canonicalSerialize(Object.keys(history.blueUnitOrGearPlays).sort()) !== canonicalSerialize([...state.match.playerOrder].sort()))))) return failure("INVALID_TURN_HISTORY", "Current turn, exact player counters and prior combat policy required");
     if (state.setup && history) return failure("INVALID_TURN_HISTORY", "Turn history starts with the first actual turn");
     // Batch V69: queued "when spent" bindings wait only inside an unfinished action, each a valid captured binding of a pinned card.
-    if (history?.spendTriggers && (!(r.playContinuation || r.callContinuation || r.legendEntryContinuation || r.searchContinuation || r.current || r.choice) || c
+    if (!suspended && history?.spendTriggers && (!(r.playContinuation || r.callContinuation || r.legendEntryContinuation || r.searchContinuation || r.current || r.choice) || c
         || history.spendTriggers.some(b => { const source = state.objects.cards[b.sourceId], rev = cardRevision(state, b.sourceId, context), a = rev?.mechanics.abilities.find(a => a.id === b.abilityId);
             return b.kind !== "WHEN_SPENT" || !source || !state.objects.cards[b.subjectId] || source.cardId !== b.source.cardId || source.revision !== b.source.revision || a?.trigger !== "WHEN_SPENT" || (a.guard === "FRIENDLY_EQUIPPED_UNIT_OR_LEGEND_SPENT" ? !state.turnHistory?.equippedSpends?.includes(b.subjectId) : (b.sourceId !== b.subjectId) !== (a.inherited === "EQUIPPED_HOST"))
                 || b.gigInstanceId !== undefined || b.delayedId !== undefined || b.opposingId !== undefined || b.changeEffectId !== undefined || !supportsSpendTriggerCard(rev, context).ok; })))
         return failure("INVALID_SPEND_QUEUE", "Queued spend bindings belong to an unfinished action outside any batch");
     // Batch V88: queued Rival-change bindings likewise, each a valid captured binding of a pinned card, once per observer and effect.
-    if (history?.gigChangeTriggers && (!(r.playContinuation || r.callContinuation || r.legendEntryContinuation || r.searchContinuation || r.current || r.choice) || c
+    if (!suspended && history?.gigChangeTriggers && (!(r.playContinuation || r.callContinuation || r.legendEntryContinuation || r.searchContinuation || r.current || r.choice) || c
         || new Set(history.gigChangeTriggers.map(b => `${b.subjectId} ${b.abilityId} ${b.changeEffectId}`)).size !== history.gigChangeTriggers.length
         || history.gigChangeTriggers.some(b => b.kind !== "WHEN_RIVAL_CHANGES_FRIENDLY_GIGS" || b.controllerId !== state.objects.cards[b.subjectId]?.controllerId
             || !validGigChangeBinding(state, b, supportsGigChangeTriggerCard(cardRevision(state, b.sourceId, context), context).ok, context))))
         return failure("INVALID_GIG_CHANGE_QUEUE", "Queued Rival-change bindings belong to an unfinished action outside any batch");
+    // Engine card audit T1: queued free-Called {Call} bindings likewise wait only inside an unfinished action outside any batch.
+    if (!suspended && history?.callTriggers && (!(r.playContinuation || r.searchContinuation || r.current || r.choice) || c
+        || new Set(history.callTriggers.map(b => b.subjectId)).size !== history.callTriggers.length || history.callTriggers.some(b => b.kind !== "WHEN_CALLED" || !validCallBinding(state, b, context))))
+        return failure("INVALID_CALL_QUEUE", "Queued {Call} bindings belong to an unfinished action outside any batch");
     if (history?.equippedSpends && (new Set(history.equippedSpends).size !== history.equippedSpends.length || history.equippedSpends.some(id => !state.objects.cards[id]))) return failure("INVALID_TURN_HISTORY", "Recorded equipped spends name distinct cards"); // Batch V99.
     if (history?.firstSpends && (new Set(history.firstSpends).size !== history.firstSpends.length || history.firstSpends.some(id => !state.objects.cards[id])))
         return failure("INVALID_TURN_HISTORY", "First spends name distinct cards");
     if (history && (programPlayHistoryEnabled(context) ? !history.programPlays || canonicalSerialize(Object.keys(history.programPlays).sort()) !== canonicalSerialize([...state.match.playerOrder].sort()) : history.programPlays)) return failure("INVALID_TURN_HISTORY", "Program-play counters exist exactly for each player under the reviewed policy");
-    if (!c) return all.some(e => e.trigger || e.primitiveIndex !== undefined) || state.timing.combat.stage === "TRIGGER_RESOLUTION" || ["EDDIE_READY_SELECTION", "DISCARD_SELECTION", "TRIGGER_ORDER_SELECTION", "OPTIONAL_TRIGGER_SELECTION"].includes(state.timing.step ?? "") ? failure("ORPHAN_TRIGGER", "Pending trigger metadata requires its continuation") : success(null);
-    if (!enabled || state.setup || state.match.outcome || r.returnTo || r.legendEntryContinuation || r.playContinuation || r.callContinuation || (r.searchContinuation && !isSearchEffect(r.current?.effect) && r.current?.effect.kind !== "SEARCH_TOP_MAY_TRASH" && r.current?.effect.kind !== "SEARCH_TOP_TRASH_ONE") || r.gigStealContinuation || (r.defeatContinuation && !r.targetedDefeatContinuation) || r.discovered.length || r.stage !== "CHOICE" || !r.choice || c.ordinal !== history?.triggeredBatches || Object.values(state.objects.cards).some(c => c.zone.zone === "RESOLVING_PROGRAM")) return failure("INVALID_TRIGGER_CONTINUATION", "Exclusive player-choice trigger batch required");
+    if (!c) return all.some(e => e.trigger || e.primitiveIndex !== undefined) || state.timing.combat.stage === "TRIGGER_RESOLUTION" && !r.suspendedBatch || ["EDDIE_READY_SELECTION", "DISCARD_SELECTION", "TRIGGER_ORDER_SELECTION", "OPTIONAL_TRIGGER_SELECTION"].includes(state.timing.step ?? "") ? failure("ORPHAN_TRIGGER", "Pending trigger metadata requires its continuation") : success(null);
+    if (!enabled || state.setup || state.match.outcome || r.returnTo || r.legendEntryContinuation || r.playContinuation || r.callContinuation || (r.searchContinuation && !isSearchEffect(r.current?.effect) && r.current?.effect.kind !== "SEARCH_TOP_MAY_TRASH" && r.current?.effect.kind !== "SEARCH_TOP_TRASH_ONE") || r.gigStealContinuation || (r.defeatContinuation && !r.targetedDefeatContinuation) || r.discovered.length || (suspended ? c.ordinal > (history?.triggeredBatches ?? 0) : r.stage !== "CHOICE" || !r.choice || c.ordinal !== history?.triggeredBatches) || Object.values(state.objects.cards).some(c => c.zone.zone === "RESOLVING_PROGRAM")) return failure("INVALID_TRIGGER_CONTINUATION", "Exclusive player-choice trigger batch required");
     const combat = state.timing.combat;
     if (c.origin.kind === "END_TURN" && (!(endTurnEnabled(context) || delayedEffectsEnabled(context)) || c.origin.playerId !== state.timing.activePlayer || c.origin.turn !== state.timing.turn)) return failure("INVALID_END_TURN_RETURN", "Current active player/global turn and supported end-turn policy required");
     // Batch V69: a SPEND batch pauses the Main Phase, or an open React Step's attack.
@@ -199,7 +213,11 @@ export function validateTriggerState(state: GameState, context: EngineContext) {
     const reactGearPlay = c.origin.kind === "PLAY" && combat.stage === "TRIGGER_RESOLUTION" && handGearPlayEnabled(context) && cardRevision(state, c.origin.subjectId, context)?.type === "GEAR";
     // Batch V98: so may the DEFEAT batch of an inherited Gear activation used in the React Step.
     const reactGearDefeat = c.origin.kind === "DEFEAT" && c.origin.effectSource !== undefined && combat.stage === "TRIGGER_RESOLUTION" && cardRevision(state, c.origin.effectSource, context)?.type === "GEAR" && supportsQuickActivationCard(cardRevision(state, c.origin.effectSource, context), context).ok;
-    if (c.origin.kind === "SPEND" || c.origin.kind === "GIG_CHANGE" || reactGearPlay || reactGearDefeat ? combat.stage !== "NONE" && (combat.stage !== "TRIGGER_RESOLUTION" || combat.attackingPlayerId !== state.timing.activePlayer) : c.origin.kind === "PLAY" || c.origin.kind === "END_TURN" || c.origin.kind === "DEFEAT" && c.origin.effectSource ? combat.stage !== "NONE" : combat.stage !== "TRIGGER_RESOLUTION" || combat.attackingPlayerId !== state.timing.activePlayer) return failure("INVALID_TRIGGER_COMBAT", "Trigger batch must pause its original combat stage");
+    if (c.origin.kind === "CALL" && (new Set(c.origin.calledIds).size !== c.origin.calledIds.length || canonicalSerialize(c.origin.calledIds) !== canonicalSerialize((c.effectCalls ?? []).slice(0, c.origin.calledIds.length))))
+        return failure("INVALID_CALL_BATCH", "A CALL batch names each free-Called Legend once, with its recorded {Call} binding"); // Engine card audit T1.
+    if (c.effectCalls && (new Set(c.effectCalls).size !== c.effectCalls.length || c.effectCalls.some(id => !c.bindings.some(b => b.kind === "WHEN_CALLED" && b.subjectId === id))))
+        return failure("INVALID_CALL_BATCH", "Each recorded free Call names a distinct Legend with its {Call} binding");
+    if (c.origin.kind === "SPEND" || c.origin.kind === "GIG_CHANGE" || c.origin.kind === "CALL" || reactGearPlay || reactGearDefeat ? combat.stage !== "NONE" && (combat.stage !== "TRIGGER_RESOLUTION" || combat.attackingPlayerId !== state.timing.activePlayer) : c.origin.kind === "PLAY" || c.origin.kind === "END_TURN" || c.origin.kind === "DEFEAT" && c.origin.effectSource ? combat.stage !== "NONE" : combat.stage !== "TRIGGER_RESOLUTION" || combat.attackingPlayerId !== state.timing.activePlayer) return failure("INVALID_TRIGGER_COMBAT", "Trigger batch must pause its original combat stage");
     if (combat.stage === "TRIGGER_RESOLUTION") {
         const attacker = state.objects.cards[combat.attackerId];
         const targetValid = combat.target.kind === "CARD" ? state.objects.cards[combat.target.cardInstanceId]?.controllerId !== combat.attackingPlayerId && Boolean(state.objects.cards[combat.target.cardInstanceId]) : Boolean(state.players[combat.target.playerId]) && combat.target.playerId !== combat.attackingPlayerId;
@@ -214,7 +232,7 @@ export function validateTriggerState(state: GameState, context: EngineContext) {
         if (combat.stage !== "TRIGGER_RESOLUTION" || combat.target.kind !== "CARD" || combat.target.cardInstanceId !== c.origin.subjectId || !subject || subject.zone.zone !== "BATTLEFIELD" || subject.readiness !== "SPENT" || subject.controllerId === combat.attackingPlayerId)
             return failure("INVALID_BLOCK_TRIGGER", "The spent blocking Unit must be the current defending Unit");
         // Batch V69: the Blocker's own "when spent" bindings are checked as recorded spends.
-        if (canonicalSerialize(discoverTriggers(state, c.origin, context).map(b => canonicalSerialize(b)).sort()) !== canonicalSerialize(c.bindings.filter(b => b.kind !== "WHEN_SPENT").map(b => canonicalSerialize(b)).sort()))
+        if (canonicalSerialize(discoverTriggers(state, c.origin, context).map(b => canonicalSerialize(b)).sort()) !== canonicalSerialize(c.bindings.filter(b => b.kind !== "WHEN_SPENT" && b.kind !== "WHEN_CALLED").map(b => canonicalSerialize(b)).sort()))
             return failure("INVALID_TRIGGER_BATCH", "Every Blocker-used ability must be captured once");
     }
     // Batch V24: the stolen Gigs are distinct, rolled and now in the attacking player's Gig area; the steal
@@ -226,7 +244,7 @@ export function validateTriggerState(state: GameState, context: EngineContext) {
             || ids.some(id => { const g = state.objects.gigs[id]; return !g || g.controllerId !== combat.attackingPlayerId || g.location.zone !== "GIGS" || g.roll.kind !== "ROLLED"; }))
             return failure("INVALID_STEAL_TRIGGER", "Steal triggers need the current Gig-area attacker and the distinct Gigs it stole");
         const origin = c.origin, captured = [origin, ...(c.effectSteals ?? []).map(e => ({ kind: "STEAL" as const, subjectId: e.subjectId, gigInstanceIds: [...e.gigInstanceIds] }))]; // Batch V67.
-        if (canonicalSerialize(captured.flatMap(o => discoverTriggers(state, o, context)).map(b => canonicalSerialize(b)).sort()) !== canonicalSerialize(c.bindings.filter(b => b.kind !== "WHEN_SPENT").map(b => canonicalSerialize(b)).sort()))
+        if (canonicalSerialize(captured.flatMap(o => discoverTriggers(state, o, context)).map(b => canonicalSerialize(b)).sort()) !== canonicalSerialize(c.bindings.filter(b => b.kind !== "WHEN_SPENT" && b.kind !== "WHEN_CALLED").map(b => canonicalSerialize(b)).sort()))
             return failure("INVALID_TRIGGER_BATCH", "Every steal trigger must be captured once per stolen Gig");
     }
     // Batch V46: a post-fight batch carries the historical fight and exactly the registrations it fired; only then may it hold no defeat.
@@ -261,7 +279,7 @@ export function validateTriggerState(state: GameState, context: EngineContext) {
         // Batch V69: recorded "when spent" bindings are checked on their own. These admitted attack primitives cannot remove/reveal sources. The complete captured
         // batch must therefore match declaration-time discovery, including already resolved bindings.
         const expected = discoverTriggers(state, c.origin, context).map(b => canonicalSerialize(b)).sort();
-        if (canonicalSerialize(expected) !== canonicalSerialize(c.bindings.filter(b => b.kind !== "WHEN_SPENT").map(b => canonicalSerialize(b)).sort()))
+        if (canonicalSerialize(expected) !== canonicalSerialize(c.bindings.filter(b => b.kind !== "WHEN_SPENT" && b.kind !== "WHEN_CALLED").map(b => canonicalSerialize(b)).sort()))
             return failure("INVALID_TRIGGER_BATCH", "Every eligible attack source must be captured once");
     }
     const ids = c.bindings.map(b => triggerId(state, b, c.ordinal)), remaining = all.map(e => e.id), partition = [...remaining, ...c.resolvedIds];
@@ -274,6 +292,8 @@ export function validateTriggerState(state: GameState, context: EngineContext) {
     // 10.13 and 10.14.1 (engine card audit T3): the turn player starts; the current effect changes hands only once its resolver has nothing pending.
     const resolving = resolvingPlayer(state), lead = resolving ?? state.timing.activePlayer;
     if (r.current && r.current.controllerId !== lead && r.pending.some(e => e.controllerId === lead)) return failure("INVALID_TRIGGER_PRIORITY", "The resolving player's pending effects precede the other player's");
+    // Engine card audit T1: a suspended batch's current {Call} pauses for nothing of its own; its Legend activation is validated apart.
+    if (c.phase === "CALL") return suspended && r.current?.trigger?.kind === "WHEN_CALLED" ? success(null) : failure("INVALID_TRIGGER_PHASE", "A {Call} phase holds its current {Call}");
     if (c.phase === "SELECT" ? Boolean(r.current) || nextTriggerGroup(state).length < 2 : !r.current) return failure("INVALID_TRIGGER_PHASE", "Ordering is strategic only with multiple eligible effects; effect choices require a current effect");
     if (c.phase !== "SELECT" && (!r.current || !["DEFEAT_UNIT", "READY_EDDIES", "DISCARD_CARDS", "DECREASE_GIG_UP_TO", "ADJUST_GIG_UP_TO", "OPTIONAL_DECREASE_FRIENDLY_GIG_THEN_DRAW_IF_MIN", "LOOK_AT_FRIENDLY_FACE_DOWN_LEGEND", "POWER_UNTIL_END_OF_TURN", "SPEND_UNIT", "READY_UNIT", "RETURN_TRASH_UNIT_TO_HAND", "PLAY_UNIT_FREE", "MAY_PLAY_PROGRAM_FREE_FROM_HAND_OR_TRASH_THEN_BOTTOM_DECK", "SEARCH_GEAR", "SEARCH_COST_MATCHING_GIGS", "SEARCH_TOP_MAY_TRASH", "TRASH_THEN_RETURN_PROGRAM", "GRANT_KEYWORD_UNTIL_END_OF_TURN", "PREVENT_UNIT_READY", "SWAP_GIGS", "READY_LEGENDS_UP_TO", "READY_UNITS_UP_TO", "SPEND_UNITS_PER_VALUE_PAIR", "DISCARD_PROGRAMS_THEN_BOTTOM_DECK", "STOLEN_GIG_PARITY_DRAW_OR_RIVAL_DISCARD", "CHOOSE_TYPE_REVEAL_TOP_ADD_AND_READY_EDDIE", "FORCE_RIVAL_UNIT_ATTACK", "STEAL_GIG", "PLAY_GEAR_FREE", "PROGRAM_PLAY_FRIENDLY_POWER_THIS_TURN", "MAY_CALL_LEGEND_FREE", "MAY_RETURN_TRASH_CARD_TO_HAND", "MAY_PAY_FOR_POWER_EQUAL_TO_FRIENDLY_MAX_GIG", "SEARCH_TOP_TRASH_ONE"].includes(r.current.effect.kind))) return failure("INVALID_TRIGGER_PHASE", "Only reviewed adjustment/look/discard/ready/power/spend/trash-return primitives pause for choices");
     // Batch V47: an effect steal pauses only for a Gig choice between at least two rival Gigs its fired subject may steal (Batch V67: or its first-steal Gear host).
@@ -480,6 +500,6 @@ export function validateTriggerState(state: GameState, context: EngineContext) {
     if (r.targetedDefeatContinuation) return success(null); // Current target/owner order has its bounded validator.
     const paid = validatePaidPowerContinuation(state, context); if (!paid.ok) return paid; // Batch V91.
     const expectedStep = c.phase === "PAYMENT" ? "PAYMENT_SELECTION" : c.phase === "READY" ? "EDDIE_READY_SELECTION" : c.phase === "DISCARD" ? "DISCARD_SELECTION" : c.phase === "SELECT" ? "TRIGGER_ORDER_SELECTION" : c.phase === "OPTIONAL" ? "OPTIONAL_TRIGGER_SELECTION" : c.phase === "TARGET" ? "TARGET_SELECTION" : "AMOUNT_SELECTION";
-    if (state.timing.step !== expectedStep || state.timing.window !== expectedStep || canonicalSerialize(r.choice) !== canonicalSerialize(triggerChoice(state, context)) || r.choice.options.length < 2) return failure("INVALID_TRIGGER_CHOICE", "Only exact strategic current options may pause automatic resolution");
+    if (state.timing.step !== expectedStep || state.timing.window !== expectedStep || canonicalSerialize(r.choice) !== canonicalSerialize(triggerChoice(state, context)) || !r.choice || r.choice.options.length < 2) return failure("INVALID_TRIGGER_CHOICE", "Only exact strategic current options may pause automatic resolution");
     return success(null);
 }

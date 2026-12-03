@@ -84,7 +84,7 @@ export function discoverTriggers(state: GameState, origin: TriggerOrigin, contex
                 || guard(b) === "FRIENDLY_CORPO_OR_GANGER_UNIT_STEALS" && gigInstanceId === [...origin.gigInstanceIds].sort()[0] && stealerIsCorpoOrGangerUnit(state, origin.subjectId, context))
         ].map(b => ({ ...b, gigInstanceId })));
     }
-    if (origin.kind === "SPEND" || origin.kind === "GIG_CHANGE") return []; // Batch V69, V88: its bindings were captured as each card was spent, or each Gig changed.
+    if (origin.kind === "SPEND" || origin.kind === "GIG_CHANGE" || origin.kind === "CALL") return []; // Engine card audit T1: so were free-Called {Call} bindings. Batch V69, V88: its bindings were captured as each card was spent, or each Gig changed.
     const own = effectiveTriggeredAbilities(state, origin.subjectId, context).filter(b => {
         if (b.kind !== (origin.kind === "PLAY" ? "WHEN_PLAYED" : "WHEN_ATTACKING")) return false;
         // Losing His Way FAQ0c5b038a: becoming face-up after declaration does not create a trigger.

@@ -1,4 +1,5 @@
-import { failure, success, type CardInstanceId, type GameState, type PendingChoice, type PlayerId, type Result } from "@tcg/domain";
+import { canonicalSerialize, failure, success, TriggerBindingSchema, type CardInstanceId, type GameState, type PendingChoice, type PlayerId, type Result, type TriggerBinding } from "@tcg/domain";
+import { appendTriggerBindings } from "./trigger-resolution";
 import type { EngineContext } from "./state";
 import type { TurnMutation } from "./turn";
 import { cardRevision } from "./characteristics";
@@ -67,59 +68,41 @@ export function chooseFreeCall(m: TurnMutation, option: PendingChoice["options"]
     if (option.kind !== "LEGEND_SLOT") return failure("INVALID_FREE_CALL", "Choose a public Legend slot or decline");
     return callLegendFree(m, option.slot);
 }
-/** The Call happens now; the Legend's {Call} ability (a trigger of its own) waits until the action's trigger batches are done. */
+/** The Call happens now (5.7.3: a free Call is the turn's Call a Legend action, so the Legend is a Called Legend). Engine card audit T1
+ * (11.22.2, 10.14): its {Call} ability becomes pending at once, joining the trigger batch resolving now, or, for a Program's effect
+ * outside any batch, waiting for the action's next batch, where its controller orders it among their pending effects (10.12). */
 export function callLegendFree(m: TurnMutation, slot: number): Result<null> {
     const current = m.state.resolution.current, actor = current?.controllerId;
     if (current?.effect.kind !== "MAY_CALL_LEGEND_FREE" || !actor || !freeCallSlots(m.state, actor, m.context).includes(slot)) return failure("INVALID_FREE_CALL", "Choose a friendly face-down Legend you may Call");
     const legendId = m.state.players[actor].zones.LEGENDS[slot];
     m.revealCalledLegend(actor, legendId);
-    if (cardRevision(m.state, legendId, m.context)?.mechanics.abilities.some(a => a.trigger === "WHEN_CALLED")) {
-        // Audit fix (2026-11-26): a second free Call in the same window queues behind the first instead of replacing it.
-        const h = m.state.turnHistory!;
-        if (h.queuedCall) h.queuedCallsNext = [...(h.queuedCallsNext ?? []), { playerId: actor, legendId }];
-        else h.queuedCall = { playerId: actor, legendId };
-    }
+    const binding = callBinding(m.state, actor, legendId, m.context);
+    if (!binding) return success(null);
+    if (m.state.resolution.triggerContinuation) { appendTriggerBindings(m, [binding]); m.state.resolution.triggerContinuation.effectCalls = [...(m.state.resolution.triggerContinuation.effectCalls ?? []), legendId]; }
+    else { const h = m.state.turnHistory!; h.callTriggers = [...(h.callTriggers ?? []), binding]; }
     return success(null);
 }
-/** Run by the action's end (Batch V86: or the attack's end): the queued {Call} ability starts as an ordinary Call's would, returning to
- * the same Main Phase, with its controller acting (Batch V86: who may be the non-active player); once it has resolved, the turn player
- * acts again. */
-export function startQueuedCall(m: TurnMutation): Result<null> | null {
-    const h = m.state.turnHistory, queued = h?.queuedCall;
-    if (!queued) return null;
-    if (queued.started || m.state.match.outcome) {
-        delete h.queuedCall;
-        const next = m.state.match.outcome ? undefined : h.queuedCallsNext?.[0];
-        if (next) { h.queuedCall = { playerId: next.playerId, legendId: next.legendId }; if (h.queuedCallsNext!.length > 1) h.queuedCallsNext = h.queuedCallsNext!.slice(1); else delete h.queuedCallsNext; return startQueuedCall(m); }
-        delete h.queuedCallsNext;
-        m.state.timing.actingPlayer = m.state.timing.activePlayer; return null;
-    }
-    queued.started = true;
-    m.state.resolution.returnTo = { kind: "MAIN" };
-    m.state.timing.actingPlayer = queued.playerId;
-    return m.startCallAbility(queued.playerId, queued.legendId);
+/** A Called Legend's {Call} binding: the Legend is its own source and subject, controlled by its Caller. */
+export function callBinding(state: GameState, actor: PlayerId, legendId: CardInstanceId, context: EngineContext): TriggerBinding | undefined {
+    const legend = state.objects.cards[legendId], revision = cardRevision(state, legendId, context), ability = revision?.mechanics.abilities.find(a => a.trigger === "WHEN_CALLED");
+    if (!legend || !ability || !supportsCall(revision, context).ok) return undefined;
+    return TriggerBindingSchema.parse({ sourceId: legendId, subjectId: legendId, controllerId: actor, source: { cardId: legend.cardId, revision: legend.revision }, abilityId: ability.id, kind: "WHEN_CALLED" });
 }
-/** The {Call} ability of a queued Call in progress, for the Legend activation and return-context validators. */
-export function startedQueuedCall(state: GameState) {
-    const q = state.turnHistory?.queuedCall;
-    return q?.started ? q : undefined;
+/** Engine card audit T1: a {Call} binding is valid for a face-up Legend in its Caller's Legends area, Called this turn, with the supported
+ * {Call} ability it names. */
+export function validCallBinding(state: GameState, b: TriggerBinding, context: EngineContext) {
+    const legend = state.objects.cards[b.subjectId], expected = callBinding(state, b.controllerId, b.subjectId, context);
+    return Boolean(state.players[b.controllerId]) && Boolean(legend) && legend.face === "UP" && legend.zone.zone === "LEGENDS" && legend.zone.playerId === b.controllerId
+        && legend.controllerId === b.controllerId && state.players[b.controllerId].economy.callsThisTurn! >= 1 && expected !== undefined && canonicalSerialize(expected) === canonicalSerialize(b);
 }
-/** A queued Call waits for its action's trigger batches (or its attack) to end, then resolves its {Call} ability in the Main Phase. Its
- * Legend is face up, Called this turn, and has a supported {Call} ability. */
-export function validateQueuedCall(state: GameState, context: EngineContext) {
-    const q = state.turnHistory?.queuedCall, r = state.resolution;
-    if (!q) return success(null);
-    const waiting = !q.started && (r.triggerContinuation || state.timing.combat.stage !== "NONE");
-    const resolving = q.started && state.timing.combat.stage === "NONE" && r.returnTo?.kind === "MAIN" && (r.playContinuation?.sourceId === q.legendId || r.searchContinuation || r.triggerContinuation);
-    if (!(waiting || resolving) || ![q, ...(state.turnHistory?.queuedCallsNext ?? [])].every(x => queuedCallLegend(state, x.playerId, x.legendId, context))
-        || new Set([q.legendId, ...(state.turnHistory?.queuedCallsNext ?? []).map(x => x.legendId)]).size !== 1 + (state.turnHistory?.queuedCallsNext?.length ?? 0))
-        return failure("INVALID_QUEUED_CALL", "A queued {Call} needs its face-up Called Legend and its {Call} ability, waiting for its action or attack to end, or resolving in the Main Phase");
-    return success(null);
+/** Free-Called {Call} bindings waiting outside any batch, taken by the action's next batch. */
+export function takeQueuedCalls(m: TurnMutation): TriggerBinding[] {
+    const h = m.state.turnHistory, queued = h?.callTriggers ?? [];
+    if (h) delete h.callTriggers;
+    return queued;
 }
-/** A queued Call's Legend: face up in its Caller's Legends area, Called this turn, with a supported {Call} ability. */
-function queuedCallLegend(state: GameState, playerId: PlayerId, legendId: CardInstanceId, context: EngineContext) {
-    const legend = state.objects.cards[legendId], revision = cardRevision(state, legendId, context);
-    return Boolean(state.players[playerId]) && Boolean(legend) && legend.face === "UP" && legend.zone.zone === "LEGENDS" && legend.zone.playerId === playerId
-        && legend.controllerId === playerId && state.players[playerId].economy.callsThisTurn! >= 1
-        && Boolean(revision?.mechanics.abilities.some(a => a.trigger === "WHEN_CALLED")) && supportsCall(revision!, context).ok;
+/** The {Call} of a suspended batch, while it resolves through its Legend activation: its Legend and controller. */
+export function suspendedCall(state: GameState) {
+    const s = state.resolution.suspendedBatch;
+    return s ? { legendId: s.current.sourceId!, playerId: s.current.controllerId } : undefined;
 }

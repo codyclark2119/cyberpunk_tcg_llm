@@ -102,14 +102,17 @@ test("spending its host offers a look at each face-down Legend; an ARASAKA Legen
     assert.equal(called.state.objects.cards[a.legends[1]].face, "UP"); assert.equal(called.state.players[actor].economy.callsThisTurn, 1);
     assert.equal(called.events.some(e => e.payload.kind === "PAYMENT_MADE"), false); assert.deepEqual(known(called.state), []);
     const done = finish(called.state);
-    assert.equal(done.state.timing.step, "MAIN"); assert.equal(done.state.turnHistory?.queuedCall, undefined);
+    assert.equal(done.state.timing.step, "MAIN"); assert.equal(done.state.resolution.suspendedBatch, undefined);
 });
 
-test("a {Go Solo} Legend qualifies and its {Call} resolves after the attack; a Legend that does not qualify is only looked at", () => {
+test("a {Go Solo} Legend qualifies and its {Call} resolves before the React Step; a Legend that does not qualify is only looked at", () => {
     const a = arrange({ legends: [STREETKID, PLAIN, EXILE] }), s = attack(a).state, deck = s.players[actor].zones.DECK.length;
     const called = pick(look(s, 0).state, context, o => o.kind === "CONFIRM" && o.confirmed), done = finish(called.state);
-    assert.ok(done.events.findIndex(e => e.payload.kind === "ATTACK_ENDED") >= 0);
-    assert.equal(done.state.players[actor].zones.DECK.length, deck - 3, "V: Streetkid's {Call} trashed 3 after the attack");
+    // Engine card audit T1 (11.22.2, 9.6): the {Call} becomes pending during the attack's effects and resolves before the React Step opens.
+    let react = called.state;
+    for (let n = 0; !(react.timing.step === "RIVAL_REACT" && !react.resolution.choice); n++) { assert.ok(n < 20 && react.timing.combat.stage !== "NONE"); react = choose(react, context, 0).state; }
+    assert.equal(react.players[actor].zones.DECK.length, deck - 3, "trashed before the React Step opens");
+    assert.equal(done.state.players[actor].zones.DECK.length, deck - 3, "V: Streetkid's {Call} trashed 3 before the React Step");
     const plain = look(attack(arrange({ legends: [PLAIN, PLAIN, EXILE] })).state, 0);
     assert.equal(plain.state.objects.cards[arrange().legends[0]].face, "DOWN"); assert.equal(lookOrCall(plain.state), false);
     assert.equal(plain.events.some(e => e.payload.kind === "LEGEND_CALLED"), false);

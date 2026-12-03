@@ -60,7 +60,7 @@ export type FightOutcomeEffect = DeepReadonly<z.infer<typeof FightOutcomeEffectS
 export const FightOutcomeSchema = z.strictObject({ effect: FightOutcomeEffectSchema, subjectId: CardInstanceIdSchema, opposingId: CardInstanceIdSchema });
 export type FightOutcome = DeepReadonly<z.infer<typeof FightOutcomeSchema>>;
 export const TriggerBindingSchema = z.strictObject({ sourceId: CardInstanceIdSchema, subjectId: CardInstanceIdSchema, controllerId: PlayerIdSchema,
-    source: CardReferenceSchema, abilityId: z.string().min(1), delayedId: HashSchema.optional(), kind: z.enum(["DELAYED_END_TURN", "WHEN_FIGHT_WON", "WHEN_DEFEATED", "WHEN_PLAYED", "WHEN_ATTACKING", "WHEN_CARD_PLAYED", "WHEN_OWN_TURN_ENDS", "WHEN_UNIT_ATTACKS", "WHEN_BLOCKER_USED", "WHEN_GIG_STOLEN", "WHEN_FRIENDLY_UNIT_STEALS_GIG", "WHEN_UNIT_DEFEATED", "WHEN_FIGHT_LOST", "DELAYED_FIGHT_OUTCOME", "WHEN_SPENT", "WHEN_FRIENDLY_UNIT_USES_BLOCKER", "WHEN_RIVAL_CHANGES_FRIENDLY_GIGS", "DELAYED_END_TURN_DEFEAT"]),
+    source: CardReferenceSchema, abilityId: z.string().min(1), delayedId: HashSchema.optional(), kind: z.enum(["DELAYED_END_TURN", "WHEN_FIGHT_WON", "WHEN_DEFEATED", "WHEN_PLAYED", "WHEN_ATTACKING", "WHEN_CARD_PLAYED", "WHEN_OWN_TURN_ENDS", "WHEN_UNIT_ATTACKS", "WHEN_BLOCKER_USED", "WHEN_GIG_STOLEN", "WHEN_FRIENDLY_UNIT_STEALS_GIG", "WHEN_UNIT_DEFEATED", "WHEN_FIGHT_LOST", "DELAYED_FIGHT_OUTCOME", "WHEN_SPENT", "WHEN_FRIENDLY_UNIT_USES_BLOCKER", "WHEN_RIVAL_CHANGES_FRIENDLY_GIGS", "DELAYED_END_TURN_DEFEAT", "WHEN_CALLED"]),
     // Batch V24 (10.16.3): a steal trigger is pending once per stolen Gig, so its binding names that Gig.
     gigInstanceId: GigInstanceIdSchema.optional(),
     // Batch V46: a fired next-fight-outcome binding names the opposing Unit of its fight.
@@ -76,6 +76,9 @@ export const TriggerOriginSchema = z.discriminatedUnion("kind", [
     // Batch V88: "When a Rival adjusts or swaps 1 or more friendly Gigs" triggers of a Rival's effect outside any other batch, resolved as
     // the action ends.
     z.strictObject({ kind: z.literal("GIG_CHANGE"), subjectIds: z.array(CardInstanceIdSchema).min(1) }),
+    // Engine card audit T1 (5.7.3, 11.22.2): the {Call} triggers of Legends an effect Called for free outside any other batch (a Program's
+    // effect), resolved as the action ends.
+    z.strictObject({ kind: z.literal("CALL"), calledIds: z.array(CardInstanceIdSchema).min(1) }),
     z.strictObject({ kind: z.literal("FIGHT"), result: FightResultSchema }),
     // Batch V24 (11.5.1.7): steal triggers become pending after every stolen Gig has moved.
     z.strictObject({ kind: z.literal("STEAL"), subjectId: CardInstanceIdSchema, gigInstanceIds: z.array(GigInstanceIdSchema).min(1) }),
@@ -98,7 +101,7 @@ export const TriggerContinuationSchema = z.strictObject({
     stealPrevention: z.strictObject({ gigInstanceId: GigInstanceIdSchema }).optional(),
     // Batch V48: every effect defeat of this batch, in order (several sources may defeat inside one batch).
     effectDefeats: z.array(z.strictObject({ targetId: CardInstanceIdSchema, defeatedBy: CardInstanceIdSchema })).min(1).optional(), origin: TriggerOriginSchema, ordinal: z.number().int().positive(), bindings: z.array(TriggerBindingSchema).min(1),
-    selectedEddieSlots: z.array(z.number().int().nonnegative()).length(1).optional(), resolvedIds: z.array(HashSchema), phase: z.enum(["SELECT", "OPTIONAL", "TARGET", "AMOUNT", "DISCARD", "READY", "PAYMENT"]), trashedIds: z.array(CardInstanceIdSchema).min(1).max(3).optional(), conditionMet: z.literal(true).optional(), targetGigId: GigInstanceIdSchema.optional(),
+    selectedEddieSlots: z.array(z.number().int().nonnegative()).length(1).optional(), resolvedIds: z.array(HashSchema), phase: z.enum(["SELECT", "OPTIONAL", "TARGET", "AMOUNT", "DISCARD", "READY", "PAYMENT", "CALL"]), trashedIds: z.array(CardInstanceIdSchema).min(1).max(3).optional(), conditionMet: z.literal(true).optional(), targetGigId: GigInstanceIdSchema.optional(),
     // Batch V91: a paid trigger's sources chosen so far (phase PAYMENT), then the sources it spent while its Gig is chosen (phase TARGET).
     paymentSelected: z.array(PaymentSourceSchema).min(1).optional(), paid: z.array(PaymentSourceSchema).min(1).optional(),
     // Batch V87: the face-down Legend just looked at, while its free Call is offered.
@@ -117,6 +120,8 @@ export const TriggerContinuationSchema = z.strictObject({
     effectSpends: z.array(CardInstanceIdSchema).min(1).optional(),
     // Batch V88: observers of a Rival's adjust or swap made during this batch, whose bindings it holds, in order.
     effectGigChanges: z.array(CardInstanceIdSchema).min(1).optional(),
+    // Engine card audit T1 (11.22.2, 10.14): Legends Called for free during or before this batch, whose {Call} bindings it holds, in order.
+    effectCalls: z.array(CardInstanceIdSchema).min(1).optional(),
     // Batch V76: a played BRAINDANCE Program whose "When you play" bindings joined its own effect's DEFEAT batch.
     programPlay: CardInstanceIdSchema.optional(),
     // Batch V32: the Programs a current "you may discard N Programs" has discarded; complete before its bottom-deck pauses.
@@ -153,11 +158,9 @@ export const TurnHistorySchema = z.strictObject({
     equippedSpends: z.array(CardInstanceIdSchema).min(1).optional(),
     // Batch V92: the Units defeated this turn while equipped, recorded before they moved.
     equippedDefeats: z.array(CardInstanceIdSchema).min(1).optional(),
-    // Batch V84: a Legend Called for free by an effect, whose {Call} ability resolves once the action's trigger batches are done (Batch
-    // V86: or its attack has ended); `started` while that ability resolves, which may be the non-active player's.
-    queuedCall: z.strictObject({ playerId: PlayerIdSchema, legendId: CardInstanceIdSchema, started: z.literal(true).optional() }).optional(),
-    // Audit fix (2026-11-26): further free Calls in the same window, queued in Call order behind `queuedCall` instead of replacing it.
-    queuedCallsNext: z.array(z.strictObject({ playerId: PlayerIdSchema, legendId: CardInstanceIdSchema })).min(1).optional(),
+    // Engine card audit T1 (11.22.2): {Call} bindings of Legends a Program's effect Called for free outside any trigger batch, until the
+    // action's next batch or its end (replaces the Batch V84 queued Call, which resolved only after the action or attack).
+    callTriggers: z.array(TriggerBindingSchema).min(1).optional(),
     // Batch V97: a Program a {Play} trigger chose to play for free from hand or trash, played once the action's trigger batches are done
     // (or its attack has ended); `started` while it resolves.
     queuedProgramPlay: z.strictObject({ playerId: PlayerIdSchema, cardInstanceId: CardInstanceIdSchema, started: z.literal(true).optional() }).optional(),
@@ -259,6 +262,9 @@ export const ResolutionStateSchema = z.strictObject({
     // Batch V55: THEN is the "if you do" defeat's target choice; `then` marks that clause through its owner order.
     targetedDefeatContinuation: z.strictObject({ phase: z.enum(["TARGET", "SECOND", "EACH", "ORDER", "THEN"]), then: z.literal(true).optional() }).optional(),
     triggerContinuation: TriggerContinuationSchema.optional(),
+    // Engine card audit T1 (10.12, 11.22.2): the batch whose current pending effect is a free-Called Legend's {Call}, set aside (phase
+    // CALL) while that ability resolves through its Legend activation, then resumed with the other pending effects.
+    suspendedBatch: z.strictObject({ continuation: TriggerContinuationSchema, current: PendingEffectSchema, pending: z.array(PendingEffectSchema) }).optional(),
     returnTo: ActionReturnContextSchema.optional(),
     // Batch V81: the Gig just rolled in from the fixer area, while its controller chooses whether to ignore the result and reroll it once.
     gigRerollContinuation: z.strictObject({ gigInstanceId: GigInstanceIdSchema }).optional(),
