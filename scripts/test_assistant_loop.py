@@ -851,13 +851,16 @@ def probe_turn(model, **kwargs):
                 preload_cards=[PROBE_CARD], **kwargs)
 
 
-def stub_engine_scenario(ok: bool = True):
-    """Replaces loop.call_tool for engine_scenario only (no engine worker in this suite); returns the restore."""
+def stub_engine_scenario(ok: bool = True, seen: list | None = None):
+    """Replaces loop.call_tool for engine_scenario only (no engine worker in this suite); returns the restore.
+    ``seen`` collects the arguments each engine_scenario call received."""
     real = loop_module.call_tool
 
     def fake(name, arguments):
         if name != "engine_scenario":
             return real(name, arguments)
+        if seen is not None:
+            seen.append(arguments)
         if not ok:
             return {"ok": False, "tool": name, "error": "bad setup", "error_kind": "invalid_arguments",
                     "sources": {}}
@@ -890,6 +893,25 @@ def test_engine_probe_report_joins_the_conversation_as_the_models_own_call():
     assert [s["kind"] for s in probe] == ["model", "tool"] and probe[1]["ok"] and not probe[1].get("auto")
     assert result.probe_calls == 1 and result.tool_calls == 0, "probe calls do not count against the cap"
     assert result.to_dict()["probeCalls"] == 1
+
+
+def test_engine_probe_reads_made_up_slugs_as_the_looked_up_card_or_a_plain_unit():
+    seen: list = []
+    restore = stub_engine_scenario(seen=seen)
+    written = {"activeSeat": 0, "players": [{"field": [{"card": "sketchy-riper", "readiness": "READY"}]},
+                                            {"field": [{"card": "rival-unit", "readiness": "SPENT"}]}]}
+    steps = [{"kind": "DECLARE_ATTACK", "card": "sketchy-riper", "target": "rival-unit"}]
+    try:
+        result = probe_turn(ScriptedModel([call("engine_scenario", setup=written, steps=steps), "It attacks."]))
+    finally:
+        restore()
+    from games.cyberpunk.assistant import engine_scenario as es
+    stand_in = seen[0]["setup"]["players"][1]["field"][0]["card"]
+    assert seen[0]["setup"]["players"][0]["field"][0]["card"] == PROBE_CARD and stand_in in es.VANILLA_UNITS.values()
+    assert seen[0]["steps"] == [{"kind": "DECLARE_ATTACK", "card": PROBE_CARD, "target": stand_in}]
+    tool = next(s for s in result.trace if s.get("probe") and s["kind"] == "tool")
+    assert tool["arguments"]["setup"] == written, "the trace keeps what the model wrote"
+    assert len(tool["result"]["adjusted"]) == 2, "the report says how each slug was read"
 
 
 def test_engine_probe_none_adds_nothing_to_the_conversation():

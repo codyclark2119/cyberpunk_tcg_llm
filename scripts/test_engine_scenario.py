@@ -405,6 +405,16 @@ def test_a_short_setup_gets_defaults_and_filler_legends_the_engine_accepts():
     assert es.legend_candidates(short["players"][0], colours) == es.legend_candidates(dict(short["players"][0]), colours)
 
 
+def test_a_go_solo_legend_on_the_field_is_one_of_the_three_legends():
+    content, _ = es.reviewed_content(REPO_ROOT)
+    short = {"players": [{"field": [{"card": "field-operator", "readiness": "READY"}]},
+                         {"field": [{"card": "v-streetkid", "readiness": "SPENT"}]}]}
+    with RecordingWorker() as worker:
+        full, filled = es.complete_setup(worker, content, short)
+    assert len(filled[0]) == 3 and len(filled[1]) == 2 and "v-streetkid" not in filled[1]
+    assert full["players"][1]["field"] == short["players"][1]["field"], "the Go Solo Legend stays a Unit"
+
+
 def test_a_setup_no_filler_can_make_legal_is_refused_with_the_ram_rule():
     content, _ = es.reviewed_content(REPO_ROOT)
     # Three colours that each need more than one Legend's RAM cannot fit three Legends (2 RAM each).
@@ -544,6 +554,54 @@ def test_normalize_leaves_requests_with_more_than_one_reading_alone():
     good = {"activeSeat": 0, "players": [{"field": [{"card": "u1", "readiness": "READY"}]}, {}]}
     good_steps = [{"kind": "DECLARE_ATTACK", "card": "u1", "target": "gig"}]
     assert es.normalize(good, good_steps, TYPES) == (good, good_steps, [])
+
+
+def test_normalize_gives_default_eddies_to_the_player_whose_play_needs_paying():
+    setup = {"activeSeat": 1, "players": [{"field": [], "hand": ["prog"]}, {"field": [{"card": "u2"}]}]}
+    fixed, _, notes = es.normalize(setup, [{"kind": "PLAY_CARD", "card": "prog"}], TYPES)
+    assert fixed["players"][0]["eddies"] == {"ready": es.DEFAULT_EDDIES, "spent": 0}
+    assert "eddies" not in fixed["players"][1] and len(notes) == 1
+    given = {"activeSeat": 0, "players": [{"hand": ["prog"], "eddies": {"ready": 1, "spent": 0}}, {}]}
+    fixed, _, notes = es.normalize(given, [{"kind": "PLAY_CARD", "card": "prog"}], TYPES)
+    assert fixed["players"][0]["eddies"] == {"ready": 1, "spent": 0} and notes == []
+    nobody = {"activeSeat": 0, "players": [{}, {}]}
+    fixed, _, _ = es.normalize(nobody, [{"kind": "CALL_LEGEND", "card": "leg"}], TYPES)
+    assert fixed["players"][0]["eddies"]["ready"] == es.DEFAULT_EDDIES and "eddies" not in fixed["players"][1]
+    solo = {"activeSeat": 0, "players": [{"field": [{"card": "leg", "readiness": "SPENT"}]}, {}]}
+    fixed, _, notes = es.normalize(solo, [], TYPES, go_solo={"leg"})
+    assert fixed["players"][0]["field"] == [{"card": "leg", "readiness": "SPENT"}] and notes == [], \
+        "a Go Solo Legend written on the field stays there as a Unit"
+    attack = {"activeSeat": 0, "players": [{"field": [{"card": "u1"}]}, {}]}
+    assert es.normalize(attack, [{"kind": "DECLARE_ATTACK", "card": "u1"}], TYPES)[2] == []
+
+
+KNOWN = {"v-streetkid": {"color": "Red"}, "v-corporate-exile": {"color": "Blue"}, "les-e-le-mens": {"color": "Red"},
+         "pacifica-netrunner": {"color": "Green"}, "carnage": {"color": "Yellow"}}
+
+
+def test_snap_slugs_reads_a_made_up_slug_as_the_one_card_it_can_mean():
+    setup = {"activeSeat": 0, "players": [
+        {"field": [{"card": "v-street-kid", "readiness": "READY"}], "hand": ["carnage", "les-el-emens"]},
+        {"field": [{"card": "v-ace", "readiness": "SPENT"}, {"card": "rival-unit"}], "hand": ["mystery-card"]}]}
+    steps = [{"kind": "DECLARE_ATTACK", "card": "v-street-kid", "target": "v-ace"},
+             {"kind": "DECLARE_ATTACK", "card": "v-street-kid", "target": "gig"}]
+    fixed, fixed_steps, notes = es.snap_slugs(setup, steps, KNOWN, ["v-streetkid", "carnage"])
+    me, rival = fixed["players"]
+    assert me["field"][0]["card"] == "v-streetkid", "one looked-up card shares the first word"
+    assert me["hand"] == ["carnage", "les-e-le-mens"], "closest of all cards when nothing looked up fits"
+    stand_in = es.VANILLA_UNITS["BLUE"]
+    assert [f["card"] for f in rival["field"]] == [stand_in, stand_in], "an unnamed rival Unit is a plain Unit"
+    assert rival["hand"] == ["mystery-card"], "outside the field an unknown slug stays, so the engine names it"
+    assert fixed_steps == [{"kind": "DECLARE_ATTACK", "card": "v-streetkid", "target": stand_in},
+                           {"kind": "DECLARE_ATTACK", "card": "v-streetkid", "target": "gig"}]
+    assert len(notes) == 4 and setup["players"][0]["field"][0]["card"] == "v-street-kid"
+    colour = {"activeSeat": 0, "players": [{"field": [{"card": "v-ace"}], "hand": ["carnage"]}, {}]}
+    assert es.snap_slugs(colour, [], KNOWN)[0]["players"][0]["field"][0]["card"] == es.VANILLA_UNITS["YELLOW"]
+    two = {"activeSeat": 0, "players": [{"hand": ["v-exile"]}, {}]}
+    assert es.snap_slugs(two, [], KNOWN, ["v-streetkid", "v-corporate-exile"])[0]["players"][0]["hand"] == \
+        ["v-corporate-exile"], "two looked-up V cards: the closer one"
+    clean = {"activeSeat": 0, "players": [{"field": [{"card": "v-streetkid"}]}, {}]}
+    assert es.snap_slugs(clean, [{"kind": "END_TURN"}], KNOWN, ["carnage"]) == (clean, [{"kind": "END_TURN"}], [])
 
 
 def main() -> int:

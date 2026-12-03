@@ -38,7 +38,7 @@ import functools
 import json
 import re
 import subprocess
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -596,7 +596,8 @@ def legend_candidates(player: Mapping, colours: Mapping[str, list[str]], size: i
         for colour in colours.get(slug, []):
             need[colour] = need.get(colour, 0) + 1
     order = sorted(FILLER_LEGENDS, key=lambda c: (-need.get(c, 0), c))
-    listed = {h.get("card") for h in player.get("legends") or [] if isinstance(h, Mapping)}
+    listed = {h.get("card") for h in [*(player.get("legends") or []), *(player.get("field") or [])]
+              if isinstance(h, Mapping)}
     pool = [slug for colour in order for slug in FILLER_LEGENDS[colour] if slug not in listed]
 
     def score(triple):
@@ -624,11 +625,16 @@ def complete_setup(worker: EngineWorker, content: Mapping, setup: Any, *, seed: 
     colours = {c["id"]: list(c.get("colors") or []) for c in content.get("cards", [])}
     # A player listing fewer than three Legends gets the rest as filler (the normalizer moves a Called Legend written
     # on the field into ``legends``, face up, so one or two listed is common).
+    # A Go Solo Legend on the field counts as one of the three (composeScenario, PR #116).
+    types = {c["id"]: c.get("type") for c in content.get("cards", [])}
     listed = {i: [h for h in p.get("legends") or [] if isinstance(h, Mapping)] for i, p in enumerate(full["players"])}
+    on_field = {i: sum(1 for f in p.get("field") or [] if isinstance(f, Mapping) and types.get(f.get("card")) == "LEGEND")
+                for i, p in enumerate(full["players"])}
     open_seats = [i for i, p in enumerate(full["players"])
                   if isinstance(p.get("legends") or [], list) and len(listed[i]) == len(p.get("legends") or [])
-                  and len(listed[i]) < 3]
-    tries = {seat: legend_candidates(full["players"][seat], colours, 3 - len(listed[seat])) for seat in open_seats}
+                  and len(listed[i]) + on_field[i] < 3]
+    tries = {seat: legend_candidates(full["players"][seat], colours, 3 - len(listed[seat]) - on_field[seat])
+             for seat in open_seats}
     pick = {seat: 0 for seat in open_seats}
     last: list = []
     for _ in range(MAX_LEGEND_TRIES):
@@ -812,6 +818,11 @@ def for_model(report: Mapping, filled: Mapping[int, list[str]]) -> dict:
 # or to ``parse_steps`` and comes back as an error. It never adds a card, a step or a target the request lacks.
 
 ZONE_WORDS = {"field", "hand", "deck", "trash", "legends", "eddies"}
+# Why: in the v14 runs, 17 of 30 probe boards that reached the engine stopped at a PLAY_CARD, GO_SOLO or similar
+# step because the model listed no eddies, so nothing could be paid for. A question about a play assumes it can be
+# paid for; a setup that gives eddies explicitly keeps them.
+PAYING_KINDS = ("PLAY_CARD", "GO_SOLO", "CALL_LEGEND", "ACTIVATE_ABILITY")
+DEFAULT_EDDIES = 10
 DIE_RE = re.compile(r"^d(4|6|8|10|12)$", re.I)
 
 
@@ -823,8 +834,10 @@ def _count(value) -> Any:
     return value
 
 
-def normalize(setup: Any, steps: Any, card_types: Mapping[str, str]) -> tuple[Any, Any, list[str]]:
-    """Rewrite the single-reading slips of a model-written request; returns (setup, steps, notes)."""
+def normalize(setup: Any, steps: Any, card_types: Mapping[str, str], go_solo: Collection[str] = ()
+              ) -> tuple[Any, Any, list[str]]:
+    """Rewrite the single-reading slips of a model-written request; returns (setup, steps, notes). ``go_solo``: the
+    Legends with Go Solo, which stay on the field as Units (Cody 2026-12-02: they could have been played there)."""
     notes: list[str] = []
     if isinstance(setup, Mapping) and isinstance(setup.get("players"), list):
         players = []
@@ -852,7 +865,7 @@ def normalize(setup: Any, steps: Any, card_types: Mapping[str, str]) -> tuple[An
                         notes.append(f"seat {i}: {slug} is a {kind.title()}, which is never on the field by itself; "
                                      "moved it to the hand so a step can play it")
                         continue
-                    if kind == "LEGEND":
+                    if kind == "LEGEND" and slug not in go_solo:
                         legends = list(player.get("legends") or [])
                         legends.append({"card": slug, "face": "UP", "readiness": entry.get("readiness", "READY")})
                         player["legends"] = legends
@@ -913,6 +926,20 @@ def normalize(setup: Any, steps: Any, card_types: Mapping[str, str]) -> tuple[An
         if isinstance(setup.get("activeSeat"), str) and setup["activeSeat"].strip() in ("0", "1"):
             setup["activeSeat"] = int(setup["activeSeat"])
     active = setup.get("activeSeat", 0) if isinstance(setup, Mapping) else 0
+    paying = [st.get("card") or st.get("target") for st in steps if isinstance(st, Mapping)
+              and st.get("kind") in PAYING_KINDS] if isinstance(steps, list) else []
+    if paying and isinstance(setup, Mapping) and isinstance(setup.get("players"), list):
+        players = list(setup["players"])
+        owners = {i for i, p in enumerate(players) if isinstance(p, Mapping)
+                  and any(c in _player_cards(p) for c in paying if isinstance(c, str))}
+        if not owners and isinstance(active, int) and 0 <= active < len(players):
+            owners = {active}
+        for i in sorted(owners):
+            if isinstance(players[i], Mapping) and "eddies" not in players[i]:
+                players[i] = {**players[i], "eddies": {"ready": DEFAULT_EDDIES, "spent": 0}}
+                notes.append(f"seat {i}: no eddies given; gave {DEFAULT_EDDIES} ready eddies so its plays can be "
+                             "paid for")
+        setup = {**setup, "players": players}
     fields: dict[int, list[Mapping]] = {}
     if isinstance(setup, Mapping) and isinstance(setup.get("players"), list):
         for i, player in enumerate(setup["players"]):
@@ -951,6 +978,94 @@ def normalize(setup: Any, steps: Any, card_types: Mapping[str, str]) -> tuple[An
     return setup, steps, notes
 
 
+# Why: in the v14 runs 46 of 60 rejected probe calls named a card that does not exist (``v-ace`` 26 times,
+# ``v-arms-dealer``, ``v-syndicate-merc``), nearly always a card the question names under a made-up slug. The probe
+# runs right after the preload looked those cards up, so an unknown slug is read as the looked-up card it is closest
+# to. Only a single best reading is taken; anything else stays, so the engine names it.
+SNAP_LOOKUP_CUTOFF = 0.6  # a shared first word ("v") with one looked-up card is enough; otherwise the closest looked-up card at this similarity or more
+SNAP_ALL_CUTOFF = 0.85    # last, the closest card of all at this similarity or more
+SNAP_SKIP = {"gig", *ZONE_WORDS}
+
+
+def _snap_one(slug: str, known: Mapping[str, Any], prefer: Sequence[str], used: set[str]) -> str | None:
+    import difflib
+
+    looked = [p for p in dict.fromkeys(prefer) if p in known and p not in used]
+    head = slug.split("-", 1)[0]
+    same_head = [p for p in looked if p.split("-", 1)[0] == head]
+    if len(same_head) == 1:
+        return same_head[0]
+    if same_head:  # several looked-up cards share the first word: the strictly closest one
+        ranked = sorted(((difflib.SequenceMatcher(None, slug, p).ratio(), p) for p in same_head), reverse=True)
+        if ranked[0][0] > ranked[1][0]:
+            return ranked[0][1]
+    close = difflib.get_close_matches(slug, looked, n=2, cutoff=SNAP_LOOKUP_CUTOFF)
+    if len(close) == 1:
+        return close[0]
+    close = difflib.get_close_matches(slug, list(known), n=2, cutoff=SNAP_ALL_CUTOFF)
+    return close[0] if len(close) == 1 else None
+
+
+def snap_slugs(setup: Any, steps: Any, known: Mapping[str, Any], prefer: Sequence[str] = ()
+               ) -> tuple[Any, Any, list[str]]:
+    """Replace slugs that name no card with the single closest card, preferring ``prefer`` (cards looked up)."""
+    mapping: dict[str, str | None] = {}
+    used = {c for p in (setup.get("players") or []) if isinstance(p, Mapping) for c in _player_cards(p) if c in known} \
+        if isinstance(setup, Mapping) and isinstance(setup.get("players"), list) else set()
+
+    def fix(value):
+        if not isinstance(value, str) or value in known or value.lower() in SNAP_SKIP:
+            return value
+        if value not in mapping:  # a card already on the board is not read again for a second made-up slug
+            mapping[value] = _snap_one(value, known, prefer, used)
+            if mapping[value]:
+                used.add(mapping[value])
+        return mapping[value] or value
+
+    def entry(value):
+        if isinstance(value, Mapping):
+            out = dict(value)
+            if "card" in out:
+                out["card"] = fix(out["card"])
+            if isinstance(out.get("gear"), list):
+                out["gear"] = [fix(g) for g in out["gear"]]
+            return out
+        return fix(value)
+
+    stand_ins: dict[str, str] = {}
+    if isinstance(setup, Mapping) and isinstance(setup.get("players"), list):
+        all_players = setup["players"]
+        players = []
+        for player in all_players:
+            if isinstance(player, Mapping):
+                player = dict(player)
+                for zone in ("field", "hand", "trash", "deck", "legends"):
+                    if isinstance(player.get(zone), list):
+                        player[zone] = [entry(v) for v in player[zone]]
+                if isinstance(player.get("field"), list):
+                    player["field"] = [_stand_in(f, player, known, stand_ins) for f in player["field"]]
+            players.append(player)
+        setup = {**setup, "players": players}
+    if isinstance(steps, list):
+        steps = [{k: (stand_ins.get(v, fix(v)) if k in ("card", "target", "choice") else v) for k, v in st.items()}
+                 if isinstance(st, Mapping) else st for st in steps]
+    notes = [f"{old} names no card; read it as {new}" for old, new in mapping.items() if new]
+    notes += [f"{old} names no card; stood in the plain Unit {new} (no abilities) for it" for old, new in stand_ins.items()]
+    return setup, steps, notes
+
+
+def _stand_in(entry: Any, player: Mapping, known: Mapping[str, Any], stand_ins: dict[str, str]) -> Any:
+    """A field Unit that names no card (``v-ace``, ``rival-unit``) becomes a vanilla Unit of the player's colour."""
+    if not isinstance(entry, Mapping) or not isinstance(entry.get("card"), str) or entry["card"] in known:
+        return entry
+    slug = entry["card"]
+    if slug not in stand_ins:
+        colours = [str(known[c].get("color", "")).upper() for c in _player_cards(player) if c in known]
+        colour = next((c for c in colours if c in VANILLA_UNITS), "BLUE")
+        stand_ins[slug] = VANILLA_UNITS[colour]
+    return {**entry, "card": stand_ins[slug]}
+
+
 def run_for_tool(setup: Any, steps: Any = (), *, app_root=REPO_ROOT, node: str = "node") -> dict:
     """Run one scenario for the assistant (or the chat page) on a shared worker; one at a time."""
     import threading
@@ -962,7 +1077,9 @@ def run_for_tool(setup: Any, steps: Any = (), *, app_root=REPO_ROOT, node: str =
         if worker is None or worker._process.poll() is not None:
             worker = _shared["worker"] = EngineWorker(app_root, node=node)
         types = {c["id"]: c.get("type") for c in content.get("cards", [])}
-        setup, steps, notes = normalize(setup, list(steps) if isinstance(steps, (list, tuple)) else steps, types)
+        solo = {c["id"] for c in content.get("cards", [])
+                if "GO_SOLO" in ((c.get("mechanics") or {}).get("keywords") or [])}
+        setup, steps, notes = normalize(setup, list(steps) if isinstance(steps, (list, tuple)) else steps, types, solo)
         try:
             steps = parse_steps(steps)
             full, filled = complete_setup(worker, content, setup)

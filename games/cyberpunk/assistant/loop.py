@@ -132,7 +132,10 @@ from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
 # default, ``verify_restrictions=False`` / ``--no-verify-restrictions`` turns it off).
 # v14 (2026-12-02): the probe prompt gains placement rules and one worked example, and engine_scenario normalizes
 # single-reading slips (``engine_scenario.normalize``): in the v13 Mac runs all 68 probe scenarios were rejected.
-ASSISTANT_PROMPT_VERSION = "assistant-chat-v14"
+# v15 (2026-12-02): no prompt text change; the probe reads made-up card slugs as the card the preload looked up, or
+# an unnamed field Unit as a plain stand-in Unit (``engine_scenario.snap_slugs``), and a player whose play needs
+# paying gets 10 eddies when the setup gives none. Replaying the 216 recorded v13/v14 probe calls: see the PR.
+ASSISTANT_PROMPT_VERSION = "assistant-chat-v15"
 MAX_TOOL_CALLS = 6
 MAX_TOOL_CALLS_LIMIT = 16           # the most a run may allow (scripts/eval_assistant.py --max-tool-calls)
 MAX_TOKENS_LIMIT = 16384            # per model step; same as scripts/mlx_chat_worker.py (see the docstring)
@@ -611,8 +614,10 @@ def build_messages(history: list[dict], user_message: str, deck: dict | None = N
     return [{"role": "system", "content": system}, *history, {"role": "user", "content": user_message}]
 
 
-async def _engine_probe(messages: list[dict], model: ChatModel, add, collect, turn: TurnResult) -> None:
-    """The engine probe (see the module docstring); appends to ``messages`` only a successful report."""
+async def _engine_probe(messages: list[dict], model: ChatModel, add, collect, turn: TurnResult,
+                        prefer: list[str] | None = None) -> None:
+    """The engine probe (see the module docstring); appends to ``messages`` only a successful report. ``prefer``:
+    the cards the preload looked up, which an unknown slug in the call is read as (``engine_scenario.snap_slugs``)."""
     specs = [s for s in active_tool_specs() if s["function"]["name"] == "engine_scenario"]
     probe = list(messages) + [{"role": "user", "content": PROBE_PROMPT}]
     for _ in range(PROBE_ATTEMPTS):
@@ -635,7 +640,12 @@ async def _engine_probe(messages: list[dict], model: ChatModel, add, collect, tu
             hint = XML_CALL_HINT if call.format == "xml" else JSON_CALL_HINT
             result = _tool_error(call.name, "malformed_tool_call", f"{call.error}. Write {hint} with engine_scenario.")
         else:
-            result = call_tool(call.name, call.arguments)  # validates; bad args never run
+            arguments, snaps = _snapped(call.arguments, prefer or [])
+            result = call_tool(call.name, arguments)  # validates; bad args never run
+            if snaps and result.get("ok") and isinstance(result.get("result"), dict):
+                result["result"]["adjusted"] = snaps + list(result["result"].get("adjusted") or [])
+            elif snaps and not result.get("ok"):
+                result["error"] = f"{result.get('error')} (after reading {'; '.join(snaps)})"
         sources = result.get("sources") or {}
         entry = {"kind": "tool", "probe": True, "tool": call.name, "arguments": call.arguments,
                  "ok": bool(result.get("ok")), "errorKind": result.get("error_kind"), "error": result.get("error"),
@@ -652,6 +662,22 @@ async def _engine_probe(messages: list[dict], model: ChatModel, add, collect, tu
             messages.extend([_assistant_message("", [call]), payload])
             return
         probe = probe + [_assistant_message(content, [call]), payload]
+
+
+def _snapped(arguments: Any, prefer: list[str]) -> tuple[Any, list[str]]:
+    """The probe's call with unknown card slugs read as the looked-up cards, and a note per slug read."""
+    from games.cyberpunk.assistant import engine_scenario as es
+    from games.cyberpunk.assistant.tools import cards_by_slug
+
+    if not isinstance(arguments, dict):
+        return arguments, []
+    setup, steps, notes = es.snap_slugs(arguments.get("setup"), arguments.get("steps"), cards_by_slug(), prefer)
+    if not notes:
+        return arguments, []
+    out = {**arguments, "setup": setup}
+    if "steps" in arguments:
+        out["steps"] = steps
+    return out, notes
 
 
 async def _verify_answer(messages: list[dict], model: ChatModel, add, turn: TurnResult, *, max_tokens: int,
@@ -747,7 +773,9 @@ async def run_turn(history: list[dict], user_message: str, model: ChatModel, *,
     if engine_probe and engine_scenario and any(
             s.get("kind") == "tool" and s.get("auto") and s.get("tool") == "get_card" and s.get("ok")
             for s in turn.trace):
-        await _engine_probe(messages, model, add, collect, turn)
+        looked = [slug for s in turn.trace if s.get("kind") == "tool" and s.get("auto") and s.get("tool") == "get_card"
+                  and s.get("ok") for slug in (s.get("sources") or {}).get("card_slugs", [])]
+        await _engine_probe(messages, model, add, collect, turn, looked)
 
     if max_prompt_tokens is None:
         limit_of = getattr(model, "prompt_token_limit", None)
