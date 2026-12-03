@@ -162,15 +162,17 @@ test("a rival attacker's steal is offered for prevention; discarding a card of t
     assert.ok(validateState(r.state, context).ok);
 });
 
-test("the offer may be declined; with no card of the Gig's value nothing is offered", () => {
+test("the offer may be declined; with no card of the Gig's value only the decline is offered", () => {
     const a = arrange(rivalBase, { mine: [{ card: alt.id }], theirs: [{ card: SQUAD }], hand: [ATLUS], gigs: { mine: [3], theirs: [1] } }), [gig] = a.gigs.mine;
     let r = step(rivalSteal(a.state, a.theirs[0]), o => o.kind === "CONFIRM" && o.confirmed === false);
     assert.ok(has(r.events, "GIG_STEAL_PREVENTION_DECLINED", p => p.gigInstanceId === gig));
     r = settle(r, mainIdle);
     assert.ok(stolenFrom(r.state, gig)); assert.equal(r.state.objects.cards[a.hand[0]].zone.zone, "HAND");
     const b = arrange(rivalBase, { mine: [{ card: alt.id }], theirs: [{ card: SQUAD }], hand: [VOODOO], gigs: { mine: [3], theirs: [1] } });
+    // Engine card audit H1 (5.3.2): the offer appears whatever the hand holds, so its absence reveals nothing.
     const n = rivalSteal(b.state, b.theirs[0]);
-    assert.ok(!offering(n.state)); assert.ok(stolenFrom(settle(n, mainIdle).state, b.gigs.mine[0]));
+    assert.ok(offering(n.state)); assert.deepEqual(cardOptions(n.state), []);
+    assert.ok(stolenFrom(settle(step(n, o => o.kind === "CONFIRM" && o.confirmed === false), mainIdle).state, b.gigs.mine[0]));
     const c = arrange(rivalBase, { theirs: [{ card: SQUAD }], hand: [ATLUS], gigs: { mine: [3], theirs: [1] } });
     assert.ok(!offering(rivalSteal(c.state, c.theirs[0]).state), "no Alt, no offer");
 });
@@ -178,7 +180,9 @@ test("the offer may be declined; with no card of the Gig's value nothing is offe
 test("an effect steal (Gorilla Arms' second steal) is offered too, after its Gig is chosen", () => {
     const a = arrange(rivalBase, { mine: [{ card: alt.id }], theirs: [{ card: ATLUS, gears: [GORILLA] }], hand: [VOODOO], gigs: { mine: [3, 2], theirs: [1] } }), [g3, g2] = a.gigs.mine, [cost2] = a.hand;
     let r = rivalSteal(a.state, a.theirs[0], g3);
-    assert.ok(!offering(r.state) || r.state.resolution.triggerContinuation, "the cost-3 Gig cannot be prevented");
+    // Engine card audit H1: the cost-3 Gig is offered too, with only the decline (no card of cost 3 in hand).
+    assert.ok(offering(r.state) && cardOptions(r.state).length === 0, "the cost-3 Gig offers only the decline");
+    r = step(r, o => o.kind === "CONFIRM" && o.confirmed === false);
     for (let n = 0; !offering(r.state) && !mainIdle(r.state); n++) { assert.ok(n < 10); r = step(r, () => true); }
     assert.ok(offering(r.state), "the second steal is offered");
     assert.equal(r.state.resolution.triggerContinuation?.stealPrevention?.gigInstanceId, g2);

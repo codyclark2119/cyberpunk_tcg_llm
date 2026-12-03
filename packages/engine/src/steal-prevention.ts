@@ -33,7 +33,9 @@ export function nextPreventableGig(state: GameState, stealerId: CardInstanceId, 
     if (!stealer || !effectiveCardTypes(state, stealerId, context).includes("UNIT")) return undefined;
     return [...gigIds].sort().find(id => {
         const g = state.objects.gigs[id];
-        return !answered.includes(id) && g && g.controllerId !== stealer.controllerId && g.location.zone === "GIGS" && Boolean(preventionSource(state, g.controllerId, context)) && preventionCards(state, id, context).length > 0;
+        // Engine card audit H1 (5.3.2): the offer does not depend on the hand, or its absence would tell the stealer that no
+        // card of that cost is held. With no matching card the Gig's controller can only decline.
+        return !answered.includes(id) && g && g.controllerId !== stealer.controllerId && g.location.zone === "GIGS" && Boolean(preventionSource(state, g.controllerId, context));
     });
 }
 /** The decline, then each hand card of the Gig's value; the Gig's controller chooses. */

@@ -58,3 +58,14 @@ order and, where that trigger now shares a batch with DEFEATED triggers, gain or
 
 T1 (a Legend Called by an effect resolves its {Call} as a pending effect) and T4 (Lizzy Wizzy plays her Program inside her
 effect) are later parts of this scope.
+
+## Fix scope 4: public information (2026-12-03, engine 0.4.103-audit-public-info)
+
+| # | Rules | Change |
+|---|---|---|
+| H1 | 5.3.2 | Mother of Daemons' steal-prevention offer no longer depends on the defending player's hand. Before, the offer appeared only when they held a card that could pay for it, so its presence revealed their hand. Now it is offered whenever a Gig could be prevented; with no matching card only the decline is legal (`nextPreventableGig`, `steal-prevention.ts`). |
+| H2 | 5.3.2 | Four public lasting effects were in the state but missing from observations: attack locks, steal reductions (Take Control, V57), fight power grants and fight defeat immunities (V58). `observe()` now reports them for both seats, with the controlling player as a seat (`observation.ts`). |
+
+Tests: `tests/api-admission-batch-v99.test.ts` (the decline-only offer) and `tests/api-admission-batch-v57.test.ts` (both
+seats observe the steal reduction). Replays where Mother of Daemons faces a steal without a paying card gain a decline-only
+choice, and observation hashes change where these effects exist.
