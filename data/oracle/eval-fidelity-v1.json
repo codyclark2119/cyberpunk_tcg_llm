@@ -2,16 +2,16 @@
   "report_version": "engine-check-fidelity-v1",
   "catalog": {
     "index": "data/oracle/positions-v1.jsonl",
-    "sha256": "16101b9704764126ea12de5d52154b2a380ff8cd9ece6f0a008407aba527ee8d",
-    "positions": 677,
+    "sha256": "044064c676f6644d8a532f426bd4235acc3e4e3c516586c797b08b71d31ddd09",
+    "positions": 682,
     "engine": {
-      "version": "0.4.101-scenario-field-legends",
-      "artifactHash": "e5ac65dc631d382dfca97a7f4dbcc0deebe97b030f1d08c0b77d535b2be9b2e8"
+      "version": "0.4.102-audit-trigger-order",
+      "artifactHash": "85f64d806342e241910fd4efef54a62e0e7d8907739600857a944f42bbb483ab"
     }
   },
   "eval": {
     "index": "data/oracle/eval-positions-v1.jsonl",
-    "sha256": "c2fee3c9b7202a64fb1daf9370b0453d349e3078ca7b16344a61edd623a72446",
+    "sha256": "42ae575f989d44d814693a9c0da4c10eefca350698ccc9d86ea36079d8190d6f",
     "positions": 309,
     "seeds": {
       "prefix": "engine-oracle-eval-v1",
@@ -24,38 +24,38 @@
       ]
     },
     "engine": {
-      "version": "0.4.101-scenario-field-legends",
-      "artifactHash": "e5ac65dc631d382dfca97a7f4dbcc0deebe97b030f1d08c0b77d535b2be9b2e8"
+      "version": "0.4.102-audit-trigger-order",
+      "artifactHash": "85f64d806342e241910fd4efef54a62e0e7d8907739600857a944f42bbb483ab"
     }
   },
   "distinct_questions": 728,
   "outcomes": {
     "all": {
-      "correct": 5253,
+      "correct": 5227,
       "wrong": 0,
       "depends": 143,
-      "no_position": 347,
+      "no_position": 373,
       "questions": 5743,
       "accuracy_when_answered": 1.0,
-      "answered_share": 0.9147
+      "answered_share": 0.9102
     },
     "attack": {
-      "correct": 600,
+      "correct": 596,
       "wrong": 0,
       "depends": 0,
-      "no_position": 16,
+      "no_position": 20,
       "questions": 616,
       "accuracy_when_answered": 1.0,
-      "answered_share": 0.974
+      "answered_share": 0.9675
     },
     "attack_target": {
-      "correct": 1346,
+      "correct": 1328,
       "wrong": 0,
       "depends": 0,
-      "no_position": 311,
+      "no_position": 329,
       "questions": 1657,
       "accuracy_when_answered": 1.0,
-      "answered_share": 0.8123
+      "answered_share": 0.8014
     },
     "play_from_hand": {
       "correct": 1282,
@@ -76,13 +76,13 @@
       "answered_share": 0.9986
     },
     "block": {
-      "correct": 600,
+      "correct": 596,
       "wrong": 0,
       "depends": 0,
-      "no_position": 16,
+      "no_position": 20,
       "questions": 616,
       "accuracy_when_answered": 1.0,
-      "answered_share": 0.974
+      "answered_share": 0.9675
     }
   },
   "wrong": []
