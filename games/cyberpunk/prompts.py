@@ -18,13 +18,13 @@ import re
 # that is what this tracks. `scripts/fetch_rules.py --print-updated-at`
 # reports the live value; when it moves past this date, re-fetch, re-ingest,
 # and change this string in the same commit.
-RULES_VERSION = "2026-10-29"
+RULES_VERSION = "2026-11-17"
 
 # The Tournament Rules (event procedure, penalties, deck registration) are a
 # second document with their own `updated_at`, fetched by
 # `scripts/fetch_tournament_rules.py` and versioned separately: refreshing one
 # document never moves the other's date.
-TOURNAMENT_RULES_VERSION = "2026-10-28"
+TOURNAMENT_RULES_VERSION = "2026-12-03"
 
 # Rule ids are dot-separated multi-level numbers, e.g. "9.2.3.1", "1.4".
 # Two or more segments are required so a bare top-level section number ("9")

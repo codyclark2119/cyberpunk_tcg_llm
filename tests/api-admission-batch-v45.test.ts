@@ -77,7 +77,7 @@ test("Bootleg passes only its exact pin; any changed field is rejected, and no o
     for (const [label, edit] of forgeries) assert.equal(supportsPlay(forge(edit), context).ok, false, label);
 });
 
-test("the top card is sold face-down without a Sell tag, uses the turn's sell, and an even and an odd Gig draw 2", () => {
+test("the top card is sold face-down without a Sell tag, leaves the turn's sell, and an even and an odd Gig draw 2", () => {
     const a = arrange([3, 4]);
     assert.ok(canSell(a.state));
     const before = hand(a.state), played = playCard(a.state, context, BOOTLEG), s = played.state;
@@ -89,7 +89,7 @@ test("the top card is sold face-down without a Sell tag, uses the turn's sell, a
     for (const viewer of [actor, rival]) assert.equal(JSON.stringify(observe(s, viewer, context)).includes(INCITERS), false);
     assert.deepEqual(played.events.filter(e => e.payload.kind === "CONDITION_EVALUATED").map(e => e.payload.kind === "CONDITION_EVALUATED" && e.payload.met), [true]);
     assert.equal(hand(s), before - 1 + 2); assert.equal(s.timing.step, "MAIN");
-    assert.equal(s.players[actor].economy.sellsThisTurn, 1); assert.equal(canSell(s), false, "it counts as the turn's sell (11.12.2.2)");
+    assert.equal(s.players[actor].economy.sellsThisTurn, 0); assert.ok(canSell(s), "an effect's sell is not the Sell a Card action (11.12.2.2)");
 });
 
 test("without both an even and an odd Gig nothing is drawn; a sell made earlier this turn does not stop the effect sell", () => {
