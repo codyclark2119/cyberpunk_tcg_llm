@@ -23,6 +23,7 @@ import copy
 import io
 import json
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -331,7 +332,6 @@ def test_a_frozen_set_finds_a_refreshed_source_in_git_history():
     check must verify it from history and name the commit; a sha256 no committed version has is damage."""
     import hashlib
     import shutil
-    import subprocess
     manifest = json.loads((COMMITTED / "manifest.json").read_text(encoding="utf-8"))
     if manifest["assistant_prompt_version"] == tf.ASSISTANT_PROMPT_VERSION:
         return  # built under the current prompt: the rebuild check covers it
@@ -375,6 +375,49 @@ def built_under(directory: Path) -> str:
     return json.loads((directory / "manifest.json").read_text(encoding="utf-8"))["assistant_prompt_version"]
 
 
+SOURCE_PATHS = {"data/processed/rules.jsonl": "RULES_PATH",
+                "data/processed/tournament_rules.jsonl": "TOURNAMENT_RULES_PATH"}
+
+
+def _clear_tool_caches() -> None:
+    for module in (assistant_tools, sys.modules["games.cyberpunk.assistant.preload"], tf):
+        for value in list(vars(module).values()):
+            if callable(getattr(value, "cache_clear", None)):
+                value.cache_clear()
+
+
+@contextlib.contextmanager
+def built_snapshot(directory: Path):
+    """The tools reading the rules a committed set was built from, so its preload and search results can be
+    re-derived exactly. A frozen set outlives a rules snapshot refresh: each manifest source the working file no
+    longer matches is read from the commit that has its pinned sha256 (``build_tf_dataset.committed_version``),
+    and results carry the manifest's snapshot dates. A no-op while every source is current."""
+    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    stale = [src for src in manifest["sources"] if tf.file_sha256(REPO_ROOT / src["path"]) != src["sha256"]]
+    if not stale:
+        yield
+        return
+    names = (*SOURCE_PATHS.values(), "RULES_VERSION", "TOURNAMENT_RULES_VERSION")
+    saved = {name: getattr(assistant_tools, name) for name in names}
+    with tempfile.TemporaryDirectory() as tmp:
+        for src in stale:
+            commit = tf.committed_version(src["path"], src["sha256"])
+            assert commit, f"{directory.name}: no committed {src['path']} has the pinned sha256"
+            old = Path(tmp) / Path(src["path"]).name
+            old.write_bytes(subprocess.run(["git", "-C", str(REPO_ROOT), "show", f"{commit}:{src['path']}"],
+                                           capture_output=True, check=True).stdout)
+            setattr(assistant_tools, SOURCE_PATHS[src["path"]], old)
+        assistant_tools.RULES_VERSION = manifest["rules_version"]
+        assistant_tools.TOURNAMENT_RULES_VERSION = manifest["tournament_rules_version"]
+        _clear_tool_caches()
+        try:
+            yield
+        finally:
+            for name, value in saved.items():
+                setattr(assistant_tools, name, value)
+            _clear_tool_caches()
+
+
 def _check_prompt(row: dict, prompt_version: str | None = None) -> None:
     """``prompt_version``: a committed set frozen under an older prompt keeps that prompt's system message and
     tool specs (see build_tf_dataset.frozen_check); everything after the system message must still match."""
@@ -400,8 +443,9 @@ def test_examples_use_the_real_system_prompt_preload_and_wrapper():
         for row in split[:6]:
             _check_prompt(row)
     rows = committed_rows()
-    for row in rows[:: max(1, len(rows) // 12)]:
-        _check_prompt(row, built_under(COMMITTED))
+    with built_snapshot(COMMITTED):
+        for row in rows[:: max(1, len(rows) // 12)]:
+            _check_prompt(row, built_under(COMMITTED))
     assert "A. Yes\nB. No" in rows[0]["messages"][1]["content"]
 
 
@@ -723,8 +767,9 @@ def test_v2_lookup_examples_hold_the_call_the_real_result_and_the_answer():
     assert by_id["sc-hit-yes"]["shape"] == by_id["sc-hit-no"]["shape"] == "lookup"
     committed = v2_committed()
     by_id = {r["id"]: r for r in committed}
-    for row in [r for r in committed if r["shape"] == "lookup"][::7]:
-        _check_lookup(row, by_id, v2_manifest()["assistant_prompt_version"])
+    with built_snapshot(V2_DIR):
+        for row in [r for r in committed if r["shape"] == "lookup"][::7]:
+            _check_lookup(row, by_id, v2_manifest()["assistant_prompt_version"])
     # direct rows: no call after the preload, the answer straight away
     for row in [r for r in committed if r["shape"] == "direct"][::40]:
         assert row["messages"][-2]["role"] == "tool" and "tool_calls" not in row["messages"][-1]
