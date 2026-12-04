@@ -138,7 +138,9 @@ from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
 # paying gets 10 eddies when the setup gives none. Replaying the 216 recorded v13/v14 probe calls: see the PR.
 # v16 (2026-12-03): the probe offers ``engine_try`` (``engine_template.py``) instead of engine_scenario: the model
 # names the play, the acting card and its target, and code lays out the board. The probe prompt is rewritten for it.
-ASSISTANT_PROMPT_VERSION = "assistant-chat-v16"
+# v17 (2026-12-03): no prompt text change beyond this stamp; ``engine_template.build`` no longer adds the same Gig die
+# twice on a rival-turn request that targets "gig" (4 of 14 rejected probe calls in the v16 Mac runs).
+ASSISTANT_PROMPT_VERSION = "assistant-chat-v17"
 MAX_TOOL_CALLS = 6
 MAX_TOOL_CALLS_LIMIT = 16           # the most a run may allow (scripts/eval_assistant.py --max-tool-calls)
 MAX_TOKENS_LIMIT = 16384            # per model step; same as scripts/mlx_chat_worker.py (see the docstring)
