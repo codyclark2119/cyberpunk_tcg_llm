@@ -29,3 +29,8 @@ noted that reading as open. The new text settles it the other way. The committed
 decisions preserved. Of 44 changed fixtures, 42 differ only in pins, action ids and legal-action order. The two matrix
 summaries also record each trusted position 12 bytes longer, from the longer version string. No chosen action, event or
 final state changed, so no baseline game exercised an effect sell followed by a sell from hand; the V45 test covers it.
+
+The engine-derived data was regenerated in its own commit: `build_oracle_positions.py`,
+`build_oracle_positions.py --eval --seeds 6`, `build_engine_tf_items.py` and `eval_engine_check.py`. Every row matches
+its old content apart from pins and ids, and the held-out `engine_check` result is unchanged (5,743 questions, 5,227
+correct, 0 wrong). `eval_engine_scenarios.py --check` was up to date.
