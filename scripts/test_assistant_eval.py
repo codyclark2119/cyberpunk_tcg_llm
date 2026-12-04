@@ -295,7 +295,7 @@ def test_fake_run_writes_header_records_and_summary_deterministically():
     assert header == {
         "kind": "header", "scorer_version": "eval-assistant-v2", "eval_prompt_version": "eval-mc-v1",
         "assistant_prompt_version": header["assistant_prompt_version"], "rules_version": header["rules_version"],
-        "tournament_rules_version": "2026-10-28", "set": "data/gold/quiz_mc_2026-11-12.jsonl", "set_sha256": hashlib.sha256(GOLD.read_bytes()).hexdigest(),
+        "tournament_rules_version": "2026-12-03", "set": "data/gold/quiz_mc_2026-11-12.jsonl", "set_sha256": hashlib.sha256(GOLD.read_bytes()).hexdigest(),
         "set_items": 40, "items_run": 40, "ids": None, "limit": 0, "model": "fake", "adapter": None, "fake": True,
         "thinking": True, "max_tokens": 2048, "max_tool_calls": 6, "preload": True, "preload_k": 5,
         "preload_chars": 8000, "tool_specs_sha256": tool_specs_sha256()}, header

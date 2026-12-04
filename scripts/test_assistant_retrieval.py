@@ -126,7 +126,7 @@ def test_rule_level_index_covers_all_rules_with_heading_paths():
     tournament = read_jsonl(config.TOURNAMENT_RULES_PATH)
     errata = read_jsonl(config.ERRATA_CHUNKS_PATH)
     docs = tools.rule_docs()
-    assert len(rows) == 733 and len(tournament) == 87
+    assert len(rows) == 733 and len(tournament) == 86
     assert {d["rule_id"] for d in docs if d["source"] == "rule"} == {r["id"] for r in rows + tournament}
     assert sorted(d["doc_id"] for d in docs if d["source"] == "errata") == sorted(c["chunk_id"] for c in errata)
     assert len(docs) == len(rows) + len(tournament) + len(errata) == len(tools.lexical_index().docs)
@@ -260,7 +260,7 @@ def test_recall_report_has_the_documented_shape():
     assert s.dumps(report) == s.dumps(again), "the report is deterministic"
     assert report["kind"] == "retrieval-report" and report["report_version"] == "retrieval-recall-v1"
     assert report["scored"] == 36 and len(report["skipped"]) == 4 and report["ks"] == [1, 5, 10]
-    assert report["rules_version"] == "2026-11-17" and report["tournament_rules_version"] == "2026-10-28"
+    assert report["rules_version"] == "2026-11-17" and report["tournament_rules_version"] == "2026-12-03"
     assert report["expected_status"] == ["draft"] and report["query_form"] == "question-choices"
     assert list(report["methods"]) == [LEGACY_CHUNK_METHOD, LEXICAL_METHOD, "embedding", HYBRID_METHOD]
     for name in (LEGACY_CHUNK_METHOD, LEXICAL_METHOD):
@@ -415,7 +415,7 @@ def test_stale_or_unusable_index_falls_back_with_a_reason():
     with fake_index(chunks=retrieval.embedding_chunks(before)):
         found = ok(search_rules("when can a blocker redirect an attack", k=3))
         assert found["method"] == LEXICAL_METHOD and "stale" in found["fallback_reason"], found
-        assert tools.index_status()["documents"] == len(before) + 87
+        assert tools.index_status()["documents"] == len(before) + 86
 
 
 # The Eval tab's retrieval panel -----------------------------------------------------------------
