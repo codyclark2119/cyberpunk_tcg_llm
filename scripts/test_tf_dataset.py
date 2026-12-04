@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import copy
+import functools
 import io
 import json
 import re
@@ -386,13 +387,32 @@ def _clear_tool_caches() -> None:
                 value.cache_clear()
 
 
+SIBLINGS_SINCE = 19  # prompt v19 (2026-12-04) added sibling rules to the preload's implied rules
+
+
 @contextlib.contextmanager
 def built_snapshot(directory: Path):
-    """The tools reading the rules a committed set was built from, so its preload and search results can be
-    re-derived exactly. A frozen set outlives a rules snapshot refresh: each manifest source the working file no
-    longer matches is read from the commit that has its pinned sha256 (``build_tf_dataset.committed_version``),
-    and results carry the manifest's snapshot dates. A no-op while every source is current."""
+    """The tools and preload as a committed set was built, so its preload and search results can be re-derived
+    exactly: the rules it was built from (``_built_sources``), and for a set built before prompt v19 a preload
+    without sibling rules, which that set never had."""
     manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    preload_module = sys.modules["games.cyberpunk.assistant.preload"]
+    implied = preload_module.implied_rules
+    if int(re.match(r"assistant-chat-v(\d+)", manifest["assistant_prompt_version"]).group(1)) < SIBLINGS_SINCE:
+        preload_module.implied_rules = functools.partial(implied, sibling_limit=0)
+    try:
+        with _built_sources(directory, manifest):
+            yield
+    finally:
+        preload_module.implied_rules = implied
+
+
+@contextlib.contextmanager
+def _built_sources(directory: Path, manifest: dict):
+    """The tools reading the rules a committed set was built from. A frozen set outlives a rules snapshot refresh:
+    each manifest source the working file no longer matches is read from the commit that has its pinned sha256
+    (``build_tf_dataset.committed_version``), and results carry the manifest's snapshot dates. A no-op while every
+    source is current."""
     stale = [src for src in manifest["sources"] if tf.file_sha256(REPO_ROOT / src["path"]) != src["sha256"]]
     if not stale:
         yield
