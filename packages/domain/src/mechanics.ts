@@ -336,7 +336,7 @@ export const EffectSchema = z.discriminatedUnion("kind", [
     z.strictObject({ kind: z.literal("READY_LEGENDS_UP_TO"), tag: z.literal("Merc"), maximum: z.literal(2),
         when: z.strictObject({ timing: z.literal("RESOLUTION"), condition: z.strictObject({ kind: z.literal("CONTROLS_VALUE_PAIR") }) }) }),
     z.strictObject({ kind: z.literal("DRAW"), count: z.number().int().positive() }),
-    // Batch V45 (11.12.2.1, 11.12.2.2): "Sell the top card of your deck." No Sell tag is needed; it counts as the turn's sell.
+    // Batch V45 (11.12.2.1, 11.12.2.2): "Sell the top card of your deck." No Sell tag is needed; it is not the turn's sell.
     z.strictObject({ kind: z.literal("SELL_TOP_OF_DECK"), count: z.literal(1) }),
     z.strictObject({ kind: z.literal("DAMAGE"), target: TargetSelectorSchema, amount: z.number().int().nonnegative() }),
     z.strictObject({ kind: z.literal("MOVE_CARD"), target: TargetSelectorSchema, destination: ZoneSchema }),
