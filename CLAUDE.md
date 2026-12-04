@@ -146,6 +146,99 @@ python scripts/chunk_corpus.py
 this harness already fell into (weak fixtures, mutations that were not the bug, corpus
 tests that cannot catch code bugs). Read it before changing the corpus or its tests.
 
+## Chat assistant
+
+The local chat assistant (`games/cyberpunk/assistant/`, chat page `games/cyberpunk/assistant_app.py`) answers rules
+and card questions with Qwen3 native tool calling, run on the Mac through MLX.
+
+- **The turn** (`loop.run_turn`) runs in this order:
+  - Preload: rules search and card lookups, injected as earlier tool calls.
+  - Engine probe (`_engine_probe`): a no-thinking step offering only the probe tool `engine_try`
+    (`engine_template.py`). The model names the play, the card and the target, and code lays out the board for
+    `engine_scenario`. It only runs when the preload looked up a card.
+  - The answer, with thinking on.
+  - Restriction check (`_verify_answer`): re-asks after a No-style answer.
+  - Eval switches: `--no-engine-probe`, `--no-verify-restrictions`.
+- **Every behaviour change bumps `ASSISTANT_PROMPT_VERSION`** in `loop.py`, with a dated comment saying why. The eval,
+  prompt and UI suites assert the stamp.
+- **The engine is the answer key for card questions.** The engine and composeScenario belong to the engine side;
+  `engine_scenario.py` and `engine_template.py` only lay out boards and match steps to engine offers.
+  `data/scenario/quiz-checks-v1.json` holds hand-written engine checks of quiz questions. It is eval-derived, so it
+  never feeds a prompt.
+- **Measure with `scripts/eval_assistant.py`.**
+  - Mixed quiz: `data/gold/quiz_mc_2026-11-13.jsonl` with `--sample 40 --seed N --pass-mark 35`, seeds 1 to 3.
+  - Official test: `data/gold/official_basic_test.jsonl`.
+  - Pass bar (Cody): at least 35 of 40 on the mixed quiz, across several seeds, with the Qwen3-8B 4-bit. Improve the
+    8B; gains are expected to carry to larger models.
+- **Compare arms only within one batch.** Identical prompts gave different answers on different days (about 5 of
+  40 matched), while runs within one batch are deterministic. Every batch carries its own baseline arm, and a 3-point
+  change between days is noise. Results are dated docs (`docs/engine-probe-quiz-*.md`, `docs/*-quiz-*.md`).
+- **Tried and dropped**, with no need to retry without a new reason:
+  - LoRA fine-tuning;
+  - a game-flow outline in the prompt (v6);
+  - preload card demos (v10, off by default);
+  - engine_check, which the model never calls on its own.
+
+## Model runs on the Mac
+
+Models run only on Cody's Mac (M3 Max, 64 GB; Qwen3-8B 4-bit about 1.4 s per move). Cloud sessions cannot run them.
+
+- Ask Cody before every model run, and check first that no other job (a model batch or an engine baseline
+  regeneration) is using the Mac. Only one runs at a time.
+- Never call the model server, including the assistant's check command, while a benchmark runs.
+- Run a quiz batch from its own git worktree at the commit being measured, under `caffeinate`, with a status file
+  that ends in `ALL DONE`. A batch of 8 runs takes about 2 hours.
+- `nvm use` for the pinned Node. Pass `PYTHON=.venv/bin/python` to `run_tests.sh`, because the default `python3`
+  is Homebrew 3.15 without the requirements.
+- An engine runtime change needs `npm run baseline:regenerate` (40 to 60 minutes on the Mac) before its PR.
+
+## Working conventions
+
+- Each area has one owner and one open PR at a time. The engine and composeScenario are one area; the assistant
+  (prompt, probe, templates, eval runs) is another. Ask the owner of the other area for changes instead of editing
+  its files.
+- One PR per part of a task, from a `claude/*` branch to master, never stacked. Cody merges every PR. Pushing and
+  opening PRs need his approval unless he has already given it for the task.
+- `git reset`, `rebase`, `checkout`, `restore`, `clean`, `stash` and `rm` are denied in `.claude/settings.json`. Work
+  around them (`git merge --ff-only origin/master` to catch up, a new commit to undo), never by another route.
+- CI is local: GitHub runs nothing by itself. Run `scripts/run_tests.sh --quick` before calling a PR ready, and never
+  dispatch a GitHub run or wait on a check unless Cody asks. A PR that adds or removes Python tests edits only its own
+  pin rows in `scripts/run_tests.sh`. After a failure, rerun only the failing step (`--only`) while fixing it.
+- Never edit `scripts/common.py`: frozen experiments pin its sha256. Never loosen an environment lock file.
+- Every tool gets a UI; nothing lingers as a command-line-only command. Deck tools are format agnostic. The AI, not
+  rules in code, judges which cards serve a strategy: code supplies every card fact, answers show which tools ran,
+  and example prompts are tests, never hard-coded as the only paths.
+- Write plans and status as dated documents (`docs/`, indexed in `docs/README.md`) rather than leaving them only in
+  chat, so a later session can pick them up.
+
+## Subagents and token use
+
+The main session is the thinker: it plans, proposes scopes, decides every implementation step, writes the prompts,
+reviews and commits. It does not read to build understanding.
+
+| Role | Model | Does |
+|---|---|---|
+| Main session | Opus | Plans, scopes, decides steps, writes fully spelled-out prompts, reviews, commits |
+| Explorer | Haiku | Reads one bounded area and reports patterns |
+| Reasoning explorer | Sonnet (one at most, reason stated) | Replaces Haiku when the explorer must reason, not summarise |
+| Coder | Sonnet | Carries out coding steps exactly as written; does not plan, design or choose syntax |
+| Scoped reviewer | Opus | Reviews one approved scope |
+
+1. The main session reads directly only a single file under about 200 lines that it is about to edit, or a diff it
+   is about to commit. Repository files, plans, test output and logs otherwise go through explorers.
+2. Give each Haiku explorer one bounded area: one module, one tool and its tests, one plan document, one UI page or
+   one data folder. It reports function and file names with line numbers, data flow, conventions and open questions,
+   briefly and with no pasted file bodies. Use the one Sonnet explorer only to trace a bug across modules or judge
+   code against a spec, and say why.
+3. From the reports, propose scopes (per issue, file or topic), each with one line on what its reviewer or coder
+   covers. Show them to Cody and wait for his approval before starting any scoped agent.
+4. After approval, coding goes to Sonnet agents with prompts that spell out the files, functions, step-by-step edits
+   and the code to write. Run at most 2 coding agents at a time, and give each only the findings it needs.
+5. Delegate only when writing the prompt and running the agent costs fewer tokens than doing the work; otherwise do
+   it directly with no agents.
+6. Show Cody the verbatim prompt of every agent before or with starting it. Prompts reused for several agents are
+   shown once, with a note of which agents share them.
+
 ## Documentation
 
 Reports in `docs/` are dated records; do not rewrite history in them. Update

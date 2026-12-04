@@ -47,9 +47,10 @@ answer-format instructions.
 
 Then, when ``engine_probe`` is on (the default), engine_scenario is offered and
 the preload looked up at least one card, the loop runs the engine probe
-(``_engine_probe``): one extra model step with thinking off, only
-engine_scenario offered and ``PROBE_PROMPT`` appended, asking the model to build
-the board the question describes or reply NONE. A call it writes runs like any
+(``_engine_probe``): one extra model step with thinking off, only the probe's
+``engine_try`` offered and ``PROBE_PROMPT`` appended, asking the model to name
+the play the question is about (code lays out the board, ``engine_template.py``)
+or reply NONE. A call it writes runs like any
 tool call (a rejected one goes back once with its error); a successful report
 joins the conversation as that model's own call and result, so the answering
 step sees it. The probe prompt itself never joins the conversation. Probe steps
@@ -135,7 +136,9 @@ from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
 # v15 (2026-12-02): no prompt text change; the probe reads made-up card slugs as the card the preload looked up, or
 # an unnamed field Unit as a plain stand-in Unit (``engine_scenario.snap_slugs``), and a player whose play needs
 # paying gets 10 eddies when the setup gives none. Replaying the 216 recorded v13/v14 probe calls: see the PR.
-ASSISTANT_PROMPT_VERSION = "assistant-chat-v15"
+# v16 (2026-12-03): the probe offers ``engine_try`` (``engine_template.py``) instead of engine_scenario: the model
+# names the play, the acting card and its target, and code lays out the board. The probe prompt is rewritten for it.
+ASSISTANT_PROMPT_VERSION = "assistant-chat-v16"
 MAX_TOOL_CALLS = 6
 MAX_TOOL_CALLS_LIMIT = 16           # the most a run may allow (scripts/eval_assistant.py --max-tool-calls)
 MAX_TOKENS_LIMIT = 16384            # per model step; same as scripts/mlx_chat_worker.py (see the docstring)
@@ -146,17 +149,14 @@ DEFAULT_PRELOAD = True
 DEFAULT_ENGINE_PROBE = True
 PROBE_MAX_TOKENS = 1024  # the probe step runs with thinking off
 PROBE_ATTEMPTS = 2       # a rejected scenario goes back to the model once with its error
-PROBE_PROMPT = ("Before you answer, test this on the game engine. Call engine_scenario once: set up the exact "
-                "situation the question describes and the steps to try, so the engine shows what happens. Use the card "
-                "slugs from the card lookups above. Units go on a player's field (READY or SPENT, with any Gear in "
-                "gear); Programs and Gear to be played start in the hand; Legends go in legends with face UP (Called) "
-                "or DOWN. Each step names the card it uses in card, and target is the card or \"gig\" it acts on. "
-                "Example: {\"setup\": {\"activeSeat\": 0, \"players\": [{\"field\": [{\"card\": \"<your-unit>\", "
-                "\"readiness\": \"READY\"}], \"hand\": [\"<your-program>\"]}, {\"field\": [{\"card\": "
-                "\"<rival-unit>\", \"readiness\": \"SPENT\"}]}]}, \"steps\": [{\"kind\": \"PLAY_CARD\", \"card\": "
-                "\"<your-program>\"}, {\"kind\": \"DECLARE_ATTACK\", \"card\": \"<your-unit>\", \"target\": "
-                "\"<rival-unit>\"}]}. If the question is not about what a card or a play does in a situation, reply "
-                "with the single word NONE.")
+PROBE_TOOL = "engine_try"
+PROBE_PROMPT = ("Before you answer, test this on the game engine. Call engine_try once with the play the question is "
+                "about: play (ATTACK, PLAY, CALL, GO_SOLO, BLOCK, ACTIVATE or SELL), card (the slug of your card that "
+                "does it, from the card lookups above), and target (the slug of the card it acts on, or \"gig\"). Add "
+                "turn \"rival\" if it happens on the rival's turn, spent for cards that start spent, and also for other "
+                "cards the situation needs. Example: {\"play\": \"ATTACK\", \"card\": \"<your-unit>\", \"target\": "
+                "\"<rival-unit>\"}. If the question is not about what a card or a play does in a situation, reply with "
+                "the single word NONE.")
 DEFAULT_VERIFY_RESTRICTIONS = True
 RESTRICTION_RE = re.compile(r"\b(?:cannot|can't|can not|may not|must not|not allowed|isn't allowed|is not able|"
                             r"isn't able|unable|never)\b|^\W*no\b", re.I | re.M)
@@ -618,7 +618,9 @@ async def _engine_probe(messages: list[dict], model: ChatModel, add, collect, tu
                         prefer: list[str] | None = None) -> None:
     """The engine probe (see the module docstring); appends to ``messages`` only a successful report. ``prefer``:
     the cards the preload looked up, which an unknown slug in the call is read as (``engine_scenario.snap_slugs``)."""
-    specs = [s for s in active_tool_specs() if s["function"]["name"] == "engine_scenario"]
+    from games.cyberpunk.assistant.tools import PROBE_TOOLS
+
+    specs = [PROBE_TOOLS[PROBE_TOOL].spec()]
     probe = list(messages) + [{"role": "user", "content": PROBE_PROMPT}]
     for _ in range(PROBE_ATTEMPTS):
         reply = await model.generate(probe, specs, max_tokens=PROBE_MAX_TOKENS, enable_thinking=False)
@@ -631,14 +633,14 @@ async def _engine_probe(messages: list[dict], model: ChatModel, add, collect, tu
         add({"kind": "model", "probe": True, "ok": True, "toolCallsRequested": len(calls),
              "finishReason": reply.get("finishReason"), "promptTokens": reply.get("promptTokens"),
              "generationTokens": reply.get("generationTokens"), "elapsedMs": reply.get("elapsedMs")})
-        call = next((c for c in calls if c.error is not None or c.name == "engine_scenario"), None)
+        call = next((c for c in calls if c.error is not None or c.name == PROBE_TOOL), None)
         if call is None:  # NONE, prose or another tool: nothing joins the conversation
             return
         turn.probe_calls += 1
         tool_started = time.monotonic()
         if call.error is not None:
             hint = XML_CALL_HINT if call.format == "xml" else JSON_CALL_HINT
-            result = _tool_error(call.name, "malformed_tool_call", f"{call.error}. Write {hint} with engine_scenario.")
+            result = _tool_error(call.name, "malformed_tool_call", f"{call.error}. Write {hint} with {PROBE_TOOL}.")
         else:
             arguments, snaps = _snapped(call.arguments, prefer or [])
             result = call_tool(call.name, arguments)  # validates; bad args never run
@@ -666,18 +668,10 @@ async def _engine_probe(messages: list[dict], model: ChatModel, add, collect, tu
 
 def _snapped(arguments: Any, prefer: list[str]) -> tuple[Any, list[str]]:
     """The probe's call with unknown card slugs read as the looked-up cards, and a note per slug read."""
-    from games.cyberpunk.assistant import engine_scenario as es
+    from games.cyberpunk.assistant import engine_template as et
     from games.cyberpunk.assistant.tools import cards_by_slug
 
-    if not isinstance(arguments, dict):
-        return arguments, []
-    setup, steps, notes = es.snap_slugs(arguments.get("setup"), arguments.get("steps"), cards_by_slug(), prefer)
-    if not notes:
-        return arguments, []
-    out = {**arguments, "setup": setup}
-    if "steps" in arguments:
-        out["steps"] = steps
-    return out, notes
+    return et.snap(arguments, cards_by_slug(), prefer)
 
 
 async def _verify_answer(messages: list[dict], model: ChatModel, add, turn: TurnResult, *, max_tokens: int,

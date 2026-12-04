@@ -842,7 +842,7 @@ class ThinkingScriptedModel(ScriptedModel):
 
 
 PROBE_CARD = "sketchy-ripper"
-PROBE_SETUP = {"activeSeat": 0, "players": [{"field": [{"card": PROBE_CARD, "readiness": "READY"}]}, {}]}
+PROBE_ARGS = {"play": "ATTACK", "card": PROBE_CARD}
 
 
 def probe_turn(model, **kwargs):
@@ -852,12 +852,12 @@ def probe_turn(model, **kwargs):
 
 
 def stub_engine_scenario(ok: bool = True, seen: list | None = None):
-    """Replaces loop.call_tool for engine_scenario only (no engine worker in this suite); returns the restore.
-    ``seen`` collects the arguments each engine_scenario call received."""
+    """Replaces loop.call_tool for the probe's engine_try only (no engine worker in this suite); returns the
+    restore. ``seen`` collects the arguments each engine_try call received."""
     real = loop_module.call_tool
 
     def fake(name, arguments):
-        if name != "engine_scenario":
+        if name != loop_module.PROBE_TOOL:
             return real(name, arguments)
         if seen is not None:
             seen.append(arguments)
@@ -874,20 +874,20 @@ def stub_engine_scenario(ok: bool = True, seen: list | None = None):
 def test_engine_probe_report_joins_the_conversation_as_the_models_own_call():
     restore = stub_engine_scenario()
     try:
-        model = ThinkingScriptedModel([call("engine_scenario", setup=PROBE_SETUP, steps=[]), "It attacks."])
+        model = ThinkingScriptedModel([call("engine_try", **PROBE_ARGS), "It attacks."])
         result = probe_turn(model)
     finally:
         restore()
     assert result.ok and result.answer == "It attacks." and len(model.seen) == 2
-    # The probe step: thinking off, only engine_scenario offered, the probe prompt last.
+    # The probe step: thinking off, only engine_try offered, the probe prompt last.
     assert model.thinking == [False, True]
-    assert [t["function"]["name"] for t in model.tools_seen[0]] == ["engine_scenario"]
+    assert [t["function"]["name"] for t in model.tools_seen[0]] == ["engine_try"]
     assert model.seen[0][-1] == {"role": "user", "content": loop_module.PROBE_PROMPT}
     # The answering step sees the call and its report, never the probe prompt.
     answering = model.seen[1]
     assert all(m.get("content") != loop_module.PROBE_PROMPT for m in answering)
     assert answering[-2]["role"] == "assistant"
-    assert [c["function"]["name"] for c in answering[-2]["tool_calls"]] == ["engine_scenario"]
+    assert [c["function"]["name"] for c in answering[-2]["tool_calls"]] == ["engine_try"]
     assert answering[-1]["role"] == "tool" and json.loads(answering[-1]["content"])["result"]["report"] == "stub"
     probe = [s for s in result.trace if s.get("probe")]
     assert [s["kind"] for s in probe] == ["model", "tool"] and probe[1]["ok"] and not probe[1].get("auto")
@@ -898,19 +898,15 @@ def test_engine_probe_report_joins_the_conversation_as_the_models_own_call():
 def test_engine_probe_reads_made_up_slugs_as_the_looked_up_card_or_a_plain_unit():
     seen: list = []
     restore = stub_engine_scenario(seen=seen)
-    written = {"activeSeat": 0, "players": [{"field": [{"card": "sketchy-riper", "readiness": "READY"}]},
-                                            {"field": [{"card": "rival-unit", "readiness": "SPENT"}]}]}
-    steps = [{"kind": "DECLARE_ATTACK", "card": "sketchy-riper", "target": "rival-unit"}]
+    written = {"play": "ATTACK", "card": "sketchy-riper", "target": "rival-unit"}
     try:
-        result = probe_turn(ScriptedModel([call("engine_scenario", setup=written, steps=steps), "It attacks."]))
+        result = probe_turn(ScriptedModel([call("engine_try", **written), "It attacks."]))
     finally:
         restore()
     from games.cyberpunk.assistant import engine_scenario as es
-    stand_in = seen[0]["setup"]["players"][1]["field"][0]["card"]
-    assert seen[0]["setup"]["players"][0]["field"][0]["card"] == PROBE_CARD and stand_in in es.VANILLA_UNITS.values()
-    assert seen[0]["steps"] == [{"kind": "DECLARE_ATTACK", "card": PROBE_CARD, "target": stand_in}]
+    assert seen[0] == {"play": "ATTACK", "card": PROBE_CARD, "target": es.VANILLA_UNITS["BLUE"]}
     tool = next(s for s in result.trace if s.get("probe") and s["kind"] == "tool")
-    assert tool["arguments"]["setup"] == written, "the trace keeps what the model wrote"
+    assert tool["arguments"] == written, "the trace keeps what the model wrote"
     assert len(tool["result"]["adjusted"]) == 2, "the report says how each slug was read"
 
 
@@ -927,7 +923,7 @@ def test_engine_probe_none_adds_nothing_to_the_conversation():
 def test_engine_probe_retries_a_rejected_call_once_then_gives_up():
     restore = stub_engine_scenario(ok=False)
     try:
-        model = ScriptedModel([call("engine_scenario", setup=PROBE_SETUP, steps=[]),
+        model = ScriptedModel([call("engine_try", **PROBE_ARGS),
                                "<tool_call>{not json</tool_call>", "Answer."])
         result = probe_turn(model)
     finally:
@@ -938,7 +934,7 @@ def test_engine_probe_retries_a_rejected_call_once_then_gives_up():
     assert result.probe_calls == 2 and result.tool_calls == 0
     # The retry sees its first call and the error; the answering step sees neither.
     assert model.seen[1][-1]["role"] == "tool" and model.seen[1][-2]["role"] == "assistant"
-    assert not any(m.get("tool_calls") and m["tool_calls"][0]["function"]["name"] == "engine_scenario"
+    assert not any(m.get("tool_calls") and m["tool_calls"][0]["function"]["name"] == "engine_try"
                    for m in model.seen[2])
 
 

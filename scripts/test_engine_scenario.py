@@ -604,6 +604,63 @@ def test_snap_slugs_reads_a_made_up_slug_as_the_one_card_it_can_mean():
     assert es.snap_slugs(clean, [{"kind": "END_TURN"}], KNOWN, ["carnage"]) == (clean, [{"kind": "END_TURN"}], [])
 
 
+TRY_TYPES = {"me-unit": "UNIT", "foe": "UNIT", "prog": "PROGRAM", "gear": "GEAR", "solo": "LEGEND", "leg": "LEGEND"}
+
+
+def test_engine_try_lays_out_each_card_where_its_play_needs_it():
+    from games.cyberpunk.assistant import engine_template as et
+
+    def build(**args):
+        return et.build(args, TRY_TYPES, {"solo"}, "plain")
+
+    setup, steps, notes = build(play="ATTACK", card="me-unit", target="foe")
+    me, rival = setup["players"]
+    assert setup["activeSeat"] == 0 and me["field"] == [{"card": "me-unit", "readiness": "READY"}]
+    assert rival["field"] == [{"card": "foe", "readiness": "SPENT"}], "only a spent Unit can be attacked"
+    assert steps == [{"kind": "DECLARE_ATTACK", "card": "me-unit", "target": "foe"}] and notes == []
+    assert me["eddies"] == rival["eddies"] == {"ready": et.EDDIES, "spent": 0}
+    setup, steps, _ = build(play="PLAY", card="prog", target="foe")
+    assert setup["players"][0]["hand"] == ["prog"] and setup["players"][1]["field"][0]["readiness"] == "READY"
+    setup, _, notes = build(play="PLAY", card="gear")
+    assert setup["players"][0]["field"] == [{"card": "plain", "readiness": "READY"}] and len(notes) == 1
+    setup, steps, _ = build(play="GO_SOLO", card="solo", spent=["solo"])
+    assert setup["players"][0]["legends"] == [{"card": "solo", "face": "UP", "readiness": "SPENT"}]
+    setup, _, _ = build(play="CALL", card="leg")
+    assert setup["players"][0]["legends"] == [{"card": "leg", "face": "DOWN", "readiness": "READY"}]
+    setup, _, _ = build(play="ATTACK", card="solo", target="gig")
+    assert setup["players"][0]["field"] == [{"card": "solo", "readiness": "READY"}], "a Go Solo Legend attacks as a Unit"
+    assert setup["players"][1]["gigs"] == [et.GIG]
+    setup, steps, notes = build(play="BLOCK", card="me-unit", turn="rival",
+                                also=[{"card": "foe", "side": "rival"}])
+    assert setup["activeSeat"] == 1 and setup["players"][1]["field"][-1] == {"card": "plain", "readiness": "READY"}
+    assert steps == [{"kind": "DECLARE_ATTACK", "card": "plain", "target": "gig"},
+                     {"kind": "DECLARE_BLOCKER", "card": "me-unit"}] and len(notes) == 1
+    for bad in ({"play": "CALL", "card": "me-unit"}, {"play": "PLAY", "card": "leg"}, {"play": "ATTACK", "card": "x"},
+                {"play": "ATTACK", "card": "me-unit", "target": "nothing"}, {"play": "ATTACK", "card": "prog"}):
+        try:
+            et.build(bad, TRY_TYPES, {"solo"}, "plain")
+        except et.TemplateError:
+            continue
+        raise AssertionError(f"{bad} should be refused")
+
+
+def test_engine_try_snaps_slugs_and_runs_on_the_engine():
+    from games.cyberpunk.assistant import engine_template as et
+    from games.cyberpunk.assistant.tools import call_tool, cards_by_slug
+
+    args, notes = et.snap({"play": "ATTACK", "card": "psycho-sqad", "target": "v-ace"}, cards_by_slug(),
+                          ["psycho-squad"])
+    assert args == {"play": "ATTACK", "card": "psycho-squad", "target": es.VANILLA_UNITS["BLUE"]} and len(notes) == 2
+    blocked = call_tool("engine_try", {"play": "BLOCK", "card": "corpo-security", "turn": "rival"})
+    assert blocked["ok"] and blocked["result"].get("stopped") is None, blocked
+    assert blocked["result"]["board_built"]["steps"][-1] == {"kind": "DECLARE_BLOCKER", "card": "corpo-security"}
+    solo = call_tool("engine_try", {"play": "GO_SOLO", "card": "goro-takemura-hands-unclean",
+                                    "spent": ["goro-takemura-hands-unclean"]})
+    assert solo["ok"] and solo["result"].get("stopped") is None, "Go Solo is offered for a spent Called Legend"
+    refused = call_tool("engine_try", {"play": "CALL", "card": "psycho-squad"})
+    assert not refused["ok"] and refused["error_kind"] == "invalid_request"
+
+
 def main() -> int:
     tests = [value for name, value in globals().items() if name.startswith("test_") and callable(value)]
     for test in tests:
