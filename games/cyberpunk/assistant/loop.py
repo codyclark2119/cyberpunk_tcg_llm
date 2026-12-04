@@ -140,7 +140,9 @@ from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
 # names the play, the acting card and its target, and code lays out the board. The probe prompt is rewritten for it.
 # v17 (2026-12-03): no prompt text change beyond this stamp; ``engine_template.build`` no longer adds the same Gig die
 # twice on a rival-turn request that targets "gig" (4 of 14 rejected probe calls in the v16 Mac runs).
-ASSISTANT_PROMPT_VERSION = "assistant-chat-v17"
+# v18 (2026-12-04): no prompt text change beyond this stamp; ``engine_try`` runs PLAY of a Legend as CALL and, with Go
+# Solo, as GO_SOLO, and reports both under ``read_as`` (8 rejected calls per arm in the 2026-12-04 runs, 5 questions).
+ASSISTANT_PROMPT_VERSION = "assistant-chat-v18"
 MAX_TOOL_CALLS = 6
 MAX_TOOL_CALLS_LIMIT = 16           # the most a run may allow (scripts/eval_assistant.py --max-tool-calls)
 MAX_TOKENS_LIMIT = 16384            # per model step; same as scripts/mlx_chat_worker.py (see the docstring)
