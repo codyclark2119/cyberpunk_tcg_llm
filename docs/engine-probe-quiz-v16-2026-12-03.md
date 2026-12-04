@@ -105,3 +105,14 @@ cody-quiz-26 uses a different Unit because the pair is not a legal deck.
 `off-v16-noprobe-8b`. They are not committed. Worktree: `../cyberpunk-tcg-quiz-v16` at 0e3068f.
 
 The restriction check ran on 59 of 320 item-runs across all eight runs.
+
+## Correction (2026-12-03)
+
+Added after this report merged (PR #123). The report says the `cody-quiz-12` call ended before Sketchy Ripper's Attack
+trigger resolved. That is wrong. The engine resolves the trigger when the attack is declared, before the React
+window. The board's filler deck had no Gear in its top 3 cards, so the search offered no choice and the report said
+nothing about the question. Rerun by hand with a Gear on top of the deck, the same attack opens a choice that
+includes `CHOOSE -> DONE` (decline), which matches the key.
+
+This replaces the reason given in "Complete is not answered", in the flip table and in the misses table. No score,
+count or flip changes.
