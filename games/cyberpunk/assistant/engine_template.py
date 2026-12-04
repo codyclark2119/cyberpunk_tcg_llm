@@ -144,7 +144,7 @@ def build(args: Mapping[str, Any], types: Mapping[str, str], go_solo: Collection
         attacker = {"card": stand_in, "readiness": "READY"}
         rival["field"].append(attacker)
         aim = next((f["card"] for f in me["field"] if f["readiness"] == "SPENT"), None)
-        if aim is None:
+        if aim is None and not me["gigs"]:  # a "gig" target already put one there
             me["gigs"].append(dict(GIG))
         steps.append({"kind": "DECLARE_ATTACK", "card": stand_in, "target": aim or "gig"})
         notes.append(f"the rival's plain Unit {stand_in} attacks {aim or 'your Gig'} first")

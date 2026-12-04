@@ -635,6 +635,9 @@ def test_engine_try_lays_out_each_card_where_its_play_needs_it():
     assert setup["activeSeat"] == 1 and setup["players"][1]["field"][-1] == {"card": "plain", "readiness": "READY"}
     assert steps == [{"kind": "DECLARE_ATTACK", "card": "plain", "target": "gig"},
                      {"kind": "DECLARE_BLOCKER", "card": "me-unit"}] and len(notes) == 1
+    setup, steps, _ = build(play="PLAY", card="prog", target="gig", turn="rival")
+    assert setup["players"][0]["gigs"] == [et.GIG], "the target Gig is the one the rival attacks; one die, not two"
+    assert steps[0] == {"kind": "DECLARE_ATTACK", "card": "plain", "target": "gig"}
     for bad in ({"play": "CALL", "card": "me-unit"}, {"play": "PLAY", "card": "leg"}, {"play": "ATTACK", "card": "x"},
                 {"play": "ATTACK", "card": "me-unit", "target": "nothing"}, {"play": "ATTACK", "card": "prog"}):
         try:
@@ -657,6 +660,8 @@ def test_engine_try_snaps_slugs_and_runs_on_the_engine():
     solo = call_tool("engine_try", {"play": "GO_SOLO", "card": "goro-takemura-hands-unclean",
                                     "spent": ["goro-takemura-hands-unclean"]})
     assert solo["ok"] and solo["result"].get("stopped") is None, "Go Solo is offered for a spent Called Legend"
+    gig = call_tool("engine_try", {"play": "BLOCK", "card": "corpo-security", "target": "gig", "turn": "rival"})
+    assert gig["ok"] and gig["result"].get("stopped") is None, gig
     refused = call_tool("engine_try", {"play": "CALL", "card": "psycho-squad"})
     assert not refused["ok"] and refused["error_kind"] == "invalid_request"
 
