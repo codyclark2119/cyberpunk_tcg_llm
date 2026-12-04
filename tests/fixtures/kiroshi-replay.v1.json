@@ -6,8 +6,8 @@
     "manifest": {
       "schemaVersion": 1,
       "engine": {
-        "version": "0.4.104-audit-call-pending",
-        "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+        "version": "0.4.105-effect-sell-not-action",
+        "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
       },
       "ruleset": {
         "id": "beta",
@@ -202,7 +202,7 @@
         }
       ]
     },
-    "manifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+    "manifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
     "ruleset": {
       "id": "beta",
       "version": "private-information-1",
@@ -3342,9 +3342,9 @@
         "rulesetId": "beta",
         "rulesetVersion": "private-information-1",
         "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-        "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-        "engineVersion": "0.4.104-audit-call-pending",
-        "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+        "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+        "engineVersion": "0.4.105-effect-sell-not-action",
+        "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
         "cards": [
           {
             "cardId": "afterparty-at-lizzie-s",
@@ -5673,8 +5673,8 @@
           }
         }
       ],
-      "stateHash": "0d94b526c8d0b0a6bbe5659941b58d13b32fdc860273a29775043e2998a2d72d",
-      "positionHash": "5e24fe7662354a0a94e8c452ae7b4882455e8fd6d91e19c33f96140f9e6ea15e",
+      "stateHash": "d9ddde2a4f3e847d55a2ca6bcacc9194af9c270fc9a69cce35e871732720cd66",
+      "positionHash": "37fb833b2ebed8a57fb7e6f51ccf7e83ac82a1d54b1319cfd778587163efe07b",
       "observationHash": "c4c8b9471c306ff6e5c934d30217c4cd67f29f2dae0f89ce2022663d7ff1a9ab",
       "step": "CUT_DECISION"
     },
@@ -6446,8 +6446,8 @@
           }
         }
       ],
-      "stateHash": "817610d68d320efc2c0b8f37252112a3bc40368c31cc54ba7d132f1da52a6d12",
-      "positionHash": "0e0076d602509b2a536517aa47a0007be6f390d6674db4b27dd77f4483490d99",
+      "stateHash": "07219454839bd378a40946bea838440978eeda9fdf4a3b8769f4428f1f062ebf",
+      "positionHash": "be28064e903a150c5afb313162168c34962cd4004c5e606c8dcbb787bb7ef60e",
       "observationHash": "66997ff1cf45b0abcd19d70ae286768c7de8d4267d5ab2dd849de99997f44498",
       "step": "CUT_DECISION"
     },
@@ -7247,8 +7247,8 @@
           }
         }
       ],
-      "stateHash": "f5ce6bbdf6f63296539eb8f848820fc1edd75d17265e6de33c246b37331af56c",
-      "positionHash": "286b0a62d2ee97ca65f22fc32e53cf21b68722df6f499ff38aaee923b805f2db",
+      "stateHash": "e3a6637fffb9301fd9b99534c4b928a56c89a5c7d59e65d46764ff729e840124",
+      "positionHash": "ea261463205abd5e53697a162341c053cd3abd66da7d9bccfedc84d995bb8282",
       "observationHash": "1054ea0ee15e88861fba8a017881425d9396fe09599d807fa1581a1ba28933d3",
       "step": "CUT_DECISION"
     },
@@ -7435,8 +7435,8 @@
           }
         }
       ],
-      "stateHash": "b2d53fd320195225ba0f361f6868c43854d914d045607273543125a08025e354",
-      "positionHash": "3d55a301c7968dc10a78b78e39f7569a74cc0aeac037792d6b25a67f656b5ba8",
+      "stateHash": "874658d322d77e1603a859329a0e8bec4428d7c73276c47c4755ef2a9f6cf328",
+      "positionHash": "05556d5dcfd361a8aba3fe56cd35e03c943bce49cee4fe4aa72a26e47ca751e3",
       "observationHash": "93844c06fd6d6dc6be358f82c69bdce1c76018495f4f3584e0dc90dd84fbe43a",
       "step": "CUT_DECISION"
     },
@@ -7831,8 +7831,8 @@
           }
         }
       ],
-      "stateHash": "af9673162ffc3333b24bf4b3adfd432c6a07ac8f003bdfbfcd9dc1c7f66d8bff",
-      "positionHash": "77b051cea5cd8dd6db132380983bc18f6b82cba94535d30971ba01d3dfe01501",
+      "stateHash": "20f91671cd1269a5e91dd6320e71dc323cc7d563b8c1c01e99ffe07a05064e9f",
+      "positionHash": "f0852867f220f1b6fae531f50b205aa8452c0b66a744c3e83409d220509eece5",
       "observationHash": "7518a397f6ae3a06980dc8daaf273aafb981f6629fe2850102189eadf5500d58",
       "step": "MULLIGAN_DECISION"
     },
@@ -8208,8 +8208,8 @@
           }
         }
       ],
-      "stateHash": "55bb11978d91967afdac07ead855acbacbea130820d1e292c0bb13208e9e5537",
-      "positionHash": "ede064ae6b99fe74bbb81f7401621d5ef18d38a074b7824a391e7a9b6c35a913",
+      "stateHash": "04768dc5ae5b2d9c5476a5569ddf12ab03e09164a0939a3699b1186b77344607",
+      "positionHash": "800df11493b9a0be89a4f20b1c64887f9456fca388e091c86a0fe40ddf0e653f",
       "observationHash": "4f801cdefcd48db4ec20410af6e6c6f6cdb1406abd30317f316738fd7a5d32c6",
       "step": "MULLIGAN_DECISION"
     },
@@ -8642,8 +8642,8 @@
           }
         }
       ],
-      "stateHash": "692aa37c72a5b5948bcf834d7345827412b9e216b480fa1f93bd487293b1b517",
-      "positionHash": "5e0d2dac2f15037f107ff54045e5a87b68d3fccb26fa62eb8f89103bf51e6b22",
+      "stateHash": "937f930e30a5230dc40e7e57e0ac57e865ec1dca14b7c65522d726232f655bfa",
+      "positionHash": "be733a191610aacc334e1c70e6fd80c9c0fe9ed8dda774cff8d3a2b3027a89ab",
       "observationHash": "62b2caf7dcd6604b89029e10916b0b4c5c1ee0cf63a9eb3be5c6fb12c819e62a",
       "step": "CHOOSE_GIG"
     },
@@ -9080,8 +9080,8 @@
           }
         }
       ],
-      "stateHash": "fcc910446310d084be1a640991e08bb4b66137110c6cd6719fd9de801175f881",
-      "positionHash": "276480f96dc635763f313c54467937fc8489b0a164aaa147ff42eafd01cc52cd",
+      "stateHash": "5a9c5b8039aafc32f6e6d600c1665e51027eb1e9e1af01f48d529e7c21d3f622",
+      "positionHash": "bd19e1e2df3d4de845cd8b4afd78043b0bdf91342795ee1dc0384b43223ee7ce",
       "observationHash": "06cfeb67194e4e5fe69eba844d36517f2077bb0661aaebe426a345d71be233de",
       "step": "MAIN"
     },
@@ -9554,8 +9554,8 @@
           }
         }
       ],
-      "stateHash": "de1fa38103b71cea0635d3e06cd276359fa44230cb9d68e8fc959e87c67d953c",
-      "positionHash": "5415cd2b97e79096aa426b0db79056958199256a8361406596ffe07a54015d16",
+      "stateHash": "1663a35070ad88fbaea9e5529e7bfa70466a2bcb952866be3ff222d8630f3f8a",
+      "positionHash": "d78569c706e35292104f8e0cb103f7b07fe5cc9aff7bbfb2bfea616298ccc6d2",
       "observationHash": "6439cef5b396b9dc5cad666d99aaaf20f84e02404e76a581a4c48d1caac6ba27",
       "step": "MAIN"
     },
@@ -10018,8 +10018,8 @@
           }
         }
       ],
-      "stateHash": "6a0644221b0056abaf9ed7629ca5e269506b4c4d75989218442eedcb92f30c8b",
-      "positionHash": "b6cd1a5f9dae03090459269384f19cee380efdb46f1bb8b1ab4e9ffb5bf00d73",
+      "stateHash": "11193176ac8732eaf6d1a164e735701b3d1cc033d50716706ec448a5647f241a",
+      "positionHash": "c259ef84c0a70257cf19e6594b2a76a948068badcac734e51200a4d3a8dd233d",
       "observationHash": "e8e28a5c64147c88cd0d8c3af5491827028f4d52a37e74c2501807bcb11f6306",
       "step": "CHOOSE_GIG"
     },
@@ -10468,8 +10468,8 @@
           }
         }
       ],
-      "stateHash": "186d9a2cb14c467b234a7839620763a24893dc9e5dee5865163bbc4dbef31c60",
-      "positionHash": "55341cee0d835b537d93288e56925a018c2d1dbc1ead088388c314ef552c7a15",
+      "stateHash": "84ccbcc82c50c6ffe5c1769f666e0880ba0ced8f4b0c88a329b15a4afdb0af6c",
+      "positionHash": "e4ab48a4ce00b13b0e74e2668f2442bb0c4a95adc43d05fcaee3db6369636d85",
       "observationHash": "3bda60200a8938dc92d47c6283d76d33b0b1040886a6a2dbbf211e24901ff76e",
       "step": "MAIN"
     },
@@ -11034,8 +11034,8 @@
           }
         }
       ],
-      "stateHash": "edd17c88f84e98f70453cf289e831d2e9cd97c28af38b65b8fc117103430df06",
-      "positionHash": "cd86d028674a1113bf410f48dc75cd26df5c5f56cded9c9a6ad8c2deeaab5785",
+      "stateHash": "08572bdd7e8f5a45e730f8ab2cceee3011ada672cb00b6251e4436d5d9a5a47e",
+      "positionHash": "dc7c87b313b668f09182247e450d636adc192f229bcff6dea59d32eaf1037bea",
       "observationHash": "eb9eacbf323df94e6364a33019122956d972adc8042ca3e8e8dd46a468d60e2c",
       "step": "CHOOSE_GIG"
     },
@@ -11474,8 +11474,8 @@
           }
         }
       ],
-      "stateHash": "a9b1e602fcbebfb572dc3af6b6fd30bbc1c8e9576dd9ec98eab1b4bdefc72d3d",
-      "positionHash": "9186de75399bb63898b81f995d21cb49fa2acf9c1b9bd502570c69cf6f9526aa",
+      "stateHash": "82f143bcf5a8cfdcdba22979e3ccfeb1ed0f2e16fbdb2b069198dff2bb2a5865",
+      "positionHash": "2ddd750459d6c6f6302771e8fa9f35df8955d1f17bbbe0196d3cf60d7a1ebaf6",
       "observationHash": "afbf8d73e49fcac706c89caca84ff53c3e54b6b894f135217f64d381c49f6c3c",
       "step": "MAIN"
     },
@@ -11998,8 +11998,8 @@
           }
         }
       ],
-      "stateHash": "d55eacbb9d58b49dec3fe889faa0565aca2383c2a90069f7e1913811ce957717",
-      "positionHash": "43f464b19d71143d0e3bcb40773fbe56def4fad9814ca8ee7befa9b70687c83a",
+      "stateHash": "6d0dc4c63abb5244343eb2b71cf79984dd8e52fa0351613dbfcb1c41ad1f2342",
+      "positionHash": "d886180dc46b8a4b29d3d5da8b124adffea54e224c4c2ef826645caddd9ecb86",
       "observationHash": "1ab60333cd7ab7f7f302688493193c6b660323c51c22941a106fbb33abe15c65",
       "step": "MAIN"
     },
@@ -12473,8 +12473,8 @@
           }
         }
       ],
-      "stateHash": "9ce9c1d329c363e4952f77ca21dd4a0d59932b85acef20653132bb7cb8e54c6d",
-      "positionHash": "c8c1232e50c418d058baa81e43ffb3cd65c51e74045bedb201eee8e7be4bd691",
+      "stateHash": "eabb1f743aebe95c12f8d48515a7cdb7265796ad5358ff7a8f9745b034281ab5",
+      "positionHash": "78cdf9be8bcff7fc51d0534ab3f040c51f15ba79c22c7f27ffc6fc404a1c544d",
       "observationHash": "4d246e4d0426f2f04698f593011a2e94fa41b1dc1487cac079aa2d10a58c14fe",
       "step": "PAYMENT_SELECTION"
     },
@@ -12930,8 +12930,8 @@
           }
         }
       ],
-      "stateHash": "af7350b22585372f7ae624bbba6090978efb3181d6461eb54af60cec07119d3a",
-      "positionHash": "090af34f980b4a54d35341d18990200b03b6252a75dccc0954fa74ff3e4e6600",
+      "stateHash": "3719e746885078f193a981001fb89abe1a87834ec300582b3c2f6071137d4fc1",
+      "positionHash": "c3488b03f1f1be59213a81911d08af060ade857f16c375613578de4c705f8228",
       "observationHash": "b3a8c04d3fa3de1edc354c59875a8b54da088ac97c5596be25cdce82e1370720",
       "step": "PAYMENT_SELECTION"
     },
@@ -13372,8 +13372,8 @@
           }
         }
       ],
-      "stateHash": "155fd415d6d06efa9266f20467c97095cf67eaeb717782c244745ef998b47bd2",
-      "positionHash": "6fadb381c99eaafed4cf25a39745bd747675f2938d43ec54c59ed815a6a7d599",
+      "stateHash": "87d171543c9eaf67dd4592f563f93cbd9028c8325704618c697e4ed12fdc7924",
+      "positionHash": "587a4377f1909f6b56cf0fc05015b19ecb4bd9e4f8d602c9f638b42d751469d4",
       "observationHash": "ab2680708c8e03ccf2d756446d5a01610ade0b642c9e9dc6ad4a1992def1f45b",
       "step": "PAYMENT_SELECTION"
     },
@@ -13799,8 +13799,8 @@
           }
         }
       ],
-      "stateHash": "be6a80fc498696debed9bedabc8101fff84899990c17b4e0f8d800f3ae9107f8",
-      "positionHash": "8445cb88fa7c04e776ca3bb7418118e9b143e1919c8373bd860352cd1c265697",
+      "stateHash": "c26d9b3148cfcddcca787e03df355a98e9ffc2bf562ca6b62688596a9698c497",
+      "positionHash": "c8c105fdfcaa9a3d519677a55fe03822add4462eadd0d3957dc3e45e5d165f31",
       "observationHash": "2bc6b48ec33e2d8af59e062e362053852c186445c37bf8717ad12134445922a4",
       "step": "PAYMENT_SELECTION"
     },
@@ -14266,8 +14266,8 @@
           }
         }
       ],
-      "stateHash": "0c8bdd1411efce7432a2aee8d434e1a4e9dd9c05897b3eabfdef6f2f8d9c8d40",
-      "positionHash": "eaee1772e5e441f14d02f5240a81b4b4ea94b3bece55ca9e03ad027fafbcde36",
+      "stateHash": "6028f362cf79eb7ee63af000276e11d80c859d5521fde5e2c1a4451343c9600d",
+      "positionHash": "c3b1934afd7a08a59a088da8ff703df42cab22b82d4f9794fb119947ddaebd41",
       "observationHash": "bd21f3eea291b2183ef28389e4a0a8b6087924e004bdb43074ff6ef7a7b43ed3",
       "step": "MAIN"
     },
@@ -14734,8 +14734,8 @@
           }
         }
       ],
-      "stateHash": "8e2bed5a9474bd90565bc7cbac391f08896e6c46542a3f4b416d01afe3179536",
-      "positionHash": "cbc7f37d410fc3053fd666c80a1d3eeb122092f675bd01c932c2fc17fe3d94c7",
+      "stateHash": "d08fb7b12f3b75e1510d539dc1e106b6f49ad4d4d1e2ca06147593d2e11f8f01",
+      "positionHash": "a57f7e3431a11f842b13d0c454d9303874ea0bd4f1df5ce8dbe6fdb802d9b03e",
       "observationHash": "5937d5bef7e81ac26a53c09c1321f11523834507c10ab2aaa49a329bc352592c",
       "step": "TARGET_SELECTION"
     },
@@ -15167,8 +15167,8 @@
           }
         }
       ],
-      "stateHash": "07d44009bc93882d29657593ac2c8434cf846786e8487a4780fe7c02e2c9603c",
-      "positionHash": "74578bd659f6e7e8e0824b58cabbb115995eea768644029bbc32b632b91b5637",
+      "stateHash": "c15914d94e432c33fb6aaf8a9724ea39eab588cb319db338b950677e643c5d02",
+      "positionHash": "3c693002cd873bb7e3bb4b37ea4b812772ecae9c9208111b9a08769246a014b8",
       "observationHash": "8aa3eeb54b102a48b12c203a1a859724f35d9c983c71703f6cdbf7c62cecb6a8",
       "step": "MAIN"
     },
@@ -15627,8 +15627,8 @@
           }
         }
       ],
-      "stateHash": "c7c495362c0a5984f7a16f36b7621a1ccdd08644b30fe0a7b7742abe566969ea",
-      "positionHash": "ce5c72dcb511216fd97b4b5b8dd19bf46b75d95deac8dab46022c0aa5e39fbbc",
+      "stateHash": "9c085d4e0d1fc05ee0e4884a79e63edb5ed9bf3cfc9c6d75376ee2ef89f08c70",
+      "positionHash": "847ebb00483c38a4e492053bcdd519abb50425cc89cae104721639866c5c1fcc",
       "observationHash": "7e5e51cebc12d7dcdf196024fcbdfb4331a61a55b0ea943abbc6b4ebfa73d228",
       "step": "CHOOSE_GIG"
     },
@@ -16131,8 +16131,8 @@
           }
         }
       ],
-      "stateHash": "78046a80a6280c9c75543d94402b5e6b47988f41bc6389e027b91915cdb8078e",
-      "positionHash": "b2ef366ae75d7820af56b95cdc6820a880e5944bc993eb105919bca234792c4a",
+      "stateHash": "5613a4a48a20aa6b9c9a2e4d7a6cc27f549cc7bb8064ba8826fd4f7cc6aaaaab",
+      "positionHash": "bc1757b9a8211ad6cadfdec08fc80672b29b632cd6f940886a57db4c7c9933eb",
       "observationHash": "e3982dc3dc605e53d3870c82d1dc03c5816d491a9498f35b388b875aacceb8b3",
       "step": "MAIN"
     },
@@ -16796,8 +16796,8 @@
           }
         }
       ],
-      "stateHash": "a6ed71c7e74b53675b4fea247aa0f1dbd373912e294362c89e9abfc221271c15",
-      "positionHash": "b9f8c65ad20db3204e3bcbb8bc6a73b640910dc6d14e973f91f0eb2014afe278",
+      "stateHash": "722cdf4e990fda5691d2be60d7cb74c9dba71a7dc81296d5038e395a7eaada67",
+      "positionHash": "360b240d6cee6b9197c8fa7d39ea951b111ef40c6530a59610ae0eaa62d043bd",
       "observationHash": "b5929ef61b5f862d614a9bfe2376b4dfc1100b2b07a739398fd43906a166fd26",
       "step": "CHOOSE_GIG"
     },
@@ -17248,8 +17248,8 @@
           }
         }
       ],
-      "stateHash": "d4183c2ff408d73a1445cad2a26751374d9328e0b5d52966b86091d8a8afd25f",
-      "positionHash": "24071c926af6192ddd213b3b4136ee18012482de1e64510c31f4c279edad0f08",
+      "stateHash": "def7c630ec3e1bbeb450be06b530dbd50ba067daba163b4d5a56983898cc6bca",
+      "positionHash": "80c023821696c72e18ca281e0d31d7495bd304c2613d03ed86fffe06dec33eae",
       "observationHash": "38af3735d88f994cfc8f1aaffa5be64acdaccc7849f191601c9ef94f0bfed359",
       "step": "MAIN"
     },
@@ -17839,8 +17839,8 @@
           }
         }
       ],
-      "stateHash": "c9708ed3dba42eba9bfdd28777b30845b188f7456f63d7b1c99e2225c3ed82e4",
-      "positionHash": "2b1555285b20ad46e9560102350b068a2ccc5d4887e8b5490dd04c5ff36698c9",
+      "stateHash": "8a51cc7105f0e5e4b65df3b0b8d07b5f89552aa9f67cf855eea1d82461dde8ad",
+      "positionHash": "597ce61a64b47ce4c74d8f373cc96810ffa6c216f6832ce27489f003db1e4d30",
       "observationHash": "1a318039d61e0cc0717c45df968f1ab7b78413abc0dffbbd2e80c5dbdc872eb7",
       "step": "TARGET_SELECTION"
     },
@@ -18333,8 +18333,8 @@
           }
         }
       ],
-      "stateHash": "ec2a005b143635a564a4383becf410a2d340e818ec9873c53af275040031d2fd",
-      "positionHash": "44fc5d9fbf74e59af4ab9e856a71fea26afb2a697bf954d8978d20e7802d7868",
+      "stateHash": "964308dd95ae03349b6792b865521018a965232abe8400fb2a9ed2111b7fa4d7",
+      "positionHash": "ff95454616852b756ea9c200025496e1174254fb3463c62335a9f7a808311efb",
       "observationHash": "2c65cf3b0aa48db05c495b545f1bd89ea902aa442e158679578d158e68a4cd16",
       "step": "RIVAL_REACT"
     },
@@ -18858,8 +18858,8 @@
           }
         }
       ],
-      "stateHash": "43d598017374161a6dc31277d9bcf2ff96dc600cb58a4b7707c7fd2a7b37296c",
-      "positionHash": "762ff6f9e214889a6898fc0ebe1235f8902453566b7ddedfefbc70dd5153961d",
+      "stateHash": "827641470321a8613926d0890e984a5568a322fb22687ce74b5aec53968f7d2b",
+      "positionHash": "1d86827dd288a8f68d108f3d62461a5bd980a1794d6ce6a7da39b386d49cd3c7",
       "observationHash": "4ba978d496c990ebb0743f6328e8099989770ae5b7c57f11e8925a21fe516adf",
       "step": "GIG_STEAL_SELECTION"
     },
@@ -19356,8 +19356,8 @@
           }
         }
       ],
-      "stateHash": "87c42c5b2e5bedfd74c23aaca1430ac488d309c0b4fbe667508203e7ebb7bbec",
-      "positionHash": "c32b042f420e68f81d3b630477469cf3cc058ce8f2194a0c0baf58e69bf3a428",
+      "stateHash": "a00ead565074c652b19aeaf102c40f06f2e0b1b7ac1d233189029feee9a5d8ab",
+      "positionHash": "1bdf6bb754155af2cd19dbe349f32ed55c30497540452994583342ba94e9eaf4",
       "observationHash": "2fce57570de2d8a170724a9f82cdc1e97b0f16296a9cf3f9b7e589a8079cef3d",
       "step": "MAIN"
     },
@@ -19895,8 +19895,8 @@
           }
         }
       ],
-      "stateHash": "01e0e649655446576b61d7573c70f4f5bc4ce1bc3359c39c7d0a147a9be67ac3",
-      "positionHash": "532adeaf3142ff323e6203769a8a095c5c07c1f3ee7db392b6fb189a7e263603",
+      "stateHash": "bc2f2229ee9705c846278b401adb743bd1c9e174eb8b67d775cb9e82eb929b16",
+      "positionHash": "d29604c0972f1642f6f58c019f7f569e16541f84a4a19ebc3f74d13525edeb5f",
       "observationHash": "cd94fe808b49192e87e945e8d857863e1307dd7a379c87dca141b5475fbfdf88",
       "step": "PAYMENT_SELECTION"
     },
@@ -20443,8 +20443,8 @@
           }
         }
       ],
-      "stateHash": "57951a9957f226e99d52c202bae5b949e659b71fe848df5c70578de8ca0c49b1",
-      "positionHash": "2358d715993ef2c09ad2804696ea1f59183cb8df132ac58e2227eba3749540f2",
+      "stateHash": "429d51df95d34e2b78bc611680c8cf97f752b1cfc85b6d8a45ae6277efc5b05a",
+      "positionHash": "6c31d1c20bb0b00d9cfe6193fc684584fee2d796a41cc22d56fddf7a09df6b9f",
       "observationHash": "7945f89000f7bacf64f8161768a6c80b0823c665f39592806338df770709e0b7",
       "step": "MAIN"
     }
@@ -20453,13 +20453,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-0",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -20654,7 +20654,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "setup": {
           "stage": "FIRST_PLAYER",
@@ -20669,9 +20669,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -22716,7 +22716,7 @@
           "counter": 1
         }
       },
-      "stateHash": "47b7b044806d9a130303c562d639f8caf66e38572d4417e6588ab8438d23acdb",
+      "stateHash": "f4b67d3db578a61946653eda8fc5d909a33adddea60260e409f532bd0d53af04",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -22862,7 +22862,7 @@
           }
         }
       ],
-      "positionHash": "18f8afe2b16cc2ee2f0aab07435c06dfeee20cbb7fa7647e0bc04941fbcf8a5b",
+      "positionHash": "162135983cfd606c611e021cc9d898dbd1b0a9684254d080b5d69f494b76ffb0",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -22872,13 +22872,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-1",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -23073,7 +23073,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "setup": {
           "stage": "MAIN_CUT",
@@ -23088,9 +23088,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -25296,7 +25296,7 @@
           "counter": 83
         }
       },
-      "stateHash": "0d94b526c8d0b0a6bbe5659941b58d13b32fdc860273a29775043e2998a2d72d",
+      "stateHash": "d9ddde2a4f3e847d55a2ca6bcacc9194af9c270fc9a69cce35e871732720cd66",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 1,
@@ -26042,7 +26042,7 @@
           }
         }
       ],
-      "positionHash": "5e24fe7662354a0a94e8c452ae7b4882455e8fd6d91e19c33f96140f9e6ea15e",
+      "positionHash": "37fb833b2ebed8a57fb7e6f51ccf7e83ac82a1d54b1319cfd778587163efe07b",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -26052,13 +26052,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-2",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -26253,7 +26253,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "setup": {
           "stage": "MAIN_CUT",
@@ -26268,9 +26268,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -28476,7 +28476,7 @@
           "counter": 83
         }
       },
-      "stateHash": "817610d68d320efc2c0b8f37252112a3bc40368c31cc54ba7d132f1da52a6d12",
+      "stateHash": "07219454839bd378a40946bea838440978eeda9fdf4a3b8769f4428f1f062ebf",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -29222,7 +29222,7 @@
           }
         }
       ],
-      "positionHash": "0e0076d602509b2a536517aa47a0007be6f390d6674db4b27dd77f4483490d99",
+      "positionHash": "be28064e903a150c5afb313162168c34962cd4004c5e606c8dcbb787bb7ef60e",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -29232,13 +29232,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-3",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -29433,7 +29433,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "setup": {
           "stage": "LEGEND_CUT",
@@ -29448,9 +29448,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -31500,7 +31500,7 @@
           "counter": 87
         }
       },
-      "stateHash": "f5ce6bbdf6f63296539eb8f848820fc1edd75d17265e6de33c246b37331af56c",
+      "stateHash": "e3a6637fffb9301fd9b99534c4b928a56c89a5c7d59e65d46764ff729e840124",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 1,
@@ -31661,7 +31661,7 @@
           }
         }
       ],
-      "positionHash": "286b0a62d2ee97ca65f22fc32e53cf21b68722df6f499ff38aaee923b805f2db",
+      "positionHash": "ea261463205abd5e53697a162341c053cd3abd66da7d9bccfedc84d995bb8282",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -31671,13 +31671,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-4",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -31872,7 +31872,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "setup": {
           "stage": "LEGEND_CUT",
@@ -31887,9 +31887,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -33939,7 +33939,7 @@
           "counter": 87
         }
       },
-      "stateHash": "b2d53fd320195225ba0f361f6868c43854d914d045607273543125a08025e354",
+      "stateHash": "874658d322d77e1603a859329a0e8bec4428d7c73276c47c4755ef2a9f6cf328",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -34100,7 +34100,7 @@
           }
         }
       ],
-      "positionHash": "3d55a301c7968dc10a78b78e39f7569a74cc0aeac037792d6b25a67f656b5ba8",
+      "positionHash": "05556d5dcfd361a8aba3fe56cd35e03c943bce49cee4fe4aa72a26e47ca751e3",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -34110,13 +34110,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-5",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -34311,7 +34311,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "setup": {
           "stage": "MULLIGAN",
@@ -34326,9 +34326,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -36376,7 +36376,7 @@
           "counter": 87
         }
       },
-      "stateHash": "af9673162ffc3333b24bf4b3adfd432c6a07ac8f003bdfbfcd9dc1c7f66d8bff",
+      "stateHash": "20f91671cd1269a5e91dd6320e71dc323cc7d563b8c1c01e99ffe07a05064e9f",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -36728,7 +36728,7 @@
           }
         }
       ],
-      "positionHash": "77b051cea5cd8dd6db132380983bc18f6b82cba94535d30971ba01d3dfe01501",
+      "positionHash": "f0852867f220f1b6fae531f50b205aa8452c0b66a744c3e83409d220509eece5",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -36738,13 +36738,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-6",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -36939,7 +36939,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "setup": {
           "stage": "MULLIGAN",
@@ -36954,9 +36954,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -39004,7 +39004,7 @@
           "counter": 87
         }
       },
-      "stateHash": "55bb11978d91967afdac07ead855acbacbea130820d1e292c0bb13208e9e5537",
+      "stateHash": "04768dc5ae5b2d9c5476a5569ddf12ab03e09164a0939a3699b1186b77344607",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 1,
@@ -39356,7 +39356,7 @@
           }
         }
       ],
-      "positionHash": "ede064ae6b99fe74bbb81f7401621d5ef18d38a074b7824a391e7a9b6c35a913",
+      "positionHash": "800df11493b9a0be89a4f20b1c64887f9456fca388e091c86a0fe40ddf0e653f",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -39366,13 +39366,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-7",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -39567,7 +39567,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -39577,9 +39577,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -41618,7 +41618,7 @@
           "counter": 87
         }
       },
-      "stateHash": "692aa37c72a5b5948bcf834d7345827412b9e216b480fa1f93bd487293b1b517",
+      "stateHash": "937f930e30a5230dc40e7e57e0ac57e865ec1dca14b7c65522d726232f655bfa",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -42018,7 +42018,7 @@
           }
         }
       ],
-      "positionHash": "5e0d2dac2f15037f107ff54045e5a87b68d3fccb26fa62eb8f89103bf51e6b22",
+      "positionHash": "be733a191610aacc334e1c70e6fd80c9c0fe9ed8dda774cff8d3a2b3027a89ab",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -42028,13 +42028,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-8",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -42229,7 +42229,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -42239,9 +42239,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -44283,7 +44283,7 @@
           "counter": 88
         }
       },
-      "stateHash": "fcc910446310d084be1a640991e08bb4b66137110c6cd6719fd9de801175f881",
+      "stateHash": "5a9c5b8039aafc32f6e6d600c1665e51027eb1e9e1af01f48d529e7c21d3f622",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -44720,7 +44720,7 @@
           }
         }
       ],
-      "positionHash": "276480f96dc635763f313c54467937fc8489b0a164aaa147ff42eafd01cc52cd",
+      "positionHash": "bd19e1e2df3d4de845cd8b4afd78043b0bdf91342795ee1dc0384b43223ee7ce",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -44730,13 +44730,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-9",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -44931,7 +44931,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -44941,9 +44941,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -46986,7 +46986,7 @@
           "counter": 88
         }
       },
-      "stateHash": "de1fa38103b71cea0635d3e06cd276359fa44230cb9d68e8fc959e87c67d953c",
+      "stateHash": "1663a35070ad88fbaea9e5529e7bfa70466a2bcb952866be3ff222d8630f3f8a",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -47371,7 +47371,7 @@
           }
         }
       ],
-      "positionHash": "5415cd2b97e79096aa426b0db79056958199256a8361406596ffe07a54015d16",
+      "positionHash": "d78569c706e35292104f8e0cb103f7b07fe5cc9aff7bbfb2bfea616298ccc6d2",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -47381,13 +47381,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-10",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -47582,7 +47582,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -47592,9 +47592,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -49637,7 +49637,7 @@
           "counter": 88
         }
       },
-      "stateHash": "6a0644221b0056abaf9ed7629ca5e269506b4c4d75989218442eedcb92f30c8b",
+      "stateHash": "11193176ac8732eaf6d1a164e735701b3d1cc033d50716706ec448a5647f241a",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 1,
@@ -50049,7 +50049,7 @@
           }
         }
       ],
-      "positionHash": "b6cd1a5f9dae03090459269384f19cee380efdb46f1bb8b1ab4e9ffb5bf00d73",
+      "positionHash": "c259ef84c0a70257cf19e6594b2a76a948068badcac734e51200a4d3a8dd233d",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -50059,13 +50059,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-11",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -50260,7 +50260,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -50270,9 +50270,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -52318,7 +52318,7 @@
           "counter": 89
         }
       },
-      "stateHash": "186d9a2cb14c467b234a7839620763a24893dc9e5dee5865163bbc4dbef31c60",
+      "stateHash": "84ccbcc82c50c6ffe5c1769f666e0880ba0ced8f4b0c88a329b15a4afdb0af6c",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 1,
@@ -52791,7 +52791,7 @@
           }
         }
       ],
-      "positionHash": "55341cee0d835b537d93288e56925a018c2d1dbc1ead088388c314ef552c7a15",
+      "positionHash": "e4ab48a4ce00b13b0e74e2668f2442bb0c4a95adc43d05fcaee3db6369636d85",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -52801,13 +52801,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-12",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -53002,7 +53002,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -53012,9 +53012,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -55060,7 +55060,7 @@
           "counter": 89
         }
       },
-      "stateHash": "edd17c88f84e98f70453cf289e831d2e9cd97c28af38b65b8fc117103430df06",
+      "stateHash": "08572bdd7e8f5a45e730f8ab2cceee3011ada672cb00b6251e4436d5d9a5a47e",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -55462,7 +55462,7 @@
           }
         }
       ],
-      "positionHash": "cd86d028674a1113bf410f48dc75cd26df5c5f56cded9c9a6ad8c2deeaab5785",
+      "positionHash": "dc7c87b313b668f09182247e450d636adc192f229bcff6dea59d32eaf1037bea",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -55472,13 +55472,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-13",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -55673,7 +55673,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -55683,9 +55683,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -57733,7 +57733,7 @@
           "counter": 90
         }
       },
-      "stateHash": "a9b1e602fcbebfb572dc3af6b6fd30bbc1c8e9576dd9ec98eab1b4bdefc72d3d",
+      "stateHash": "82f143bcf5a8cfdcdba22979e3ccfeb1ed0f2e16fbdb2b069198dff2bb2a5865",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -58220,7 +58220,7 @@
           }
         }
       ],
-      "positionHash": "9186de75399bb63898b81f995d21cb49fa2acf9c1b9bd502570c69cf6f9526aa",
+      "positionHash": "2ddd750459d6c6f6302771e8fa9f35df8955d1f17bbbe0196d3cf60d7a1ebaf6",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -58230,13 +58230,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-14",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -58431,7 +58431,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -58441,9 +58441,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -60491,7 +60491,7 @@
           "counter": 90
         }
       },
-      "stateHash": "d55eacbb9d58b49dec3fe889faa0565aca2383c2a90069f7e1913811ce957717",
+      "stateHash": "6d0dc4c63abb5244343eb2b71cf79984dd8e52fa0351613dbfcb1c41ad1f2342",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -60938,7 +60938,7 @@
           }
         }
       ],
-      "positionHash": "43f464b19d71143d0e3bcb40773fbe56def4fad9814ca8ee7befa9b70687c83a",
+      "positionHash": "d886180dc46b8a4b29d3d5da8b124adffea54e224c4c2ef826645caddd9ecb86",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -60948,13 +60948,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-15",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -61149,7 +61149,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -61159,9 +61159,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -63266,7 +63266,7 @@
           "counter": 90
         }
       },
-      "stateHash": "9ce9c1d329c363e4952f77ca21dd4a0d59932b85acef20653132bb7cb8e54c6d",
+      "stateHash": "eabb1f743aebe95c12f8d48515a7cdb7265796ad5358ff7a8f9745b034281ab5",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -63699,7 +63699,7 @@
           }
         }
       ],
-      "positionHash": "c8c1232e50c418d058baa81e43ffb3cd65c51e74045bedb201eee8e7be4bd691",
+      "positionHash": "78cdf9be8bcff7fc51d0534ab3f040c51f15ba79c22c7f27ffc6fc404a1c544d",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -63709,13 +63709,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-16",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -63910,7 +63910,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -63920,9 +63920,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -66025,7 +66025,7 @@
           "counter": 90
         }
       },
-      "stateHash": "af7350b22585372f7ae624bbba6090978efb3181d6461eb54af60cec07119d3a",
+      "stateHash": "3719e746885078f193a981001fb89abe1a87834ec300582b3c2f6071137d4fc1",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -66443,7 +66443,7 @@
           }
         }
       ],
-      "positionHash": "090af34f980b4a54d35341d18990200b03b6252a75dccc0954fa74ff3e4e6600",
+      "positionHash": "c3488b03f1f1be59213a81911d08af060ade857f16c375613578de4c705f8228",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -66453,13 +66453,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-17",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -66654,7 +66654,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -66664,9 +66664,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -68766,7 +68766,7 @@
           "counter": 90
         }
       },
-      "stateHash": "155fd415d6d06efa9266f20467c97095cf67eaeb717782c244745ef998b47bd2",
+      "stateHash": "87d171543c9eaf67dd4592f563f93cbd9028c8325704618c697e4ed12fdc7924",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -69169,7 +69169,7 @@
           }
         }
       ],
-      "positionHash": "6fadb381c99eaafed4cf25a39745bd747675f2938d43ec54c59ed815a6a7d599",
+      "positionHash": "587a4377f1909f6b56cf0fc05015b19ecb4bd9e4f8d602c9f638b42d751469d4",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -69179,13 +69179,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-18",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -69380,7 +69380,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -69390,9 +69390,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -71489,7 +71489,7 @@
           "counter": 90
         }
       },
-      "stateHash": "be6a80fc498696debed9bedabc8101fff84899990c17b4e0f8d800f3ae9107f8",
+      "stateHash": "c26d9b3148cfcddcca787e03df355a98e9ffc2bf562ca6b62688596a9698c497",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -71877,7 +71877,7 @@
           }
         }
       ],
-      "positionHash": "8445cb88fa7c04e776ca3bb7418118e9b143e1919c8373bd860352cd1c265697",
+      "positionHash": "c8c105fdfcaa9a3d519677a55fe03822add4462eadd0d3957dc3e45e5d165f31",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -71887,13 +71887,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-19",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -72088,7 +72088,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -72098,9 +72098,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -74151,7 +74151,7 @@
           "counter": 90
         }
       },
-      "stateHash": "0c8bdd1411efce7432a2aee8d434e1a4e9dd9c05897b3eabfdef6f2f8d9c8d40",
+      "stateHash": "6028f362cf79eb7ee63af000276e11d80c859d5521fde5e2c1a4451343c9600d",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -74579,7 +74579,7 @@
           }
         }
       ],
-      "positionHash": "eaee1772e5e441f14d02f5240a81b4b4ea94b3bece55ca9e03ad027fafbcde36",
+      "positionHash": "c3b1934afd7a08a59a088da8ff703df42cab22b82d4f9794fb119947ddaebd41",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -74589,13 +74589,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-22",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -74790,7 +74790,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -74800,9 +74800,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -76853,7 +76853,7 @@
           "counter": 90
         }
       },
-      "stateHash": "c7c495362c0a5984f7a16f36b7621a1ccdd08644b30fe0a7b7742abe566969ea",
+      "stateHash": "9c085d4e0d1fc05ee0e4884a79e63edb5ed9bf3cfc9c6d75376ee2ef89f08c70",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 1,
@@ -77319,7 +77319,7 @@
           }
         }
       ],
-      "positionHash": "ce5c72dcb511216fd97b4b5b8dd19bf46b75d95deac8dab46022c0aa5e39fbbc",
+      "positionHash": "847ebb00483c38a4e492053bcdd519abb50425cc89cae104721639866c5c1fcc",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -77329,13 +77329,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-23",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -77530,7 +77530,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -77540,9 +77540,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -79595,7 +79595,7 @@
           "counter": 91
         }
       },
-      "stateHash": "78046a80a6280c9c75543d94402b5e6b47988f41bc6389e027b91915cdb8078e",
+      "stateHash": "5613a4a48a20aa6b9c9a2e4d7a6cc27f549cc7bb8064ba8826fd4f7cc6aaaaab",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 1,
@@ -80146,7 +80146,7 @@
           }
         }
       ],
-      "positionHash": "b2ef366ae75d7820af56b95cdc6820a880e5944bc993eb105919bca234792c4a",
+      "positionHash": "bc1757b9a8211ad6cadfdec08fc80672b29b632cd6f940886a57db4c7c9933eb",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -80156,13 +80156,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-24",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -80357,7 +80357,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -80367,9 +80367,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -82422,7 +82422,7 @@
           "counter": 91
         }
       },
-      "stateHash": "a6ed71c7e74b53675b4fea247aa0f1dbd373912e294362c89e9abfc221271c15",
+      "stateHash": "722cdf4e990fda5691d2be60d7cb74c9dba71a7dc81296d5038e395a7eaada67",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -82836,7 +82836,7 @@
           }
         }
       ],
-      "positionHash": "b9f8c65ad20db3204e3bcbb8bc6a73b640910dc6d14e973f91f0eb2014afe278",
+      "positionHash": "360b240d6cee6b9197c8fa7d39ea951b111ef40c6530a59610ae0eaa62d043bd",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -82846,13 +82846,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-25",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -83047,7 +83047,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -83057,9 +83057,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -85114,7 +85114,7 @@
           "counter": 92
         }
       },
-      "stateHash": "d4183c2ff408d73a1445cad2a26751374d9328e0b5d52966b86091d8a8afd25f",
+      "stateHash": "def7c630ec3e1bbeb450be06b530dbd50ba067daba163b4d5a56983898cc6bca",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -85637,7 +85637,7 @@
           }
         }
       ],
-      "positionHash": "24071c926af6192ddd213b3b4136ee18012482de1e64510c31f4c279edad0f08",
+      "positionHash": "80c023821696c72e18ca281e0d31d7495bd304c2613d03ed86fffe06dec33eae",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -85647,13 +85647,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-26",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -85848,7 +85848,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "schemaVersion": 2,
         "match": {
@@ -85858,9 +85858,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -87984,7 +87984,7 @@
           "counter": 92
         }
       },
-      "stateHash": "c9708ed3dba42eba9bfdd28777b30845b188f7456f63d7b1c99e2225c3ed82e4",
+      "stateHash": "8a51cc7105f0e5e4b65df3b0b8d07b5f89552aa9f67cf855eea1d82461dde8ad",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -88438,7 +88438,7 @@
           }
         }
       ],
-      "positionHash": "2b1555285b20ad46e9560102350b068a2ccc5d4887e8b5490dd04c5ff36698c9",
+      "positionHash": "597ce61a64b47ce4c74d8f373cc96810ffa6c216f6832ce27489f003db1e4d30",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -88448,13 +88448,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-27",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -88649,7 +88649,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "privateKnowledge": [
           {
@@ -88670,9 +88670,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -90733,7 +90733,7 @@
           "counter": 92
         }
       },
-      "stateHash": "ec2a005b143635a564a4383becf410a2d340e818ec9873c53af275040031d2fd",
+      "stateHash": "964308dd95ae03349b6792b865521018a965232abe8400fb2a9ed2111b7fa4d7",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 1,
@@ -91215,7 +91215,7 @@
           }
         }
       ],
-      "positionHash": "44fc5d9fbf74e59af4ab9e856a71fea26afb2a697bf954d8978d20e7802d7868",
+      "positionHash": "ff95454616852b756ea9c200025496e1174254fb3463c62335a9f7a808311efb",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -91225,13 +91225,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-28",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -91426,7 +91426,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "privateKnowledge": [
           {
@@ -91447,9 +91447,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -93532,7 +93532,7 @@
           "counter": 92
         }
       },
-      "stateHash": "43d598017374161a6dc31277d9bcf2ff96dc600cb58a4b7707c7fd2a7b37296c",
+      "stateHash": "827641470321a8613926d0890e984a5568a322fb22687ce74b5aec53968f7d2b",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -93969,7 +93969,7 @@
           }
         }
       ],
-      "positionHash": "762ff6f9e214889a6898fc0ebe1235f8902453566b7ddedfefbc70dd5153961d",
+      "positionHash": "1d86827dd288a8f68d108f3d62461a5bd980a1794d6ce6a7da39b386d49cd3c7",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -93979,13 +93979,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-29",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -94180,7 +94180,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "privateKnowledge": [
           {
@@ -94201,9 +94201,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -96258,7 +96258,7 @@
           "counter": 92
         }
       },
-      "stateHash": "87c42c5b2e5bedfd74c23aaca1430ac488d309c0b4fbe667508203e7ebb7bbec",
+      "stateHash": "a00ead565074c652b19aeaf102c40f06f2e0b1b7ac1d233189029feee9a5d8ab",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -96776,7 +96776,7 @@
           }
         }
       ],
-      "positionHash": "c32b042f420e68f81d3b630477469cf3cc058ce8f2194a0c0baf58e69bf3a428",
+      "positionHash": "1bdf6bb754155af2cd19dbe349f32ed55c30497540452994583342ba94e9eaf4",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -96786,13 +96786,13 @@
     {
       "schemaVersion": 2,
       "positionId": "private-look-30",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "manifest": {
         "schemaVersion": 1,
         "engine": {
-          "version": "0.4.104-audit-call-pending",
-          "artifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74"
+          "version": "0.4.105-effect-sell-not-action",
+          "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
         },
         "ruleset": {
           "id": "beta",
@@ -96987,7 +96987,7 @@
           }
         ]
       },
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
       "state": {
         "privateKnowledge": [
           {
@@ -97008,9 +97008,9 @@
           "rulesetId": "beta",
           "rulesetVersion": "private-information-1",
           "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-          "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-          "engineVersion": "0.4.104-audit-call-pending",
-          "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+          "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+          "engineVersion": "0.4.105-effect-sell-not-action",
+          "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
           "cards": [
             {
               "cardId": "afterparty-at-lizzie-s",
@@ -99119,7 +99119,7 @@
           "counter": 92
         }
       },
-      "stateHash": "01e0e649655446576b61d7573c70f4f5bc4ce1bc3359c39c7d0a147a9be67ac3",
+      "stateHash": "bc2f2229ee9705c846278b401adb743bd1c9e174eb8b67d775cb9e82eb929b16",
       "observation": {
         "schemaVersion": 1,
         "viewerSeat": 0,
@@ -99587,7 +99587,7 @@
           }
         }
       ],
-      "positionHash": "532adeaf3142ff323e6203769a8a095c5c07c1f3ee7db392b6fb189a7e263603",
+      "positionHash": "d29604c0972f1642f6f58c019f7f569e16541f84a4a19ebc3f74d13525edeb5f",
       "provenance": {
         "generator": "manual-fixture",
         "revision": "1",
@@ -99624,9 +99624,9 @@
       "rulesetId": "beta",
       "rulesetVersion": "private-information-1",
       "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "cards": [
         {
           "cardId": "afterparty-at-lizzie-s",
@@ -101690,9 +101690,9 @@
       "rulesetId": "beta",
       "rulesetVersion": "private-information-1",
       "rulesetHash": "c8dd2f6aa577195a89ee8e13efc8fbfc461729c86a3c6410c72aabf911d286b3",
-      "contentManifestHash": "c99fa7da877327b002b31720977f21927bd7d49c3fb31b0f89a4b75d9f2c73b5",
-      "engineVersion": "0.4.104-audit-call-pending",
-      "engineArtifactHash": "72986fcaf993d6e818f481bc3d2bb41dcc02488a02d6463e80859205f16a2c74",
+      "contentManifestHash": "b21d12df821901fb211a82c0478d47c786dcc51cb9a40ec96a8eeb175bf0369a",
+      "engineVersion": "0.4.105-effect-sell-not-action",
+      "engineArtifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1",
       "cards": [
         {
           "cardId": "afterparty-at-lizzie-s",
@@ -103747,7 +103747,7 @@
       "counter": 92
     }
   },
-  "finalStateHash": "57951a9957f226e99d52c202bae5b949e659b71fe848df5c70578de8ca0c49b1",
+  "finalStateHash": "429d51df95d34e2b78bc611680c8cf97f752b1cfc85b6d8a45ae6277efc5b05a",
   "finalStreetCred": [
     23,
     7
