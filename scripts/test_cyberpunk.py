@@ -991,8 +991,8 @@ def test_tournament_rules_snapshot_and_its_ingested_rows():
     assert Counter(n["node_type"] for n in doc["items"]) == {"rule": 52, "section": 35}
     assert all(fetch_tournament_rules.REQUIRED_NODE_FIELDS <= set(n) for n in doc["items"])
     assert doc["updated_at"].startswith(prompts.TOURNAMENT_RULES_VERSION)
-    # The 2026-11-13 comprehensive-rules refresh moved RULES_VERSION only; this date stays.
-    assert prompts.TOURNAMENT_RULES_VERSION == "2026-10-28" and prompts.RULES_VERSION == "2026-10-29"
+    # The comprehensive-rules refreshes (2026-11-13, 2026-12-04) moved RULES_VERSION only; this date stays.
+    assert prompts.TOURNAMENT_RULES_VERSION == "2026-10-28" and prompts.RULES_VERSION == "2026-11-17"
     rows = read_jsonl(PROCESSED / "tournament_rules.jsonl", missing_ok=False)
     assert rows == ingest.build_tournament_records(doc), "tournament_rules.jsonl is stale: re-run ingest.py"
     ids = [r["id"] for r in rows]
@@ -1011,7 +1011,7 @@ def test_rules_version_is_the_comprehensive_snapshot_date():
     Tournament Rules keep their own, unmoved date.
     """
     doc = json.loads((DATA / "raw" / "comprehensive_rules.json").read_text(encoding="utf-8"))
-    assert doc["updated_at"][:10] == prompts.RULES_VERSION == "2026-10-29", doc["updated_at"]
+    assert doc["updated_at"][:10] == prompts.RULES_VERSION == "2026-11-17", doc["updated_at"]
     assert prompts.TOURNAMENT_RULES_VERSION == "2026-10-28"
     assert _tournament_doc()["updated_at"][:10] == prompts.TOURNAMENT_RULES_VERSION
     rows, _ = ingest.build_records(doc)
