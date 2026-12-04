@@ -35,8 +35,10 @@ v14: 33 of 93 reached the engine, 3 played every step. The offline replay of the
 live calls reached 59%. The plan's gate is 50%.
 
 **"Complete" is not "answered".** A complete call means every step the model named was played. On `cody-quiz-12` the
-engine plays Sketchy Ripper's attack and stops at the rival's React window, before the Attack trigger (the search)
-resolves, so the report says nothing about the question.
+engine plays Sketchy Ripper's attack, and its Attack trigger (search the top 3 cards for a Gear) resolves before the
+React window with no choice, because the filler deck has no Gear there. The report says nothing about the question.
+Rerun by hand with a Gear on top of the deck, the same attack opens a choice that includes `CHOOSE -> DONE`
+(decline), which matches the key.
 
 By probe outcome (item-runs, keyed items only, on arm / off arm correct):
 
@@ -67,7 +69,7 @@ and 5 PLAY. Two of the PLAY stops were on the rival's turn, where the engine off
 
 | Item | On arm | Off arm | Why (read from the trace) |
 |---|---|---|---|
-| cody-quiz-12, seeds 1 and 2 | B, wrong | A, right | Call complete but ended before the trigger the question asks about; the report is empty on the point. The on-arm reasoning relies on the card text ("reveal a Gear"). |
+| cody-quiz-12, seeds 1 and 2 | B, wrong | A, right | Call complete, but the filler deck had no Gear to find, so the search resolved without a choice and the report is empty on the point. The on-arm reasoning relies on the card text ("reveal a Gear"). |
 | official-5fc12824 | A, right | B, wrong | Goro Takemura: the engine plays Go Solo from a spent Legend, and the answer says the engine scenario confirms it. |
 | official-70586605 | B, wrong | A, right | Adam Smasher on the rival's turn: the engine offers no play in the React window, and the model took that as "cannot be played, so no Play effect". The question assumes it was played. |
 
@@ -82,7 +84,7 @@ On the on arm the mixed seeds have 17 misses over 8 distinct items:
 | Item | Seeds missed | Probe | What happened |
 |---|---|---|---|
 | cody-quiz-11 | 1, 2 | rejected | INVALID_GIG template bug |
-| cody-quiz-12 | 1, 2 | complete | ended before the question's trigger |
+| cody-quiz-12 | 1, 2 | complete | the filler deck had no Gear, so the search offered no choice |
 | cody-quiz-26 | 1, 3 | rejected | pair needs more RAM than three Legends give |
 | cody-quiz2-36 | 1, 2 | rejected | INVALID_GIG template bug |
 | cody-quiz-37 | 1, 2, 3 | complete | engine plays it; the model answered the opposite |
