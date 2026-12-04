@@ -260,7 +260,7 @@ def test_recall_report_has_the_documented_shape():
     assert s.dumps(report) == s.dumps(again), "the report is deterministic"
     assert report["kind"] == "retrieval-report" and report["report_version"] == "retrieval-recall-v1"
     assert report["scored"] == 36 and len(report["skipped"]) == 4 and report["ks"] == [1, 5, 10]
-    assert report["rules_version"] == "2026-10-29" and report["tournament_rules_version"] == "2026-10-28"
+    assert report["rules_version"] == "2026-11-17" and report["tournament_rules_version"] == "2026-10-28"
     assert report["expected_status"] == ["draft"] and report["query_form"] == "question-choices"
     assert list(report["methods"]) == [LEGACY_CHUNK_METHOD, LEXICAL_METHOD, "embedding", HYBRID_METHOD]
     for name in (LEGACY_CHUNK_METHOD, LEXICAL_METHOD):
