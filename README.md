@@ -615,6 +615,12 @@ search alone matches only 9.3.1.1 (through its parent 9.3.1); with the default t
 context holds 9.3.1.1, 11.3.1 and 11.3.1.1. The hybrid ranking was not measured (no
 embedding index on Linux).
 
+Since prompt v19 (2026-12-04) the expansion also adds, after the three kinds above and
+with a limit of its own, up to three short rules beside a search hit under the same
+parent (`sibling`: 10.13 -> 10.12 "If you have multiple pending effects, you may resolve
+them in any order."). Because these rules come last, they only add to what is sent. See
+[docs/preload-sibling-rules-2026-12-04.md](docs/preload-sibling-rules-2026-12-04.md).
+
 The reruns on the Mac (not yet run):
 
 ```bash

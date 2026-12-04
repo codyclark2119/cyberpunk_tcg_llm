@@ -21,7 +21,8 @@ looks at the text at all.
 
 Then, since 2026-11-13, ``get_rule`` on up to three rules the data itself
 connects to what was sent (``implied_rules``: a hit's short sub-rules, one hop
-along the "See X" links, the rules for each linked card's type). Quiz question
+along the "See X" links, the rules for each linked card's type), and since
+2026-12-04 up to three more: the short rules beside a hit. Quiz question
 09 asks whether a Unit played this turn can attack and never says "lag"; its
 search finds 9.3.1, whose sub-rule 9.3.1.1 says "Lagging Units can't attack.
 See Lag." and links to the Lag entry 11.3. These steps come last, in what is
@@ -205,12 +206,18 @@ def fit_result(result: dict, budget: int) -> tuple[str | None, str | None, dict]
 
 # Implied rules ---------------------------------------------------------------------------
 
-ALL_IMPLIED_KINDS = ("children", "see", "card_type")
-# What ``implied_rules`` follows by default: all three. Measured on the quiz draft (2026-11-13,
-# ``scripts/eval_retrieval.py --preload``), each alone and together; all three gave the highest coverage
+ALL_IMPLIED_KINDS = ("children", "see", "card_type", "sibling")
+# What ``implied_rules`` follows by default: all of them. Measured on the quiz draft (2026-11-13,
+# ``scripts/eval_retrieval.py --preload``), each alone and together; the first three gave the highest coverage
 # of the expected rules (0.634 against 0.611 without expansion) and none lowered recall. See the README.
+# ``sibling`` (2026-12-04, prompt v19): in the v17 and v18 Mac runs three never-answered rules questions missed the
+# rule that settles them while the search found its neighbour (5.7.3 for 5.7.2, 10.13 for 10.12, 11.27.1 for
+# 11.27.2). Siblings have their own limit and come last, so they only add to what was sent; on the 97 keyed quiz and
+# official items the rest of the preload stayed the same and draft coverage stayed 0.762
+# (docs/preload-sibling-rules-2026-12-04.md).
 IMPLIED_KINDS = ALL_IMPLIED_KINDS
-MAX_IMPLIED = 3          # get_rule steps the expansion may add
+MAX_IMPLIED = 3          # get_rule steps children, see and card_type may add
+MAX_SIBLINGS = 3         # get_rule steps sibling may add, on top of those
 CHILD_MAX_CHARS = 300    # a sub-rule this short is one statement ("9.3.1.1. Lagging Units can't attack. See Lag.")
 
 
@@ -229,8 +236,8 @@ def _card_type_rules(card_type: str) -> list[str]:
     return [c for c in rule_children().get(found[0], ()) if c in rules_by_id() and _is_numbered(c)]
 
 
-def implied_rules(rule_ids: list[str], card_types: list[str] = (), *,
-                  kinds: tuple[str, ...] = IMPLIED_KINDS, limit: int = MAX_IMPLIED) -> list[tuple[str, dict]]:
+def implied_rules(rule_ids: list[str], card_types: list[str] = (), *, kinds: tuple[str, ...] = IMPLIED_KINDS,
+                  limit: int = MAX_IMPLIED, sibling_limit: int = MAX_SIBLINGS) -> list[tuple[str, dict]]:
     """Rules the data itself connects to ``rule_ids`` (search hits, best first), as (rule id, why).
 
     Only relations stored in the rules rows are followed, never the question:
@@ -245,11 +252,16 @@ def implied_rules(rule_ids: list[str], card_types: list[str] = (), *,
         skipped (get_rule reads numbered rules);
       - ``card_type``: for each linked card's type, the rules under the one
         heading named for it (Unit -> 4.6-4.8, "Units enter the field with
-        Lag").
+        Lag");
+      - ``sibling``: the rules just before and after a hit under the same
+        parent, of at most ``CHILD_MAX_CHARS`` characters (10.13 "If both
+        players control pending effects ..." -> 10.12 "If you have multiple
+        pending effects, you may resolve them in any order.").
 
     Each hit is expanded in turn (its children, each child's refs, then its
-    own refs) before the next; card types come last. An id already among the
-    hits or already added is skipped. At most ``limit`` ids. Deterministic: the
+    own refs) before the next; card types come next, at most ``limit`` ids in
+    all. Siblings come last, each hit's in turn, at most ``sibling_limit`` more.
+    An id already among the hits or already added is skipped. Deterministic: the
     order is the hits' order and the document's.
     """
     known = rules_by_id()
@@ -281,6 +293,20 @@ def implied_rules(rule_ids: list[str], card_types: list[str] = (), *,
         for card_type in dict.fromkeys(card_types):
             for rule_id in _card_type_rules(card_type):
                 add(rule_id, {"via": "card type", "of": card_type})
+    if "sibling" in kinds:
+        siblings = 0
+        for hit in rule_ids:
+            parent = (known.get(hit) or {}).get("parent")
+            row = rule_children().get(parent, ()) if parent else ()
+            if hit not in row:
+                continue
+            at = row.index(hit)
+            for near in row[max(at - 1, 0):at] + row[at + 1:at + 2]:
+                if (siblings < sibling_limit and near in known and near not in seen and _is_numbered(near)
+                        and known[near]["kind"] != "section" and len(known[near]["text"]) <= CHILD_MAX_CHARS):
+                    seen.add(near)
+                    out.append((near, {"via": "sibling", "of": hit}))
+                    siblings += 1
     return out
 
 
