@@ -251,7 +251,7 @@ def test_system_prompt_v4_warns_from_the_snapshot_wording():
                    # v4: policy is answered from the Tournament Rules and cited; what neither covers is not covered.
                    "Tournament procedure, penalties, deck registration, event policy: use the Tournament Rules "
                    "(TR 3.4.2), cite them. Anything in neither is not covered.",
-                   "Snapshot 2026-11-17, TR 2026-12-03. Prompt assistant-chat-v18."):
+                   "Snapshot 2026-11-17, TR 2026-12-03. Prompt assistant-chat-v19."):
         assert needle in SYSTEM_PROMPT, needle
     assert "not in the snapshot" not in SYSTEM_PROMPT, "v3's 'policy is not in the snapshot' is gone"
     assert "rule:TR 3.4.2" in {d["doc_id"] for d in tools.rule_docs()}, "the prompt's example id exists"
@@ -308,7 +308,7 @@ def test_v7_addition_stays_under_its_budget():
     added = v7_addition()
     assert len(added) <= V7_ADDITION_MAX_CHARS, len(added)
     assert len(SYSTEM_PROMPT) == len(base_prompt()) + len(added) + len(v8_addition()) + len(v9_addition())
-    assert ASSISTANT_PROMPT_VERSION == "assistant-chat-v18" and "Prompt assistant-chat-v18." in SYSTEM_PROMPT
+    assert ASSISTANT_PROMPT_VERSION == "assistant-chat-v19" and "Prompt assistant-chat-v19." in SYSTEM_PROMPT
 
 
 def test_v8_engine_guidance_is_one_short_general_line():
@@ -536,12 +536,16 @@ def test_implied_rules_bring_the_lag_rules_for_an_attack_question_that_never_say
     search = steps[0]
     assert search.tool == "search_rules" and search.sources["rule_ids"][0] == "9.3.1"
     assert not any("11.3" in i for i in search.sources["rule_ids"]), "the search alone does not reach Lag"
-    implied = [s for s in steps if s.implied is not None]
+    expanded = [s for s in steps if s.implied is not None]
+    implied = [s for s in expanded if s.implied["via"] != "sibling"]
     assert [(s.tool, s.arguments, s.implied) for s in implied] == [
         ("get_rule", {"rule_id": "9.3.1.1"}, {"via": "sub-rule", "of": "9.3.1"}),
         ("get_rule", {"rule_id": "11.3"}, {"via": "see", "of": "9.3.1.1"}),
         ("get_rule", {"rule_id": "4.6"}, {"via": "card type", "of": "Unit"})]
     assert all(s.sent for s in implied) and sum(len(s.content) for s in steps if s.sent and s.demo is None) <= DEFAULT_PRELOAD_CHARS
+    # Siblings come last, so they only use what is left: here the budget is spent and none is sent.
+    beside = expanded[len(implied):]
+    assert [s.arguments["rule_id"] for s in beside] == ["9.3.2", "9.3.4", "5.6.2.1"] and not any(s.sent for s in beside)
     lag = json.loads(implied[1].content)["result"]
     assert lag["rule"]["text"] == "11.3. ### Lag" and "11.3.1" in implied[1].sources["rule_ids"]
     assert {"9.3.1.1", "4.7"} <= {r["id"] for r in lag["referenced_by"]}, "who points at Lag, with their titles"
@@ -549,8 +553,8 @@ def test_implied_rules_bring_the_lag_rules_for_an_attack_question_that_never_say
     # The same steps reach the model through the loop, after the search and the cards, marked as implied.
     result, model = turn(Q09)
     traced = [s for s in auto_steps(result) if "implied" in s]
-    assert [s["arguments"] for s in traced] == [s.arguments for s in implied]
-    assert [s["implied"] for s in traced] == [s.implied for s in implied]
+    assert [s["arguments"] for s in traced] == [s.arguments for s in expanded]
+    assert [s["implied"] for s in traced] == [s.implied for s in expanded]
     assert {"9.3.1.1", "11.3"} <= set(result.sources["rule_ids"])
     names = [c["function"]["name"] for c in model.seen[0][2]["tool_calls"]]
     assert [n for n in names if n != "engine_scenario"][-3:] == ["get_rule"] * 3, names
@@ -561,7 +565,8 @@ def test_implied_rules_follow_only_data_relations():
     implied_rules = preload_module.implied_rules
     # A pure function of rule ids and card types: no text goes in, so the same hits give the same rules.
     assert implied_rules(["9.3.1"], []) == implied_rules(["9.3.1"], []) == [
-        ("9.3.1.1", {"via": "sub-rule", "of": "9.3.1"}), ("11.3", {"via": "see", "of": "9.3.1.1"})]
+        ("9.3.1.1", {"via": "sub-rule", "of": "9.3.1"}), ("11.3", {"via": "see", "of": "9.3.1.1"}),
+        ("9.3.2", {"via": "sibling", "of": "9.3.1"})]
     assert implied_rules(["9.3.1"], [], kinds=("children",)) == [("9.3.1.1", {"via": "sub-rule", "of": "9.3.1"})]
     assert implied_rules(["9.3.1"], [], kinds=("see",)) == [], "9.3.1 itself links nowhere"
     assert implied_rules(["4.7"], [], kinds=("see",)) == [("11.3", {"via": "see", "of": "4.7"})]
@@ -583,7 +588,7 @@ def test_implied_rules_follow_only_data_relations():
     assert [i for i, _ in implied_rules([], ["Unit"], kinds=("card_type",), limit=10)] == ["4.6", "4.7", "4.8"]
     assert [i for i, _ in implied_rules([], ["Program"], kinds=("card_type",), limit=10)] == ["4.13", "4.14"]
     assert implied_rules([], ["Spaceship"], kinds=("card_type",)) == []
-    assert len(implied_rules(["9.3.1", "4.7"], ["Unit", "Gear"], limit=2)) == 2
+    assert len(implied_rules(["9.3.1", "4.7"], ["Unit", "Gear"], limit=2, sibling_limit=0)) == 2
     # Two wordings that link the same card: the card's part of the expansion is the same.
     a = preload_module.preload("Does the Jacked-In Voodoo Boy have to wait a turn?", implied=("card_type",))
     b = preload_module.preload("jacked-in voodoo boy: what can it do right after I play it", implied=("card_type",))
@@ -614,6 +619,35 @@ def test_implied_rules_follow_only_data_relations():
     tight = preload_module.preload(Q09, budget=4700)
     assert [s.sent for s in tight if s.implied is not None] and not all(s.sent for s in tight if s.implied is not None)
     assert sum(len(s.content) for s in tight if s.sent and s.demo is None) <= 4700
+
+
+def test_implied_rules_add_the_short_rules_beside_a_hit():
+    implied_rules = preload_module.implied_rules
+    # The rule that settles a question can sit beside the one the search finds: 10.13 says how both players' pending
+    # effects resolve and 10.12 that your own resolve in any order; 5.7.3 limits Call a Legend to once a turn and
+    # 5.7.2 lets a Legend pay 1 eddie. Before and after, under the same parent; the last rule has one neighbour.
+    assert implied_rules(["10.13"], [], kinds=("sibling",)) == [
+        ("10.12", {"via": "sibling", "of": "10.13"}), ("10.14", {"via": "sibling", "of": "10.13"})]
+    assert [i for i, _ in implied_rules(["5.7.3"], [], kinds=("sibling",))] == ["5.7.2", "5.7.4"]
+    assert implied_rules(["11.27.1"], [], kinds=("sibling",)) == [("11.27.2", {"via": "sibling", "of": "11.27.1"})]
+    assert implied_rules(["no-such-rule"], [], kinds=("sibling",)) == []
+    # A hit is not added again, and siblings have a limit of their own.
+    assert [i for i, _ in implied_rules(["10.12", "10.13"], [], kinds=("sibling",))] == ["10.11", "10.14"]
+    assert len(implied_rules(["10.13", "5.7.3", "11.27.1"], [], kinds=("sibling",))) == preload_module.MAX_SIBLINGS
+    assert implied_rules(["10.13", "5.7.3"], [], kinds=("sibling",), sibling_limit=1) == [
+        ("10.12", {"via": "sibling", "of": "10.13"})]
+    # They come after the other kinds and take nothing from them: the rest of the expansion is unchanged.
+    hits, types = ["9.3.1", "4.7", "10.13"], ["Unit"]
+    rest = implied_rules(hits, types, kinds=("children", "see", "card_type"))
+    full = implied_rules(hits, types)
+    assert full[:len(rest)] == rest and len(full) > len(rest)
+    assert all(why["via"] == "sibling" for _, why in full[len(rest):])
+    # Only short neighbours: one over CHILD_MAX_CHARS is a rule of its own.
+    rows = tools.rules_by_id()
+    hit, long_one = next((row[i], row[i + 1]) for row in tools.rule_children().values() for i in range(len(row) - 1)
+                         if row[i] in rows and row[i + 1] in rows and re.fullmatch(r"[\d.]+", row[i + 1])
+                         and len(rows[row[i + 1]]["text"]) > preload_module.CHILD_MAX_CHARS)
+    assert long_one not in [i for i, _ in implied_rules([hit], [], kinds=("sibling",))]
 
 
 # Card demos (v10) ---------------------------------------------------------------------------

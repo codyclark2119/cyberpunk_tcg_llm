@@ -142,7 +142,10 @@ from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
 # twice on a rival-turn request that targets "gig" (4 of 14 rejected probe calls in the v16 Mac runs).
 # v18 (2026-12-04): no prompt text change beyond this stamp; ``engine_try`` runs PLAY of a Legend as CALL and, with Go
 # Solo, as GO_SOLO, and reports both under ``read_as`` (8 rejected calls per arm in the 2026-12-04 runs, 5 questions).
-ASSISTANT_PROMPT_VERSION = "assistant-chat-v18"
+# v19 (2026-12-04): no prompt text change beyond this stamp; the preload also sends up to three short rules beside a
+# search hit (``preload.implied_rules`` kind ``sibling``): three never-answered rules questions missed their rule
+# while the search found its neighbour (docs/preload-sibling-rules-2026-12-04.md).
+ASSISTANT_PROMPT_VERSION = "assistant-chat-v19"
 MAX_TOOL_CALLS = 6
 MAX_TOOL_CALLS_LIMIT = 16           # the most a run may allow (scripts/eval_assistant.py --max-tool-calls)
 MAX_TOKENS_LIMIT = 16384            # per model step; same as scripts/mlx_chat_worker.py (see the docstring)

@@ -188,8 +188,8 @@ def score_method(search, scored: list[tuple[dict, dict]], form: str) -> dict:
     return {"available": True, **summary, "items": per_item}
 
 
-PRELOAD_VARIANTS = ((), ("see",), ("children",), ("card_type",), ("children", "see"), ("children", "see", "card_type"),
-                    preload_module.IMPLIED_KINDS)
+PRELOAD_VARIANTS = ((), ("see",), ("children",), ("card_type",), ("sibling",), ("children", "see"),
+                    ("children", "see", "card_type"), preload_module.IMPLIED_KINDS)
 
 
 def variant_name(kinds: tuple[str, ...]) -> str:
@@ -220,8 +220,8 @@ def score_preload(scored: list[tuple[dict, dict]], form: str) -> dict:
                                          "coverage": round(coverage / n, 4) if n else None,
                                          "chars": round(chars / n, 1) if n else None, "items": per_item}
     return {"k": preload_module.DEFAULT_PRELOAD_K, "budget": preload_module.DEFAULT_PRELOAD_CHARS,
-            "max_implied": preload_module.MAX_IMPLIED, "default": variant_name(preload_module.IMPLIED_KINDS),
-            "variants": variants}
+            "max_implied": preload_module.MAX_IMPLIED, "max_siblings": preload_module.MAX_SIBLINGS,
+            "default": variant_name(preload_module.IMPLIED_KINDS), "variants": variants}
 
 
 def build_report(expected_path: Path, questions_path: Path, wanted: list[str] | None,
