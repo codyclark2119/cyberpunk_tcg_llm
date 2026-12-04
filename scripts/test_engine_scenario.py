@@ -665,6 +665,36 @@ def test_engine_try_snaps_slugs_and_runs_on_the_engine():
     refused = call_tool("engine_try", {"play": "CALL", "card": "psycho-squad"})
     assert not refused["ok"] and refused["error_kind"] == "invalid_request"
 
+    # PLAY of a Legend runs every reading: a Call flips it face up, Go Solo plays it to the field.
+    both = call_tool("engine_try", {"play": "PLAY", "card": "adam-smasher-ender-of-legends",
+                                    "target": "maxtac-suppression-team"})
+    assert both["ok"] and list(both["result"]["read_as"]) == ["CALL", "GO_SOLO"], both
+    changes = {play: [c for step in report["steps"] for c in step.get("changes") or []]
+               for play, report in both["result"]["read_as"].items()}
+    assert not any("maxtac-suppression-team" in c for c in changes["CALL"]), "a Call is no play: no Play effect"
+    assert any("maxtac-suppression-team" in c and "TRASH" in c for c in changes["GO_SOLO"]), "Go Solo plays it"
+    call_only = call_tool("engine_try", {"play": "PLAY", "card": "dum-dum-maelstrom-triggerman"})
+    assert call_only["ok"] and list(call_only["result"]["read_as"]) == ["CALL"], "no Go Solo, so one reading"
+    assert "steps" in call_only["result"]["read_as"]["CALL"], call_only
+    real = et._run_one
+
+    def no_room(args, *rest):
+        if args["play"] == "GO_SOLO":
+            raise es.ScenarioError("invalid_setup", "no room")
+        return real(args, *rest)
+
+    et._run_one = no_room
+    try:
+        partly = et.run({"play": "PLAY", "card": "adam-smasher-ender-of-legends"})
+    finally:
+        et._run_one = real
+    assert partly["read_as"]["GO_SOLO"] == {"error_kind": "invalid_setup", "error": "no room"}, partly
+    assert "steps" in partly["read_as"]["CALL"], "one failed reading keeps the other"
+    for bad in ({"play": "PLAY", "card": "dum-dum-maelstrom-triggerman", "target": "nothing"},
+                {"play": "SELL", "card": "dum-dum-maelstrom-triggerman"}):
+        out = call_tool("engine_try", bad)
+        assert not out["ok"] and out["error_kind"] == "invalid_request", (bad, out)
+
 
 def main() -> int:
     tests = [value for name, value in globals().items() if name.startswith("test_") and callable(value)]

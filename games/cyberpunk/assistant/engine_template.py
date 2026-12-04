@@ -161,7 +161,11 @@ def build(args: Mapping[str, Any], types: Mapping[str, str], go_solo: Collection
 
 
 def run(args: Mapping[str, Any], *, app_root=None) -> dict:
-    """Build the board for ``args`` and run it through ``engine_scenario``; the report says what was laid out."""
+    """Build the board for ``args`` and run it through ``engine_scenario``; the report says what was laid out.
+
+    PLAY of a Legend names no single play: a Legend is Called (flipped face up) or, with Go Solo, put on the field
+    as a Unit. Both happened in the v16 and v17 Mac runs, where all such calls were rejected: 4 of 5 questions meant
+    Go Solo and 1 meant Call. So the engine runs each reading and the model picks the one its question means."""
     from games.cyberpunk.assistant import engine_scenario as es
 
     root = es.REPO_ROOT if app_root is None else app_root
@@ -169,6 +173,29 @@ def run(args: Mapping[str, Any], *, app_root=None) -> dict:
     types = {c["id"]: c.get("type") for c in content.get("cards", [])}
     solo = {c["id"] for c in content.get("cards", [])
             if "GO_SOLO" in ((c.get("mechanics") or {}).get("keywords") or [])}
+    card = args.get("card")
+    if args.get("play") != "PLAY" or types.get(card) != "LEGEND":
+        return _run_one(args, types, solo, root)
+    plays = ["CALL", "GO_SOLO"] if card in solo else ["CALL"]
+    read_as: dict[str, dict] = {}
+    failed: list[Exception] = []
+    for play in plays:
+        try:
+            read_as[play] = _run_one({**args, "play": play}, types, solo, root)
+        except es.ScenarioError as exc:
+            read_as[play] = {"error_kind": exc.kind, "error": str(exc)}
+            failed.append(exc)
+    if len(failed) == len(plays):
+        raise failed[0]
+    ways = " and as GO_SOLO (put on the field as a Unit)" if card in solo else ""
+    return {"note": f"PLAY names no single play for the Legend {card}: the engine ran it as CALL (flipped face up in "
+                    f"the Legend area){ways}. Use the reading the question means.",
+            "read_as": read_as}
+
+
+def _run_one(args: Mapping[str, Any], types: Mapping[str, str], solo: Collection[str], root) -> dict:
+    from games.cyberpunk.assistant import engine_scenario as es
+
     try:
         setup, steps, notes = build(args, types, solo, es.VANILLA_UNITS["BLUE"])
     except TemplateError as exc:
