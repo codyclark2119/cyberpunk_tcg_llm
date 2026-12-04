@@ -985,22 +985,22 @@ def test_fetch_tournament_rules_refuses_a_shrink_and_writes_nothing_bad():
 
 
 def test_tournament_rules_snapshot_and_its_ingested_rows():
-    """The committed snapshot (2026-10-28) and `tournament_rules.jsonl`, which must be what ingest makes of it."""
+    """The committed snapshot (2026-12-03) and `tournament_rules.jsonl`, which must be what ingest makes of it."""
     doc = _tournament_doc()
-    assert len(doc["items"]) == 87
-    assert Counter(n["node_type"] for n in doc["items"]) == {"rule": 52, "section": 35}
+    assert len(doc["items"]) == 86
+    assert Counter(n["node_type"] for n in doc["items"]) == {"rule": 50, "section": 36}
     assert all(fetch_tournament_rules.REQUIRED_NODE_FIELDS <= set(n) for n in doc["items"])
     assert doc["updated_at"].startswith(prompts.TOURNAMENT_RULES_VERSION)
-    # The comprehensive-rules refreshes (2026-11-13, 2026-12-04) moved RULES_VERSION only; this date stays.
-    assert prompts.TOURNAMENT_RULES_VERSION == "2026-10-28" and prompts.RULES_VERSION == "2026-11-17"
+    # Each refresh moves only its own document's date (comprehensive 2026-11-13 and 2026-12-04; this one 2026-12-04).
+    assert prompts.TOURNAMENT_RULES_VERSION == "2026-12-03" and prompts.RULES_VERSION == "2026-11-17"
     rows = read_jsonl(PROCESSED / "tournament_rules.jsonl", missing_ok=False)
     assert rows == ingest.build_tournament_records(doc), "tournament_rules.jsonl is stale: re-run ingest.py"
     ids = [r["id"] for r in rows]
-    assert len(ids) == len(set(ids)) == 87 and all(i.startswith("TR ") for i in ids)
+    assert len(ids) == len(set(ids)) == 86 and all(i.startswith("TR ") for i in ids)
     assert {"TR " + n["display_number"] for n in doc["items"] if n["node_type"] == "rule"} <= set(ids)
     assert not set(ids) & {r["id"] for r in _rules()}, "a TR id collides with a comprehensive rule id"
     assert {r["doc"] for r in rows} == {"tournament"}
-    assert {"TR 3.4.2", "TR A.1.2", "TR C.2.2", "TR E.2.2", "TR B"} <= set(ids)
+    assert {"TR 3.4.2", "TR A.1.2", "TR C.2", "TR E.2.2", "TR B"} <= set(ids)
     assert all(ref in set(ids) for r in rows for ref in r["refs"]), "every ref joins a TR row"
 
 
@@ -1012,7 +1012,7 @@ def test_rules_version_is_the_comprehensive_snapshot_date():
     """
     doc = json.loads((DATA / "raw" / "comprehensive_rules.json").read_text(encoding="utf-8"))
     assert doc["updated_at"][:10] == prompts.RULES_VERSION == "2026-11-17", doc["updated_at"]
-    assert prompts.TOURNAMENT_RULES_VERSION == "2026-10-28"
+    assert prompts.TOURNAMENT_RULES_VERSION == "2026-12-03"
     assert _tournament_doc()["updated_at"][:10] == prompts.TOURNAMENT_RULES_VERSION
     rows, _ = ingest.build_records(doc)
     assert len(doc["items"]) == len(rows) == 733

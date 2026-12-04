@@ -41,7 +41,7 @@ LOCAL = {"host": "127.0.0.1:8767"}
 def ok(result: dict) -> dict:
     assert result["ok"] is True, result
     assert result["rules_version"] == RULES_VERSION
-    assert result["tournament_rules_version"] == TOURNAMENT_RULES_VERSION == "2026-10-28"
+    assert result["tournament_rules_version"] == TOURNAMENT_RULES_VERSION == "2026-12-03"
     json.dumps(result)  # JSON-serialisable, or this raises
     return result["result"]
 
