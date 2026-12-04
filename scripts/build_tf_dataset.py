@@ -245,6 +245,7 @@ import hashlib
 import json
 import re
 import statistics
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -2325,8 +2326,11 @@ def frozen_check(out: Path) -> tuple[int, str] | None:
     Every example embeds the system prompt and tool specs of the prompt version it was built under, so a later
     prompt (v8 added the ``engine_check`` tool) would rebuild different bytes. A committed set records what an
     adapter was trained on (rules-tf-v2's step-400 adapter, 2026-11-14), so it is frozen, not regenerated:
-    its rule sources must still hash the same and every example must still carry its own prompt version.
-    Returns None when the committed manifest names the current prompt (then the normal rebuild check runs).
+    its rule sources must still hash the same and every example must still carry its own prompt version. A rules
+    snapshot refresh replaces a source file; the snapshot the set was built from then stands in git history, and a
+    committed version with the pinned sha256 verifies it (``committed_version``). Nothing else does: no committed
+    match is damage. Returns None when the committed manifest names the current prompt (then the normal rebuild
+    check runs).
     """
     manifest_file = out / "manifest.json"
     if not manifest_file.exists():
@@ -2335,8 +2339,15 @@ def frozen_check(out: Path) -> tuple[int, str] | None:
     built_under = manifest.get("assistant_prompt_version")
     if built_under == ASSISTANT_PROMPT_VERSION:
         return None
-    problems = [f"source {src['path']} changed" for src in manifest.get("sources", [])
-                if file_sha256(REPO_ROOT / src["path"]) != src["sha256"]]
+    problems, from_history = [], []
+    for src in manifest.get("sources", []):
+        if file_sha256(REPO_ROOT / src["path"]) == src["sha256"]:
+            continue
+        commit = committed_version(src["path"], src["sha256"])
+        if commit is None:
+            problems.append(f"source {src['path']} changed and no committed version of it has the pinned sha256")
+        else:
+            from_history.append(f"{src['path']} as of {commit[:12]}")
     stamp = f"Prompt {built_under}."
     for split in ("train", "valid"):
         for row in read_jsonl(out / f"{split}.jsonl"):
@@ -2346,8 +2357,28 @@ def frozen_check(out: Path) -> tuple[int, str] | None:
                 break
     if problems:
         return 1, f"frozen set {out.name} (built under {built_under}) is damaged: {'; '.join(problems)}"
+    history = f" (from git history: {'; '.join(from_history)})" if from_history else ""
     return 0, (f"frozen: {out.name} was built under {built_under} (current {ASSISTANT_PROMPT_VERSION}); "
-               "sources and prompt stamps verified, not rebuilt")
+               f"sources{history} and prompt stamps verified, not rebuilt")
+
+
+def committed_version(path: str, sha256: str) -> str | None:
+    """The newest commit whose ``path`` (repo-relative) hashes to ``sha256``, or None.
+
+    A shallow clone lacks the older commits and so finds none; the manual workflow fetches the full history."""
+    git = ["git", "-C", str(REPO_ROOT)]
+    log = subprocess.run([*git, "log", "--full-history", "--format=%H", "--", path],
+                         capture_output=True, text=True, check=True)
+    seen: set[str] = set()
+    for commit in log.stdout.split():
+        blob = subprocess.run([*git, "rev-parse", f"{commit}:{path}"], capture_output=True, text=True, check=False)
+        if blob.returncode != 0 or blob.stdout in seen:  # deleted in that commit, or a version already hashed
+            continue
+        seen.add(blob.stdout)
+        shown = subprocess.run([*git, "cat-file", "blob", blob.stdout.strip()], capture_output=True, check=True)
+        if hashlib.sha256(shown.stdout).hexdigest() == sha256:
+            return commit
+    return None
 
 
 def output_texts(result: Build) -> dict[str, str]:

@@ -324,6 +324,43 @@ def test_a_set_built_under_an_older_prompt_is_checked_as_a_frozen_record():
         assert "damaged" in out.getvalue()
 
 
+
+def test_a_frozen_set_finds_a_refreshed_source_in_git_history():
+    """A rules snapshot refresh replaces data/processed/rules.jsonl, and the frozen sets were built from the old
+    file, which git keeps. Pin a copy's manifest to the first committed snapshot instead of the working file: the
+    check must verify it from history and name the commit; a sha256 no committed version has is damage."""
+    import hashlib
+    import shutil
+    import subprocess
+    manifest = json.loads((COMMITTED / "manifest.json").read_text(encoding="utf-8"))
+    if manifest["assistant_prompt_version"] == tf.ASSISTANT_PROMPT_VERSION:
+        return  # built under the current prompt: the rebuild check covers it
+    path = "data/processed/rules.jsonl"
+    git = ["git", "-C", str(REPO_ROOT)]
+    first = subprocess.run([*git, "log", "--reverse", "--format=%H", "--", path],
+                           capture_output=True, text=True, check=True).stdout.split()[0]
+
+    def sha_at(commit: str) -> str:
+        shown = subprocess.run([*git, "show", f"{commit}:{path}"], capture_output=True, check=True).stdout
+        return hashlib.sha256(shown).hexdigest()
+
+    old = sha_at(first)
+    assert old != tf.file_sha256(REPO_ROOT / path), "the first snapshot must differ from the working file"
+    found = tf.committed_version(path, old)  # the newest commit holding that file, not necessarily the first
+    assert found and sha_at(found) == old, found
+    for sha, code, word in ((old, 0, f"{path} as of {found[:12]}"), ("0" * 64, 1, "damaged")):
+        with tempfile.TemporaryDirectory() as tmp:
+            copy_dir = Path(tmp) / "rules-tf-v1"
+            shutil.copytree(COMMITTED, copy_dir)
+            pinned = copy.deepcopy(manifest)
+            for src in pinned["sources"]:
+                if src["path"] == path:
+                    src["sha256"] = sha
+            (copy_dir / "manifest.json").write_text(json.dumps(pinned), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                assert tf.main(["--check", "--out", str(copy_dir)]) == code, out.getvalue()
+            assert word in out.getvalue(), out.getvalue()
+
 def test_item_rows_record_their_provenance_not_the_rule_text():
     for row in committed_rows():
         assert row["kind"] == tf.TEMPLATE_KIND and row["mutation"] in tf.MUTATIONS and row["label"] in "AB"
