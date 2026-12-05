@@ -14,6 +14,8 @@ keeps equal Yes and No. Needs node and installed npm dependencies; no model.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import json
 import sys
 import tempfile
@@ -91,6 +93,29 @@ def test_isolation_and_leak_guard():
     dropped = manifest["leak_guard"]["dropped"]
     assert dropped == 0, f"leak guard dropped {dropped}: {manifest['leak_guard']['tripped_first_pass']}"
     assert manifest["leak_guard"]["result"] == "pass"
+
+
+def test_same_name_roles_dropped():
+    two = ("It is your rival's turn. Their V: Corporate Exile is attacking your Corpo Security, and you are in the "
+           "React Step of that attack. Your Corpo Security is on your field; it is ready and not lagging, and it has "
+           "[BLOCKER]. Can your Corpo Security use [BLOCKER] to block this attack?")
+    other = two.replace("Your Corpo Security is on", "Your Goro Takemura: Hands Unclean is on")
+    gig = two.replace("attacking your Corpo Security,", "attacking your Gig area,")
+    assert bq.names_one_card_twice(two)
+    assert not bq.names_one_card_twice(other) and not bq.names_one_card_twice(gig)
+    _, rows, manifest = tiny()
+    assert "same_name" in manifest["drops"]
+    assert not [r["id"] for r in rows if bq.names_one_card_twice(r["question"])]
+
+
+def test_verify_needs_a_built_file():
+    with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()):
+        try:
+            bq.main(["--verify", "1", "--out-dir", d])
+        except SystemExit as exc:
+            assert exc.code == 2
+        else:
+            raise AssertionError("--verify ran without a built file")
 
 
 def test_per_class_balance():

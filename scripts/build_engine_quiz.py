@@ -19,6 +19,10 @@ what it states), balance, and the gold leak guard. Only these differ:
     with a reserved one (the training and oracle sets' prefixes).
   - Every item is worded as a question ("Can your X attack now?"), answered
     Yes (A) or No (B).
+  - An item that names the Unit under attack and another of your cards by the
+    same name is dropped: two copies of one card read as one ("attacking your
+    Corpo Security ... your Corpo Security is ready"), so the question cannot
+    be decided from what it states.
   - After balancing, each class keeps at most ``--per-class-cap`` items per
     label (first by sorted id), so classes stay 50/50.
 
@@ -34,6 +38,7 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -76,6 +81,16 @@ def to_quiz_row(item: dict) -> dict:
             "cards": item["cards"], "provenance": item["provenance"], "engine_check": item["engine_check"]}
 
 
+_ATTACKED_OWN = re.compile(r"is attacking your (.+?), and you are in the React Step")
+_OWN_NAMED = re.compile(r"Your (.+?) (?:is|lacks|has)\b")
+
+
+def names_one_card_twice(question: str) -> bool:
+    """True when the question names the Unit under attack and another of your cards by the same name."""
+    attacked = _ATTACKED_OWN.search(question)
+    return bool(attacked) and attacked.group(1) in _OWN_NAMED.findall(question)
+
+
 def cap_per_class(rows: list[dict], cap: int) -> list[dict]:
     """The first ``cap`` rows of each label per class, in sorted id order (equal Yes and No)."""
     out = []
@@ -99,8 +114,10 @@ def build_quiz(setup, prefix: str, seeds_n: int, workers: int, per_class_cap: in
         result = etf.build(setup, positions, seeds)
     finally:
         etf.phrase = original
-    items = cap_per_class(result.rows, per_class_cap)
-    capped = len(result.rows) - len(items)
+    decidable = [r for r in result.rows if not names_one_card_twice(r["statement"])]
+    same_name = len(result.rows) - len(decidable)
+    items = cap_per_class(decidable, per_class_cap)
+    capped = len(decidable) - len(items)
     rows = sorted((to_quiz_row(r) for r in items), key=lambda r: r["id"])
     base = result.manifest
     by = collections.Counter(f"{r['question_class']}:{'yes' if r['correct'] == 'A' else 'no'}" for r in rows)
@@ -115,7 +132,7 @@ def build_quiz(setup, prefix: str, seeds_n: int, workers: int, per_class_cap: in
                        f"{r['question_class']}:{r['no_reason']}" for r in rows if r["correct"] == "B").items())),
                    "distinct_cards": len({s for r in rows for s in r["cards"]})},
         "audit": base["audit"],
-        "drops": {**base["drops"], "per_class_cap": capped},
+        "drops": {**base["drops"], "same_name": same_name, "per_class_cap": capped},
         "selection": {"per_class_cap": per_class_cap, "cap_per_class_label_card": etf.CAP_PER_KEY,
                       "max_per_class_before_cap": etf.MAX_PER_CLASS, "order": "sorted id",
                       "phrasing": "question only"},
@@ -161,6 +178,8 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         parser.error(str(exc))
     out = args.out_dir / f"{SOURCE_NAME}.jsonl"
+    if args.verify is not None and not out.exists():
+        parser.error(f"{out} does not exist; build it first (run without --verify)")
     setup = load_default_setup(REPO_ROOT, node=args.node)
     if args.verify is not None:
         rows = sorted(read_jsonl(out, missing_ok=False), key=lambda r: etf._h(r["id"], "verify"))[:args.verify]

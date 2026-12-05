@@ -77,7 +77,7 @@ py-assistant-retrieval | quick | "$PY" scripts/test_assistant_retrieval.py    | 
 py-assistant-prompt  | quick | "$PY" scripts/test_assistant_prompt.py          | line:PASS assistant prompt: 21/21
 py-tf-dataset        | quick | "$PY" scripts/test_tf_dataset.py               | line:PASS tf dataset: 41/41
 py-engine-tf-items   | quick | "$PY" scripts/test_engine_tf_items.py          | line:PASS engine tf items: 14/14
-py-engine-quiz       | quick | "$PY" scripts/test_engine_quiz.py              | line:PASS engine quiz: 5/5
+py-engine-quiz       | quick | "$PY" scripts/test_engine_quiz.py              | line:PASS engine quiz: 7/7
 py-engine-positions  | quick | "$PY" scripts/test_engine_positions.py         | line:PASS engine positions: 10/10
 py-engine-check      | quick | "$PY" scripts/test_engine_check.py            | line:PASS engine check: 7/7
 py-engine-scenario   | quick | "$PY" scripts/test_engine_scenario.py         | line:PASS engine scenario: 27/27

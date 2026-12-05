@@ -894,6 +894,23 @@ python scripts/build_engine_tf_items.py --verify 40 # replay 40 committed items 
 python scripts/test_engine_tf_items.py
 ```
 
+### Engine quiz (held out)
+
+`scripts/build_engine_quiz.py` writes `data/engine_quiz/engine-quiz-v1.jsonl`: 396 Yes/No questions in the
+multiple-choice set format, answered by the engine, from the same five classes and audit as the legality items
+above. Its seeds use their own prefix (`engine-quiz-v1`), which never feeds training or a prompt. Each question is
+worded as a question, and one that names two of your cards by the same name is dropped. Each class is capped at 60
+per label. It never counts as gold, and it counts in a measurement only after Cody accepts its review sample
+([docs/engine-quiz-2026-12-05.md](docs/engine-quiz-2026-12-05.md)).
+
+```bash
+python scripts/build_engine_quiz.py             # about a minute; needs node and npm dependencies
+python scripts/build_engine_quiz.py --check     # rebuild in memory and compare bytes
+python scripts/build_engine_quiz.py --verify 40 # replay 40 rows on the engine
+python scripts/test_engine_quiz.py
+python scripts/eval_assistant.py --set data/engine_quiz/engine-quiz-v1.jsonl --model models/qwen3-8b-4bit --name eq-8b --max-tokens 4096
+```
+
 ### Engine oracle position catalog
 
 `scripts/build_oracle_positions.py` builds the catalog that the `engine_check` assistant tool
