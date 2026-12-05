@@ -21,8 +21,8 @@ looks at the text at all.
 
 Then, since 2026-11-13, ``get_rule`` on up to three rules the data itself
 connects to what was sent (``implied_rules``: a hit's short sub-rules, one hop
-along the "See X" links, the rules for each linked card's type), and since
-2026-12-04 up to three more: the short rules beside a hit. Quiz question
+along the "See X" links, the rules for each linked card's type). The short
+rules beside a hit (``sibling``, prompt v19) are off by default since v20. Quiz question
 09 asks whether a Unit played this turn can attack and never says "lag"; its
 search finds 9.3.1, whose sub-rule 9.3.1.1 says "Lagging Units can't attack.
 See Lag." and links to the Lag entry 11.3. These steps come last, in what is
@@ -207,15 +207,17 @@ def fit_result(result: dict, budget: int) -> tuple[str | None, str | None, dict]
 # Implied rules ---------------------------------------------------------------------------
 
 ALL_IMPLIED_KINDS = ("children", "see", "card_type", "sibling")
-# What ``implied_rules`` follows by default: all of them. Measured on the quiz draft (2026-11-13,
+# What ``implied_rules`` follows by default: the first three. Measured on the quiz draft (2026-11-13,
 # ``scripts/eval_retrieval.py --preload``), each alone and together; the first three gave the highest coverage
 # of the expected rules (0.634 against 0.611 without expansion) and none lowered recall. See the README.
 # ``sibling`` (2026-12-04, prompt v19): in the v17 and v18 Mac runs three never-answered rules questions missed the
 # rule that settles them while the search found its neighbour (5.7.3 for 5.7.2, 10.13 for 10.12, 11.27.1 for
 # 11.27.2). Siblings have their own limit and come last, so they only add to what was sent; on the 97 keyed quiz and
 # official items the rest of the preload stayed the same and draft coverage stayed 0.762
-# (docs/preload-sibling-rules-2026-12-04.md).
-IMPLIED_KINDS = ALL_IMPLIED_KINDS
+# (docs/preload-sibling-rules-2026-12-04.md). Off by default since prompt v20 (2026-12-04): in the v18 against v19
+# Mac runs they turned the three target questions right but reached 117 of 160 item-runs, and 12 answers flipped
+# to wrong against 4 to right (docs/preload-sibling-quiz-2026-12-04.md). Ask for them with ``kinds``.
+IMPLIED_KINDS = ("children", "see", "card_type")
 MAX_IMPLIED = 3          # get_rule steps children, see and card_type may add
 MAX_SIBLINGS = 3         # get_rule steps sibling may add, on top of those
 CHILD_MAX_CHARS = 300    # a sub-rule this short is one statement ("9.3.1.1. Lagging Units can't attack. See Lag.")

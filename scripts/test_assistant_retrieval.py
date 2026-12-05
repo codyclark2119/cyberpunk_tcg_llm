@@ -299,7 +299,7 @@ def test_recall_report_scores_the_preload_context_per_variant():
     assert "preload" not in plain and {k: v for k, v in report.items() if k != "preload"} == plain
     assert s.dumps(report) == s.dumps(again), "deterministic"
     pre = report["preload"]
-    assert (pre["k"], pre["budget"], pre["default"]) == (5, 8000, "children+see+card_type+sibling")
+    assert (pre["k"], pre["budget"], pre["default"]) == (5, 8000, "children+see+card_type")
     assert list(pre["variants"]) == ["none", "see", "children", "card_type", "sibling", "children+see",
                                      "children+see+card_type", "children+see+card_type+sibling"]
     none, default = pre["variants"]["none"], pre["variants"][pre["default"]]
@@ -313,16 +313,18 @@ def test_recall_report_scores_the_preload_context_per_variant():
     assert q09["none"]["found"] == ["9.3.1.1"]
     assert q09["children+see"]["found"] == ["9.3.1.1", "11.3.1", "11.3.1.1"]
     assert q09["children+see+card_type"]["implied"] == ["9.3.1.1", "11.3", "4.6"]
-    # Siblings (v19) come last with their own limit, so every item keeps what the three kinds found.
-    before = {i["id"]: i for i in pre["variants"]["children+see+card_type"]["items"]}
-    assert all(set(before[i["id"]]["found"]) <= set(i["found"]) for i in default["items"])
-    assert all(before[i["id"]]["implied"] == i["implied"][:len(before[i["id"]]["implied"])] for i in default["items"])
+    # Siblings (v19, off by default since v20) come last with their own limit, so every item keeps what the three
+    # kinds found.
+    before = {i["id"]: i for i in default["items"]}
+    wide = pre["variants"]["children+see+card_type+sibling"]["items"]
+    assert all(set(before[i["id"]]["found"]) <= set(i["found"]) for i in wide)
+    assert all(before[i["id"]]["implied"] == i["implied"][:len(before[i["id"]]["implied"])] for i in wide)
     for name, variant in pre["variants"].items():
         assert variant["hits"] == sum(1 for i in variant["items"] if i["found"]), name
         assert all(i["chars"] <= pre["budget"] for i in variant["items"]), name
     with no_index(), contextlib.redirect_stdout(io.StringIO()) as out:
         assert s.main(["--methods", LEXICAL_METHOD, "--preload", "--quiet"]) == 0
-    assert "preload context (k 5, 8000 chars, default children+see+card_type+sibling)" in out.getvalue()
+    assert "preload context (k 5, 8000 chars, default children+see+card_type)" in out.getvalue()
 
 
 # Hybrid retrieval and its fallback --------------------------------------------------------------

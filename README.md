@@ -619,7 +619,9 @@ Since prompt v19 (2026-12-04) the expansion also adds, after the three kinds abo
 with a limit of its own, up to three short rules beside a search hit under the same
 parent (`sibling`: 10.13 -> 10.12 "If you have multiple pending effects, you may resolve
 them in any order."). Because these rules come last, they only add to what is sent. See
-[docs/preload-sibling-rules-2026-12-04.md](docs/preload-sibling-rules-2026-12-04.md).
+[docs/preload-sibling-rules-2026-12-04.md](docs/preload-sibling-rules-2026-12-04.md). Prompt v20 turned them
+off by default again: they cost 7 mixed points and 1 official point on the Mac
+([docs/preload-sibling-quiz-2026-12-04.md](docs/preload-sibling-quiz-2026-12-04.md)).
 
 The reruns on the Mac (not yet run):
 
