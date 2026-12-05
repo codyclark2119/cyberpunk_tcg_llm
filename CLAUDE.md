@@ -18,8 +18,14 @@ One repository, two halves, and one authority boundary between them:
 
 Everything runs locally: the engine plus local MLX models. The external simulator's
 HTTP bot bridge was retired on 2026-11-11
-([docs/simulator-bot-retirement.md](docs/simulator-bot-retirement.md)); do not
-reintroduce a remote simulator, bot endpoint or its contract.
+([docs/simulator-bot-retirement.md](docs/simulator-bot-retirement.md)). Since
+2026-12-04 Cody treats a v1alpha1 bot bridge as an option to explore alongside the
+assistant work ([docs/simulator-bot-option-2026-12-04.md](docs/simulator-bot-option-2026-12-04.md)):
+- Each step is its own approved scope and PR.
+- The operator's guide and sample requests stay in the git-ignored
+  `local/simulator-bot/`, never in a commit.
+- Inside a sim match, the sim's offered actions are the authority, as the engine's are
+  for local play.
 
 **The game launched in 2026 and is in open beta.** No base model knows it; anything a
 model appears to recall about Cyberpunk TCG is confabulated, and some terms invert
