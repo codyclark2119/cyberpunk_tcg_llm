@@ -47,6 +47,7 @@ was.
 | [local-time-budget.md](local-time-budget.md) | 2026-11-11: local decision budget (10 s default, `--budget-ms`), late model answers drained instead of cascading, failure codes in match records |
 | [local-play-ui.md](local-play-ui.md) | 2026-11-11: local play UI: play a bot, launch bot-vs-bot jobs, browse match records |
 | [local-match-runner.md](local-match-runner.md) | 2026-11-11: local bot-vs-bot match runner on the engine, its match record and CLI |
+| [simulator-bot-option-2026-12-04.md](simulator-bot-option-2026-12-04.md) | 2026-12-04: Cody reopens a v1alpha1 simulator bot bridge as an option to explore: the contract in short, the two guide revisions (registration only differs), the example request checked against today's policy layer (parses; no HTTP layer, raw snapshot rendering, no card-id mapping, a possible rules difference), and steps B and C; operator material stays in the git-ignored `local/simulator-bot/` |
 | [simulator-bot-retirement.md](simulator-bot-retirement.md) | 2026-11-11: external simulator HTTP bridge retired; what remains of the local policy layer |
 | [simulator-bot.md](simulator-bot.md) | Retired record: external simulator v1alpha1 service, baseline policy and model integration boundary |
 | [local-mlx-bot.md](local-mlx-bot.md) | Apple Silicon model download, local inference, latency benchmark and adapter loading (written for the retired bridge) |
