@@ -462,12 +462,16 @@ questions into a 40 question quiz and getting minimum 35 correct." So:
   the Runs list shows the seed and PASS/FAIL.
 
 One 40-question draw is noisy: a couple of questions either way can move a run across
-35, so report several seeds (and their mean), not one. Mac runs (not yet run):
+35, so report several seeds (and their mean), not one.
+
+Since 2026-12-05 the quiz is scored in full instead
+([docs/full-quiz-measure-2026-12-04.md](docs/full-quiz-measure-2026-12-04.md)). An item
+gets the same answer in every sample, so the seeds were overlapping views of one answer
+set. The pass bar is 53 of the 60 keyed questions, the same 87.5% as 35 of 40:
 
 ```bash
-python scripts/eval_assistant.py --set data/gold/quiz_mc_2026-11-13.jsonl --model models/qwen3-8b-4bit --name q2-s1-8b --max-tokens 4096 --sample 40 --seed 1 --pass-mark 35
-python scripts/eval_assistant.py --set data/gold/quiz_mc_2026-11-13.jsonl --model models/qwen3-8b-4bit --name q2-s2-8b --max-tokens 4096 --sample 40 --seed 2 --pass-mark 35
-python scripts/eval_assistant.py --set data/gold/quiz_mc_2026-11-13.jsonl --model models/qwen3-8b-4bit --name q2-s3-8b --max-tokens 4096 --sample 40 --seed 3 --pass-mark 35
+python scripts/eval_assistant.py --set data/gold/quiz_mc_2026-11-13.jsonl --model models/qwen3-8b-4bit --name qf-8b --max-tokens 4096 --pass-mark 53
+python scripts/eval_assistant.py --set data/gold/official_basic_test.jsonl --model models/qwen3-8b-4bit --name off-8b --max-tokens 4096
 ```
 
 **The official test (2026-11-13).** `data/gold/official_basic_test.jsonl` is the official
