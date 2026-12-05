@@ -988,6 +988,181 @@ def test_restriction_check_keeps_the_draft_when_the_check_fails_or_is_unusable()
         assert result.trace[-1]["verify"] and result.trace[-1]["kept"] == "draft", reply
 
 
+# Seeded sampling and voting -------------------------------------------------------------------
+
+SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "seed": 3}
+
+
+def test_check_sampling_accepts_settings_and_refuses_bad_ones():
+    worker = load_worker_module()
+    assert worker.check_sampling(None) is None
+    checked = worker.check_sampling({"temperature": 1, "top_p": 1, "top_k": 20, "min_p": 0, "seed": 3})
+    assert checked == {"temperature": 1.0, "top_p": 1.0, "top_k": 20, "min_p": 0.0, "seed": 3}
+    assert all(type(checked[k]) is float for k in ("temperature", "top_p", "min_p"))
+    assert type(checked["top_k"]) is int and type(checked["seed"]) is int
+    good = {"temperature": 1, "top_p": 1, "top_k": 20, "min_p": 0, "seed": 3}
+    missing = {k: v for k, v in good.items() if k != "seed"}
+    bad = [missing, {**good, "extra": 1}, {**good, "temperature": True}, {**good, "temperature": 0},
+           {**good, "temperature": 2.5}, {**good, "top_p": 0}, {**good, "top_p": 1.5}, {**good, "min_p": 1},
+           {**good, "top_k": -1}, {**good, "top_k": 1.5}, {**good, "seed": -1}, {**good, "seed": "1"}]
+    for value in bad:
+        try:
+            worker.check_sampling(value)
+        except ValueError:
+            continue
+        raise AssertionError(f"accepted {value}")
+    request = {"protocol": CHAT_PROTOCOL, "id": 1, "messages": [{"role": "user", "content": "hi"}]}
+    checked_request, problem = worker.check_request({**request, "sampling": good})
+    assert problem is None and checked_request["sampling"] == worker.check_sampling(good)
+    checked_request, problem = worker.check_request({**request, "sampling": None})
+    assert problem is None and checked_request["sampling"] is None
+    checked_request, problem = worker.check_request(request)
+    assert problem is None and checked_request["sampling"] is None
+    assert worker.check_request({**request, "sampling": {**good, "temperature": 0}}) == (None, "bad_sampling")
+
+
+def test_sampler_for_is_greedy_without_sampling_and_seeds_otherwise():
+    worker = load_worker_module()
+    greedy = object()
+    made, seeded = [], []
+
+    def make_sampler(**kwargs):
+        made.append(kwargs)
+        return "built"
+
+    assert worker.sampler_for(None, greedy, make_sampler, seeded.append) is greedy
+    assert made == [] and seeded == []
+    settings = worker.check_sampling({"temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "seed": 7})
+    assert worker.sampler_for(settings, greedy, make_sampler, seeded.append) == "built"
+    assert seeded == [7]
+    assert made == [{"temp": 0.6, "top_p": 0.95, "min_p": 0.0, "top_k": 20}]
+
+
+def test_worker_chat_model_sends_sampling_only_when_given():
+    class FakeWorker:
+        def __init__(self):
+            self.payloads = []
+
+        async def request(self, payload, timeout=None):
+            self.payloads.append(payload)
+            return {"ok": True, "text": "x", "finishReason": "stop"}
+
+    async def scenario():
+        fake = FakeWorker()
+        model = WorkerChatModel(fake)
+        messages = [{"role": "user", "content": "hi"}]
+        await model.generate(messages, [], max_tokens=9, enable_thinking=False)
+        await model.generate(messages, [], max_tokens=9, enable_thinking=False, sampling=SAMPLING)
+        assert "sampling" not in fake.payloads[0]
+        assert fake.payloads[1]["sampling"] == SAMPLING
+    asyncio.run(scenario())
+
+
+class RecordingModel(ScriptedModel):
+    """A ScriptedModel that records the keyword arguments of every call."""
+
+    def __init__(self, texts, **kwargs):
+        super().__init__(texts, **kwargs)
+        self.kwargs: list[dict] = []
+
+    async def generate(self, messages, tools_, **kwargs):
+        self.kwargs.append(kwargs)
+        return await super().generate(messages, tools_, max_tokens=kwargs["max_tokens"],
+                                      enable_thinking=kwargs["enable_thinking"])
+
+
+def test_run_turn_samples_the_answer_and_check_but_not_the_probe():
+    # (a) the answer stage
+    model = RecordingModel(["Yes, it can.\n\nAnswer: A"])
+    turn([], "Q?", model, sampling=SAMPLING)
+    assert [k.get("sampling") for k in model.kwargs] == [SAMPLING]
+    # (b) the restriction check
+    model = RecordingModel(["No, Blocker cannot be used there.\n\nAnswer: B",
+                            "Rule 11.28.1 applies.\n\nAnswer: A"])
+    turn([], "Can Blocker be used?", model, verify_restrictions=True, sampling=SAMPLING)
+    assert [k.get("sampling") for k in model.kwargs] == [SAMPLING, SAMPLING]
+    # (c) the probe stays greedy
+    restore = stub_engine_scenario()
+    try:
+        model = RecordingModel([call("engine_try", **PROBE_ARGS), "It attacks."])
+        result = probe_turn(model, sampling=SAMPLING)
+    finally:
+        restore()
+    assert result.ok and len(model.kwargs) == 2
+    assert "sampling" not in model.kwargs[0] and model.kwargs[1]["sampling"] == SAMPLING
+    # (d) no sampling given
+    model = RecordingModel(["No, Blocker cannot be used there.", "Rule 11.28.1 applies."])
+    turn([], "Can Blocker be used?", model, verify_restrictions=True)
+    assert len(model.kwargs) == 2 and all("sampling" not in k for k in model.kwargs)
+
+
+def test_majority_verdict():
+    majority = loop_module.majority_verdict
+    assert majority([]) is None and majority([None, None]) is None
+    assert majority(["A", "B", "B"]) == "B" and majority(["A", "B"]) == "A"
+    assert majority([None, "C", "A", "C"]) == "C" and majority(["B", None, "A"]) == "B"
+
+
+class SeededModel:
+    """Answers with the letter scripted for the request's seed."""
+
+    def __init__(self, letters):
+        self.letters = letters
+        self.seeds: list[int] = []
+        self.sampling: list[dict] = []
+
+    async def generate(self, messages, tools_, *, max_tokens, enable_thinking, sampling=None):
+        self.seeds.append(sampling["seed"])
+        self.sampling.append(sampling)
+        letter = self.letters[sampling["seed"]]
+        text = "No idea." if letter is None else f"Because.\nAnswer: {letter}"
+        return {"ok": True, "text": text, "finishReason": "stop", "promptTokens": 100,
+                "generationTokens": 10, "elapsedMs": 5.0}
+
+
+def letter_verdict(answer):
+    found = re.findall(r"^Answer: ([A-D])$", answer, re.M)
+    return found[-1] if found else None
+
+
+def voted(letters, votes):
+    model = SeededModel(letters)
+    result = asyncio.run(loop_module.run_voted_turn(
+        [], "Q?", model, votes=votes, sampling=loop_module.QWEN3_THINKING_SAMPLING, verdict=letter_verdict,
+        preload=False, verify_restrictions=False))
+    return model, result
+
+
+def test_run_voted_turn_keeps_the_majority_and_records_each_vote():
+    model, result = voted({1: "A", 2: "B", 3: "B"}, 3)
+    assert result.verdict == "B" and result.turn.answer.endswith("Answer: B")
+    assert result.turn is not None and len(result.votes) == 3
+    assert [(v["seed"], v["verdict"]) for v in result.votes] == [(1, "A"), (2, "B"), (3, "B")]
+    assert model.seeds == [1, 2, 3]
+    for used in model.sampling:
+        assert (used["temperature"], used["top_p"], used["top_k"], used["min_p"]) == (0.6, 0.95, 20, 0.0)
+    model, result = voted({1: "A", 2: "B"}, 2)
+    assert result.verdict == "A"
+    model, result = voted({1: None, 2: None}, 2)
+    assert result.verdict is None and result.turn.answer == "No idea." and len(model.seeds) == 2
+    model, result = voted({1: "C"}, 1)
+    assert result.verdict == "C" and model.seeds == [1]
+
+
+def test_run_voted_turn_refuses_bad_arguments():
+    for votes, sampling in ((0, {"temperature": 0.6}), (True, {"temperature": 0.6}), (1.5, {"temperature": 0.6}),
+                            (2, None), (2, {"temperature": 0.6, "seed": 1})):
+        model = SeededModel({1: "A", 2: "A"})
+        try:
+            asyncio.run(loop_module.run_voted_turn([], "Q?", model, votes=votes, sampling=sampling,
+                                                   verdict=letter_verdict, preload=False,
+                                                   verify_restrictions=False))
+        except ValueError:
+            assert model.seeds == []
+            continue
+        raise AssertionError((votes, sampling))
+
+
 def run() -> None:
     tests = [value for name, value in globals().items() if name.startswith("test_") and callable(value)]
     for test in tests:

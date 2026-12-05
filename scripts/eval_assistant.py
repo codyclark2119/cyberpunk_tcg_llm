@@ -142,7 +142,8 @@ from games.cyberpunk.assistant.loop import (ASSISTANT_PROMPT_VERSION, DEFAULT_PR
                                             DEFAULT_THINKING, MAX_TOKENS_LIMIT, MAX_TOOL_CALLS,
                                             MAX_TOOL_CALLS_LIMIT, DEFAULT_ENGINE_PROBE,
                                             DEFAULT_VERIFY_RESTRICTIONS, PROBE_PROMPT,
-                                            default_max_tokens, run_turn, system_prompt,
+                                            default_max_tokens, run_turn, system_prompt, QWEN3_THINKING_SAMPLING,
+                                            run_voted_turn,
                                             tool_specs_sha256)
 from games.cyberpunk.assistant.preload import DEFAULT_PRELOAD_CHARS, DEFAULT_PRELOAD_K  # noqa: E402
 from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION  # noqa: E402
@@ -152,6 +153,8 @@ from harness.core.io import file_sha256, write_jsonl_atomic  # noqa: E402
 
 EVAL_PROMPT_VERSION = "eval-mc-v1"
 SCORER_VERSION = "eval-assistant-v2"  # v2: preload, auto_tools, thinking default on
+SAMPLERS = {"qwen3-thinking": QWEN3_THINKING_SAMPLING}
+MAX_VOTES = 9
 IDS_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*(,[A-Za-z0-9][A-Za-z0-9._-]*)*$")
 # One line that is only the answer: "Answer: B", "answer: b.", "**Answer:** (B)". Anything else on the
 # line ("Answer: B because ...") is not an answer line, so a hedge is never read as a choice.
@@ -240,14 +243,15 @@ class FakeModel:
 
     label = "fake"
 
-    async def generate(self, messages, tools, *, max_tokens, enable_thinking):
+    async def generate(self, messages, tools, *, max_tokens, enable_thinking, sampling: dict | None = None):
         if messages and messages[-1] == {"role": "user", "content": PROBE_PROMPT}:
             return {"ok": True, "finishReason": "stop", "promptTokens": 0, "generationTokens": 0, "elapsedMs": 0,
                     "text": "NONE"}
         user = next(m["content"] for m in reversed(messages) if m["role"] == "user")
         question = user.split("Question: ", 1)[1].split("\n", 1)[0]
         letters = re.findall(r"^([A-Z])\. ", user, re.M)
-        digest = int(hashlib.sha256(question.encode("utf-8")).hexdigest(), 16)
+        keyed = question if sampling is None else f"seed {sampling['seed']}:{question}"
+        digest = int(hashlib.sha256(keyed.encode("utf-8")).hexdigest(), 16)
         base = {"ok": True, "finishReason": "stop", "promptTokens": 0, "generationTokens": 0, "elapsedMs": 0}
         own = {"query": question[:200], "k": 3}
         made = any(c["function"]["arguments"] == own for m in messages for c in m.get("tool_calls") or [])
@@ -288,6 +292,9 @@ def header_row(args, set_path: Path, items: list[dict], selected: list[dict]) ->
         header.update({"sample": sample, "seed": args.seed, "sampled_ids": [i["id"] for i in selected]})
     if pass_mark is not None:
         header["pass_mark"] = pass_mark
+    sampler = getattr(args, "sampler", None)
+    if sampler is not None:
+        header.update({"sampler": sampler, "sampling": dict(SAMPLERS[sampler]), "votes": args.votes or 1})
     if args.preload and any("cards" in i for i in items):
         header["linked_cards"] = True  # absent otherwise, so other sets' headers are unchanged
     if args.preload and getattr(args, "preload_demos", False):
@@ -351,7 +358,8 @@ async def run_items(model, selected: list[dict], *, thinking: bool, max_tokens: 
                     total: int | None = None, engine_check: bool = True,
                     engine_scenario: bool = True, preload_demos: bool = False,
                     engine_probe: bool = DEFAULT_ENGINE_PROBE,
-                    verify_restrictions: bool = DEFAULT_VERIFY_RESTRICTIONS) -> list[dict]:
+                    verify_restrictions: bool = DEFAULT_VERIFY_RESTRICTIONS,
+                    sampler: str | None = None, votes: int = 1) -> list[dict]:
     """Records for ``selected``, in order; ``on_record(record)`` runs as each one finishes.
 
     ``done`` and ``total`` only number the progress lines, so a resumed run counts on from where it stopped.
@@ -359,13 +367,25 @@ async def run_items(model, selected: list[dict], *, thinking: bool, max_tokens: 
     records = []
     total = len(selected) if total is None else total
     for n, item in enumerate(selected, done + 1):
-        turn = await run_turn([], question_message(item), model, max_tokens=max_tokens, enable_thinking=thinking,
-                              preload=preload, preload_text=preload_text(item), preload_k=preload_k,
-                              preload_chars=preload_chars, max_tool_calls=max_tool_calls,
-                              preload_cards=item.get("cards"), engine_check=engine_check,
-                              engine_scenario=engine_scenario, preload_demos=preload_demos,
-                              engine_probe=engine_probe, verify_restrictions=verify_restrictions)
+        turn_kwargs = dict(max_tokens=max_tokens, enable_thinking=thinking,
+                           preload=preload, preload_text=preload_text(item), preload_k=preload_k,
+                           preload_chars=preload_chars, max_tool_calls=max_tool_calls,
+                           preload_cards=item.get("cards"), engine_check=engine_check,
+                           engine_scenario=engine_scenario, preload_demos=preload_demos,
+                           engine_probe=engine_probe, verify_restrictions=verify_restrictions)
+        if sampler is None:
+            turn = await run_turn([], question_message(item), model, **turn_kwargs)
+        else:
+            letters = [c["letter"] for c in item["choices"]]
+            voted = await run_voted_turn([], question_message(item), model, votes=votes,
+                                         sampling=SAMPLERS[sampler],
+                                         verdict=lambda text: parse_answer_letter(text, letters)[0],
+                                         **turn_kwargs)
+            turn = voted.turn
         record = item_record(item, turn)
+        if sampler is not None:
+            record["votes"] = [{"seed": v["seed"], "chosen": v["verdict"], "stop_reason": v["stop_reason"]}
+                               for v in voted.votes]
         records.append(record)
         if on_record is not None:
             on_record(record)
@@ -460,6 +480,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=None, help="seed for --sample, a whole number >= 0")
     parser.add_argument("--pass-mark", type=int, default=None,
                         help="correct answers needed to pass, 1..items run (e.g. 35 of a 40-question sample)")
+    parser.add_argument("--sampler", choices=sorted(SAMPLERS), default=None,
+                        help="sample the answer stage instead of decoding greedily: qwen3-thinking is Qwen3's "
+                             "thinking-mode advice (temperature 0.6, top-p 0.95, top-k 20, min-p 0), seeded per vote")
+    parser.add_argument("--votes", type=int, default=None,
+                        help=f"answers per question with --sampler, seeds 1..N, keeping the majority letter "
+                             f"(1..{MAX_VOTES}; default 1)")
     parser.add_argument("--name", required=True, help="run name; writes <runs-dir>/<name>.jsonl")
     parser.add_argument("--runs-dir", default=str(RUNS_DIR), help="where runs go (default eval/runs)")
     parser.add_argument("--force", action="store_true",
@@ -498,6 +524,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--seed is only used with --sample")
     if args.seed is not None and args.seed < 0:
         parser.error("--seed must be a whole number >= 0")
+    if args.votes is not None and args.sampler is None:
+        parser.error("--votes needs --sampler")
+    if args.votes is not None and not 1 <= args.votes <= MAX_VOTES:
+        parser.error(f"--votes must be 1..{MAX_VOTES}")
     if args.limit is None:
         args.limit = 0  # recorded as 0, as before the flag could be absent
     if args.limit < 0:
@@ -558,6 +588,9 @@ def main(argv: list[str] | None = None) -> int:
               f"the header records system_prompt_sha256.", flush=True)
     if args.sample is not None:
         print(f"Sample: {args.sample} keyed question(s), seed {args.seed}.", flush=True)
+    if args.sampler is not None:
+        print(f"Sampler: {args.sampler}, {args.votes or 1} vote(s) per question, seeds 1 to {args.votes or 1}.",
+              flush=True)
     if args.pass_mark is None:
         note = official_pass_note(items, selected)
         if note:
@@ -577,7 +610,8 @@ def main(argv: list[str] | None = None) -> int:
                                        total=len(selected), engine_check=args.engine_check,
                                        engine_scenario=args.engine_scenario, preload_demos=args.preload_demos,
                                        engine_probe=args.engine_probe,
-                                       verify_restrictions=args.verify_restrictions)
+                                       verify_restrictions=args.verify_restrictions,
+                                       sampler=args.sampler, votes=args.votes or 1)
         finally:
             close = getattr(model, "close", None)
             if close is not None:

@@ -1394,14 +1394,16 @@ async function startEval() {
   const rawMax = $("evalMaxTokens").value.trim(), rawCalls = $("evalMaxToolCalls").value.trim();
   const maxTokens = rawMax === "" ? null : Number(rawMax), limit = Number($("evalLimit").value || 0);
   const maxToolCalls = rawCalls === "" ? null : Number(rawCalls);
-  const optional = {sample: $("evalSample").value.trim(), seed: $("evalSeed").value.trim(), pass_mark: $("evalPassMark").value.trim()};
+  const optional = {sample: $("evalSample").value.trim(), seed: $("evalSeed").value.trim(), pass_mark: $("evalPassMark").value.trim(), votes: $("evalVotes").value.trim()};
   if ((maxTokens !== null && !Number.isInteger(maxTokens)) || (maxToolCalls !== null && !Number.isInteger(maxToolCalls)) ||
       !Number.isInteger(limit) || Object.values(optional).some((raw) => raw !== "" && !Number.isInteger(Number(raw)))) {
-    $("evalRunStatus").textContent = "Max tokens, max tool calls, First N, sample, seed and pass mark must be whole numbers."; return;
+    $("evalRunStatus").textContent = "Max tokens, max tool calls, First N, sample, seed, pass mark and votes must be whole numbers."; return;
   }
   if (maxTokens !== null) values.max_tokens = maxTokens;
   if (maxToolCalls !== null) values.max_tool_calls = maxToolCalls;
   for (const [key, raw] of Object.entries(optional)) if (raw !== "") values[key] = Number(raw);
+  const sampler = $("evalSampler").value;
+  if (sampler !== "") values.sampler = sampler;
   values.limit = limit;
   $("evalRunBtn").disabled = true;
   $("evalRunStatus").textContent = "Starting …";
@@ -1466,7 +1468,8 @@ async function loadRuns() {
     tr.appendChild(el("td", {}, run.thinking ? "on" : "off"));
     tr.appendChild(el("td", {}, run.preload ? "on" : "off"));
     tr.appendChild(el("td", {}, (run.eval_prompt_version || "") + " / " + (run.assistant_prompt_version || "")));
-    const sampled = run.sample !== undefined ? "sample " + run.sample + " · seed " + run.seed + " · " : "";
+    const sampled = (run.sample !== undefined ? "sample " + run.sample + " · seed " + run.seed + " · " : "") +
+      (run.sampler ? "sampler " + run.sampler + " · " + run.votes + " votes · " : "");
     const verdict = run.passed !== undefined ? " · " + passText(run.summary, run.pass_mark) : "";
     tr.appendChild(el("td", {}, (run.incomplete ? "incomplete: " + ((run.summary || {}).items || 0) + " question(s) so far; " +
       "run it again with resume to finish · " : "") + sampled + scoreText(run.summary) + verdict));
@@ -1495,6 +1498,7 @@ async function showRun(name) {
     "max tool calls": run.header.max_tool_calls,
     ...(run.header.sample !== undefined ? {sample: run.header.sample + " keyed question(s), seed " + run.header.seed} : {}),
     ...(run.header.pass_mark !== undefined ? {"pass mark": run.header.pass_mark} : {}),
+    ...(run.header.sampler ? {sampler: run.header.sampler + ", " + run.header.votes + " vote(s), seeds 1 to " + run.header.votes} : {}),
     "system prompt": run.header.system_prompt_sha256 ? "not the default (sha256 " + run.header.system_prompt_sha256 + ")" : "default",
     preload: run.header.preload ? "on (k " + run.header.preload_k + ", " + run.header.preload_chars + " chars)" : "off",
     "tool specs sha256": run.header.tool_specs_sha256,

@@ -49,6 +49,7 @@ from fastapi.testclient import TestClient
 
 from games.cyberpunk.assistant import eval_store
 from games.cyberpunk.assistant_app import ASSISTANT_HTML, ChatService, EvalRunner, build_assistant_app
+from games.cyberpunk.assistant.loop import QWEN3_THINKING_SAMPLING, majority_verdict
 from harness.core.io import read_jsonl
 from harness.core.webui import runner as runner_module
 
@@ -302,7 +303,7 @@ def test_fake_run_writes_header_records_and_summary_deterministically():
     from games.cyberpunk.assistant.loop import ASSISTANT_PROMPT_VERSION
     from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
     assert header["assistant_prompt_version"] == ASSISTANT_PROMPT_VERSION and header["rules_version"] == RULES_VERSION
-    assert header["assistant_prompt_version"] == "assistant-chat-v20", "the default fake run names the v20 prompt"
+    assert header["assistant_prompt_version"] == "assistant-chat-v21", "the default fake run names the v21 prompt"
     assert header["tournament_rules_version"] == TOURNAMENT_RULES_VERSION
     assert len(items) == 40 and summary["kind"] == "summary"
     keys = {"kind", "id", "chosen", "correct", "outcome", "parse", "known_incorrect", "known_incorrect_hit",
@@ -855,6 +856,70 @@ def test_resume_treats_sample_seed_and_pass_mark_as_settings():
         assert code == 0 and "Resuming s.partial.jsonl: 2 of 6" in out and len(counting.asked) == 4, err
 
 
+def test_sampler_and_votes_flags_are_refused_when_wrong():
+    with tempfile.TemporaryDirectory() as tmp:
+        base = ["--set", str(GOLD2), "--fake", "--runs-dir", tmp, "--name", "x"]
+        cases = ((["--votes", "3"], "--votes needs --sampler"),
+                 (["--sampler", "qwen3-thinking", "--votes", "0"], "--votes must be 1..9"),
+                 (["--sampler", "qwen3-thinking", "--votes", "10"], "--votes must be 1..9"),
+                 (["--sampler", "bogus"], "invalid choice"))
+        for extra, message in cases:
+            counting = counting_model()
+            code, out, err = main_in_process(*base, *extra, model_cls=counting)
+            assert code == 2 and message in err, (extra, err)
+            assert counting.asked == [] and not any(Path(tmp).iterdir()), extra
+
+
+def test_voted_fake_run_records_sampler_votes_and_the_majority():
+    with tempfile.TemporaryDirectory() as tmp:
+        base = ["--set", str(GOLD2), "--fake", "--runs-dir", tmp, "--limit", "12"]
+        runs = {}
+        for name, extra in (("v3", ["--sampler", "qwen3-thinking", "--votes", "3"]),
+                            ("v1", ["--sampler", "qwen3-thinking"]), ("plain", [])):
+            code, out, err = main_in_process(*base, "--name", name, *extra)
+            assert code == 0, err
+            runs[name] = (out, read_jsonl(Path(tmp) / f"{name}.jsonl"))
+        out, rows = runs["v3"]
+        header, items = rows[0], rows[1:-1]
+        assert header["sampler"] == "qwen3-thinking" and header["sampling"] == QWEN3_THINKING_SAMPLING
+        assert header["votes"] == 3
+        assert "Sampler: qwen3-thinking, 3 vote(s) per question, seeds 1 to 3." in out
+        for record in items:
+            assert [v["seed"] for v in record["votes"]] == [1, 2, 3], record["id"]
+            assert record["chosen"] == majority_verdict([v["chosen"] for v in record["votes"]]), record["id"]
+        assert any(len({v["chosen"] for v in r["votes"]}) > 1 for r in items), "no item's votes disagree"
+        first = (Path(tmp) / "v3.jsonl").read_bytes()
+        code, out2, err = main_in_process(*base, "--name", "v3", "--force", "--sampler", "qwen3-thinking",
+                                          "--votes", "3")
+        assert code == 0, err
+        assert (Path(tmp) / "v3.jsonl").read_bytes() == first, "a voted run is byte-identical when repeated"
+        out1, rows1 = runs["v1"]
+        assert rows1[0]["votes"] == 1 and "Sampler: qwen3-thinking, 1 vote(s) per question, seeds 1 to 1." in out1
+        for one, three in zip(rows1[1:-1], items):
+            assert [v["seed"] for v in one["votes"]] == [1] and one["chosen"] == three["votes"][0]["chosen"], one["id"]
+        outp, rowsp = runs["plain"]
+        assert not {"sampler", "sampling", "votes"} & set(rowsp[0]) and "Sampler:" not in outp
+        assert all("votes" not in r for r in rowsp[1:-1])
+
+
+def test_resume_treats_sampler_and_votes_as_settings():
+    with tempfile.TemporaryDirectory() as tmp:
+        base = ["--set", str(GOLD2), "--fake", "--runs-dir", tmp, "--name", "s", "--limit", "6"]
+        sampler = ["--sampler", "qwen3-thinking"]
+        try:
+            main_in_process(*base, *sampler, "--votes", "3", model_cls=crashing_model(2))
+            raise AssertionError("no crash")
+        except RuntimeError:
+            pass
+        partial = Path(tmp) / "s.partial.jsonl"
+        before = partial.read_bytes()
+        for extra in (([*sampler, "--votes", "2"], "votes"), ([], "sampler")):
+            counting = counting_model()
+            code, out, err = main_in_process(*base, *extra[0], "--resume", model_cls=counting)
+            assert code == 2 and "header differs" in err and extra[1] in err, (extra, err)
+            assert counting.asked == [] and partial.read_bytes() == before
+
+
 # The Eval tab: the Run action ---------------------------------------------------------------
 
 
@@ -1036,6 +1101,41 @@ def test_eval_form_passes_sample_seed_and_pass_mark_and_checks_them():
             runner_module.subprocess.Popen = original
 
 
+def test_eval_form_passes_sampler_and_votes_and_checks_them():
+    with eval_dirs() as root:
+        client, chat, app = app_client(root)
+        runner: EvalRunner = app.state.runner
+        action = runner.actions_by_id["eval-assistant"]
+        cmd = runner.build_cmd(action, {"name": "vt", "sampler": "qwen3-thinking", "votes": 3})
+        i = cmd.index("--sampler")
+        assert cmd[i:i + 4] == ["--sampler", "qwen3-thinking", "--votes", "3"], cmd
+        default = runner.build_cmd(action, {"name": "plain"})
+        assert not {"--sampler", "--votes"} & set(default)
+        for values, message in (({"name": "ok", "votes": 3}, "Votes needs a sampler"),
+                                ({"name": "ok", "sampler": "qwen3-thinking", "votes": 0}, "votes"),
+                                ({"name": "ok", "sampler": "qwen3-thinking", "votes": 10}, "votes"),
+                                ({"name": "ok", "sampler": "bogus"}, "Unknown sampler")):
+            try:
+                runner.build_cmd(action, values)
+                raise AssertionError(f"accepted {values}")
+            except ValueError as exc:
+                assert message in str(exc), (values, exc)
+        with client:
+            refused = client.post("/api/run/eval-assistant", headers=LOCAL,
+                                  json={"values": {"name": "ok", "votes": 3}})
+            assert refused.status_code == 400 and "Votes needs a sampler" in refused.json()["error"]
+        header = {"kind": "header", "set": "x.jsonl", "sampler": "qwen3-thinking", "votes": 3}
+        item = {"kind": "item", "id": "a", "chosen": "A", "correct": "A", "outcome": "correct"}
+        from harness.core.io import write_jsonl_atomic
+        runs = root / "runs"
+        write_jsonl_atomic(runs / "voted.jsonl", [header, item, {"kind": "summary", "items": 1, "correct": 1}])
+        write_jsonl_atomic(runs / "plain.jsonl", [{"kind": "header", "set": "x.jsonl"}, item,
+                                                  {"kind": "summary", "items": 1, "correct": 1}])
+        listed = {r["name"]: r for r in eval_store.list_runs(runs)}
+        assert (listed["voted.jsonl"]["sampler"], listed["voted.jsonl"]["votes"]) == ("qwen3-thinking", 3)
+        assert (listed["plain.jsonl"]["sampler"], listed["plain.jsonl"]["votes"]) == (None, None)
+
+
 # The Eval tab: routes, notes and the page --------------------------------------------------
 
 
@@ -1158,7 +1258,7 @@ def test_eval_tab_script_parses_and_escapes():
     assert proc.returncode == 0, proc.stderr[:600]
     for needle in ('id="tabEval" hidden', 'id="tabBtnEval"', 'id="evalSetPick"', 'id="evalRunBtn"', 'id="evalRuns"',
                    'id="evalLog"', 'id="evalName"', 'id="evalMaxToolCalls"', 'id="evalResume"',
-                   'id="evalSample"', 'id="evalSeed"', 'id="evalPassMark"',
+                   'id="evalSample"', 'id="evalSeed"', 'id="evalPassMark"', 'id="evalSampler"', 'id="evalVotes"',
                    'id="evalMaxTokens" min="1" max="16384"'):
         assert needle in ASSISTANT_HTML, needle
     eval_part = script[script.index("// Eval tab"):script.index("// Wiring")]
@@ -1168,7 +1268,8 @@ def test_eval_tab_script_parses_and_escapes():
     for needle in ("values.max_tool_calls = maxToolCalls", 'resume: $("evalResume").checked', "run.incomplete",
                    "run.header.max_tool_calls", "run.header.system_prompt_sha256",
                    'sample: $("evalSample").value.trim()', 'seed: $("evalSeed").value.trim()',
-                   'pass_mark: $("evalPassMark").value.trim()', '" · seed " + run.seed',
+                   'pass_mark: $("evalPassMark").value.trim()', 'votes: $("evalVotes").value.trim()',
+                   '$("evalSampler").value', 'values.sampler = sampler', '" · seed " + run.seed',
                    "passText(run.summary, run.pass_mark)", "passText(run.summary, run.summary.pass_mark)"):
         assert needle in eval_part, needle
     pure = script[script.index("// pure:start"):script.index("// pure:end")]

@@ -289,7 +289,9 @@ def host_allowed(host_header: str | None, origin: str | None, *, lan: bool) -> b
 EVAL_ACTION_ID = "eval-assistant"
 EVAL_IDS_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*(,[A-Za-z0-9][A-Za-z0-9._-]*)*$")
 EVAL_INT_LIMITS = {"max_tokens": (1, MAX_TOKENS_LIMIT), "max_tool_calls": (1, MAX_TOOL_CALLS_LIMIT),
-                   "limit": (0, 10000), "sample": (1, 10000), "seed": (0, 2**31 - 1), "pass_mark": (1, 10000)}
+                   "limit": (0, 10000), "sample": (1, 10000), "seed": (0, 2**31 - 1), "pass_mark": (1, 10000),
+                   "votes": (1, 9)}
+EVAL_SAMPLERS = ("qwen3-thinking",)
 
 
 def _repo_relative(path) -> str:
@@ -328,6 +330,8 @@ def eval_action(chat: "ChatService", set_paths: list[str], runs_dir) -> dict:
              {"name": "--sample", "key": "sample", "type": "text", "default": "", "label": "Sample N keyed questions"},
              {"name": "--seed", "key": "seed", "type": "text", "default": "", "label": "Seed"},
              {"name": "--pass-mark", "key": "pass_mark", "type": "text", "default": "", "label": "Pass mark"},
+             {"name": "--sampler", "key": "sampler", "type": "text", "default": "", "label": "Sampler"},
+             {"name": "--votes", "key": "votes", "type": "text", "default": "", "label": "Votes"},
              {"name": "--force", "key": "force", "type": "flag", "default": False, "label": "Replace a run"},
              {"name": "--resume", "key": "resume", "type": "flag", "default": False,
               "label": "Resume an incomplete run"},
@@ -453,6 +457,13 @@ class EvalRunner(Runner):
                 raise ValueError("Sample draws its own questions: clear 'Only these ids' and set 'First N' to 0.")
             if clean.get("pass_mark", 0) > clean["sample"]:
                 raise ValueError("Pass mark cannot be more than the sample.")
+        sampler = values.get("sampler")
+        if sampler not in (None, ""):
+            if sampler not in EVAL_SAMPLERS:
+                raise ValueError("Unknown sampler")
+            clean["sampler"] = sampler
+        if "votes" in clean and "sampler" not in clean:
+            raise ValueError("Votes needs a sampler")
         if f"{name}.jsonl".endswith(eval_store.PARTIAL_SUFFIX):
             raise ValueError("Run name must not end in '.partial': that is where an incomplete run is kept.")
         if (self.runs_dir / f"{name}.jsonl").exists() and not clean.get("force"):

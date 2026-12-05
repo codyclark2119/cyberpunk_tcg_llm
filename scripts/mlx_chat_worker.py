@@ -59,6 +59,54 @@ MAX_PROMPT_TOKENS = DEFAULT_MAX_PROMPT_TOKENS  # 32768 since 2026-11-13 (see the
 ROLES = frozenset({"system", "user", "assistant", "tool"})
 
 
+SAMPLING_KEYS = ("temperature", "top_p", "top_k", "min_p", "seed")
+
+
+def check_sampling(value):
+    """None, or the sampler settings for one request: all five keys, checked and normalised.
+
+    A request without sampling decodes greedily, as before. With it, the worker seeds mx.random with `seed` and
+    samples, so the same request and seed give the same text.
+    """
+    if value is None:
+        return None
+    if not isinstance(value, dict) or set(value) != set(SAMPLING_KEYS):
+        raise ValueError(f"sampling must be null or an object with exactly the keys {', '.join(SAMPLING_KEYS)}")
+    for key in ("temperature", "top_p", "min_p"):
+        if isinstance(value[key], bool) or not isinstance(value[key], (int, float)):
+            raise ValueError(f"sampling.{key} must be a number")
+    for key in ("top_k", "seed"):
+        if isinstance(value[key], bool) or not isinstance(value[key], int):
+            raise ValueError(f"sampling.{key} must be a whole number")
+    if not 0 < value["temperature"] <= 2:
+        raise ValueError("sampling.temperature must be above 0 and at most 2")
+    if not 0 < value["top_p"] <= 1:
+        raise ValueError("sampling.top_p must be above 0 and at most 1")
+    if not 0 <= value["min_p"] < 1:
+        raise ValueError("sampling.min_p must be at least 0 and below 1")
+    if value["top_k"] < 0:
+        raise ValueError("sampling.top_k must be 0 or more")
+    if value["seed"] < 0:
+        raise ValueError("sampling.seed must be 0 or more")
+    return {
+        "temperature": float(value["temperature"]),
+        "top_p": float(value["top_p"]),
+        "top_k": value["top_k"],
+        "min_p": float(value["min_p"]),
+        "seed": value["seed"],
+    }
+
+
+def sampler_for(sampling, greedy, make_sampler, seed):
+    """The greedy sampler for a request without sampling; otherwise seed the random state and build a sampler."""
+    if sampling is None:
+        return greedy
+    seed(sampling["seed"])
+    return make_sampler(
+        temp=sampling["temperature"], top_p=sampling["top_p"], min_p=sampling["min_p"], top_k=sampling["top_k"]
+    )
+
+
 def check_request(request, *, max_tokens_limit: int = MAX_TOKENS_LIMIT) -> tuple[dict | None, str | None]:
     """Normalise one request, or name why it is refused. Never raises."""
     if not isinstance(request, dict) or request.get("protocol") != CHAT_PROTOCOL or type(request.get("id")) is not int:
@@ -88,8 +136,12 @@ def check_request(request, *, max_tokens_limit: int = MAX_TOKENS_LIMIT) -> tuple
     thinking = request.get("enable_thinking", False)
     if type(thinking) is not bool:
         return None, "bad_enable_thinking"
+    try:
+        sampling = check_sampling(request.get("sampling"))
+    except ValueError:
+        return None, "bad_sampling"
     return {"id": request["id"], "messages": messages, "tools": tools, "max_tokens": max_tokens,
-            "enable_thinking": thinking}, None
+            "enable_thinking": thinking, "sampling": sampling}, None
 
 
 def render_prompt(tokenizer, messages: list, tools: list, *, enable_thinking: bool) -> list:
@@ -179,16 +231,19 @@ def main():
         try:
             from mlx_lm import load, stream_generate
             from mlx_lm.sample_utils import make_sampler
+            import mlx.core as mx
 
             model, tokenizer = load(str(args.model.resolve()),
                                     adapter_path=str(args.adapter.resolve()) if args.adapter else None,
                                     tokenizer_config={"trust_remote_code": False, "local_files_only": True})
-            sampler = make_sampler(temp=0)
+            greedy = make_sampler(temp=0)
 
             context = read_context_length(args.model)
 
             def generate(request):
-                return run_generation(model, tokenizer, request, stream_fn=stream_generate, sampler=sampler,
+                return run_generation(model, tokenizer, request, stream_fn=stream_generate,
+                                      sampler=sampler_for(request.get("sampling"), greedy, make_sampler,
+                                                          mx.random.seed),
                                       max_prompt_tokens=args.max_prompt_tokens, context=context)
 
             # Exercise the template (with a tool spec) and the GPU before the ready handshake.

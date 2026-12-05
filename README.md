@@ -460,6 +460,13 @@ questions into a 40 question quiz and getting minimum 35 correct." So:
   like any other setting. The Eval form has Sample, Seed and Pass mark fields (checked
   server-side: a sample needs a seed and excludes "Only these ids" and "First N"), and
   the Runs list shows the seed and PASS/FAIL.
+- `--sampler qwen3-thinking` samples the answer stage and the restriction check with Qwen3's thinking-mode settings
+  (temperature 0.6, top-p 0.95, top-k 20, min-p 0) instead of greedy decoding; the engine probe stays greedy.
+  `--votes N` (1 to 9, default 1, needs `--sampler`) answers each question N times with seeds 1 to N and keeps the
+  majority letter (a tie goes to the letter given first). The header records `sampler`, `sampling` and `votes` only
+  when given, each item record lists every vote's letter under `votes`, and the seed-1 vote is the answer a
+  `--votes 1` run gives. The Eval form has Sampler and Votes fields. See
+  [docs/answer-voting-2026-12-05.md](docs/answer-voting-2026-12-05.md).
 
 One 40-question draw is noisy: a couple of questions either way can move a run across
 35, so report several seeds (and their mean), not one. Mac runs (not yet run):
