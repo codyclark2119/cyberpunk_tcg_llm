@@ -251,7 +251,7 @@ def test_system_prompt_v4_warns_from_the_snapshot_wording():
                    # v4: policy is answered from the Tournament Rules and cited; what neither covers is not covered.
                    "Tournament procedure, penalties, deck registration, event policy: use the Tournament Rules "
                    "(TR 3.4.2), cite them. Anything in neither is not covered.",
-                   "Snapshot 2026-11-17, TR 2026-12-03. Prompt assistant-chat-v19."):
+                   "Snapshot 2026-11-17, TR 2026-12-03. Prompt assistant-chat-v20."):
         assert needle in SYSTEM_PROMPT, needle
     assert "not in the snapshot" not in SYSTEM_PROMPT, "v3's 'policy is not in the snapshot' is gone"
     assert "rule:TR 3.4.2" in {d["doc_id"] for d in tools.rule_docs()}, "the prompt's example id exists"
@@ -308,7 +308,7 @@ def test_v7_addition_stays_under_its_budget():
     added = v7_addition()
     assert len(added) <= V7_ADDITION_MAX_CHARS, len(added)
     assert len(SYSTEM_PROMPT) == len(base_prompt()) + len(added) + len(v8_addition()) + len(v9_addition())
-    assert ASSISTANT_PROMPT_VERSION == "assistant-chat-v19" and "Prompt assistant-chat-v19." in SYSTEM_PROMPT
+    assert ASSISTANT_PROMPT_VERSION == "assistant-chat-v20" and "Prompt assistant-chat-v20." in SYSTEM_PROMPT
 
 
 def test_v8_engine_guidance_is_one_short_general_line():
@@ -543,8 +543,11 @@ def test_implied_rules_bring_the_lag_rules_for_an_attack_question_that_never_say
         ("get_rule", {"rule_id": "11.3"}, {"via": "see", "of": "9.3.1.1"}),
         ("get_rule", {"rule_id": "4.6"}, {"via": "card type", "of": "Unit"})]
     assert all(s.sent for s in implied) and sum(len(s.content) for s in steps if s.sent and s.demo is None) <= DEFAULT_PRELOAD_CHARS
-    # Siblings come last, so they only use what is left: here the budget is spent and none is sent.
-    beside = expanded[len(implied):]
+    assert expanded == implied, "sibling rules are off by default (v20)"
+    # Asked for, siblings come last, so they only use what is left: here the budget is spent and none is sent.
+    wide = [s for s in preload_module.preload(Q09, implied=preload_module.ALL_IMPLIED_KINDS) if s.implied is not None]
+    assert [(s.arguments, s.implied, s.sent) for s in wide[:len(implied)]] == [(s.arguments, s.implied, s.sent) for s in implied]
+    beside = wide[len(implied):]
     assert [s.arguments["rule_id"] for s in beside] == ["9.3.2", "9.3.4", "5.6.2.1"] and not any(s.sent for s in beside)
     lag = json.loads(implied[1].content)["result"]
     assert lag["rule"]["text"] == "11.3. ### Lag" and "11.3.1" in implied[1].sources["rule_ids"]
@@ -565,8 +568,9 @@ def test_implied_rules_follow_only_data_relations():
     implied_rules = preload_module.implied_rules
     # A pure function of rule ids and card types: no text goes in, so the same hits give the same rules.
     assert implied_rules(["9.3.1"], []) == implied_rules(["9.3.1"], []) == [
-        ("9.3.1.1", {"via": "sub-rule", "of": "9.3.1"}), ("11.3", {"via": "see", "of": "9.3.1.1"}),
-        ("9.3.2", {"via": "sibling", "of": "9.3.1"})]
+        ("9.3.1.1", {"via": "sub-rule", "of": "9.3.1"}), ("11.3", {"via": "see", "of": "9.3.1.1"})]
+    assert implied_rules(["9.3.1"], [], kinds=preload_module.ALL_IMPLIED_KINDS)[-1] == (
+        "9.3.2", {"via": "sibling", "of": "9.3.1"}), "siblings only when asked for (off by default since v20)"
     assert implied_rules(["9.3.1"], [], kinds=("children",)) == [("9.3.1.1", {"via": "sub-rule", "of": "9.3.1"})]
     assert implied_rules(["9.3.1"], [], kinds=("see",)) == [], "9.3.1 itself links nowhere"
     assert implied_rules(["4.7"], [], kinds=("see",)) == [("11.3", {"via": "see", "of": "4.7"})]
@@ -639,7 +643,8 @@ def test_implied_rules_add_the_short_rules_beside_a_hit():
     # They come after the other kinds and take nothing from them: the rest of the expansion is unchanged.
     hits, types = ["9.3.1", "4.7", "10.13"], ["Unit"]
     rest = implied_rules(hits, types, kinds=("children", "see", "card_type"))
-    full = implied_rules(hits, types)
+    assert implied_rules(hits, types) == rest, "off by default since v20"
+    full = implied_rules(hits, types, kinds=preload_module.ALL_IMPLIED_KINDS)
     assert full[:len(rest)] == rest and len(full) > len(rest)
     assert all(why["via"] == "sibling" for _, why in full[len(rest):])
     # Only short neighbours: one over CHILD_MAX_CHARS is a rule of its own.

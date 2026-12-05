@@ -145,7 +145,10 @@ from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
 # v19 (2026-12-04): no prompt text change beyond this stamp; the preload also sends up to three short rules beside a
 # search hit (``preload.implied_rules`` kind ``sibling``): three never-answered rules questions missed their rule
 # while the search found its neighbour (docs/preload-sibling-rules-2026-12-04.md).
-ASSISTANT_PROMPT_VERSION = "assistant-chat-v19"
+# v20 (2026-12-04): no prompt text change beyond this stamp; sibling rules are off by default again, so the preload
+# sends what v18 sent. In the v18 against v19 runs they cost 7 mixed points and 1 official point
+# (docs/preload-sibling-quiz-2026-12-04.md).
+ASSISTANT_PROMPT_VERSION = "assistant-chat-v20"
 MAX_TOOL_CALLS = 6
 MAX_TOOL_CALLS_LIMIT = 16           # the most a run may allow (scripts/eval_assistant.py --max-tool-calls)
 MAX_TOKENS_LIMIT = 16384            # per model step; same as scripts/mlx_chat_worker.py (see the docstring)

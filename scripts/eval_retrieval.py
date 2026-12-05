@@ -189,7 +189,8 @@ def score_method(search, scored: list[tuple[dict, dict]], form: str) -> dict:
 
 
 PRELOAD_VARIANTS = ((), ("see",), ("children",), ("card_type",), ("sibling",), ("children", "see"),
-                    ("children", "see", "card_type"), preload_module.IMPLIED_KINDS)
+                    ("children", "see", "card_type"), preload_module.IMPLIED_KINDS,
+                    preload_module.ALL_IMPLIED_KINDS)
 
 
 def variant_name(kinds: tuple[str, ...]) -> str:
