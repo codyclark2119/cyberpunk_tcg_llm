@@ -66,7 +66,7 @@ The bot must choose only from what its seat can see.
 - **The guard is a test:** two true states with the same `observe(state, seat)` must give the same choice under the
   same bot seed. Hidden cards are permuted and the seed is changed between them.
 
-### How the bot gets a state (Cody to decide)
+### How the bot gets a state (decided: route 1)
 
 Today a bot in `play_match` (`games/cyberpunk/local_match.py`) sees only its public observation and the offered
 actions. Search needs a full state to simulate, so there are two routes:
@@ -76,7 +76,8 @@ actions. Search needs a full state to simulate, so there are two routes:
 2. **The engine gains a determinise operation** (engine area). It returns a sampled state for a seat with a new seed,
    and the bot only ever sees that output. This is the cleaner boundary.
 
-Proposed: route 1 for the prototype, with the invariance test as a hard gate, and route 2 if the bot is kept.
+**Decision (Cody, 2026-12-05): route 1.** The runner hands the bot the true state, and the invariance test is a
+hard gate. Route 2 stays open if the bot is kept.
 
 ### Search
 
@@ -122,6 +123,5 @@ offers. Offers are sorted by `actionId` before any choice.
 
 **Open questions for Cody:**
 
-- Route 1 or route 2 for the state.
 - The move budget, counted in engine calls.
 - Whether the benchmark should be added to the validation console, or stay a one-off measuring script.
