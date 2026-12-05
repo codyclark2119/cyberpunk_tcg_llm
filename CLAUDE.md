@@ -171,14 +171,23 @@ and card questions with Qwen3 native tool calling, run on the Mac through MLX.
   `engine_scenario.py` and `engine_template.py` only lay out boards and match steps to engine offers.
   `data/scenario/quiz-checks-v1.json` holds hand-written engine checks of quiz questions. It is eval-derived, so it
   never feeds a prompt.
-- **Measure with `scripts/eval_assistant.py`.**
-  - Mixed quiz: `data/gold/quiz_mc_2026-11-13.jsonl` with `--sample 40 --seed N --pass-mark 35`, seeds 1 to 3.
-  - Official test: `data/gold/official_basic_test.jsonl`.
-  - Pass bar (Cody): at least 35 of 40 on the mixed quiz, across several seeds, with the Qwen3-8B 4-bit. Improve the
-    8B; gains are expected to carry to larger models.
-- **Compare arms only within one batch.** Identical prompts gave different answers on different days (about 5 of
-  40 matched), while runs within one batch are deterministic. Every batch carries its own baseline arm, and a 3-point
-  change between days is noise. Results are dated docs (`docs/engine-probe-quiz-*.md`, `docs/*-quiz-*.md`).
+- **Measure with `scripts/eval_assistant.py`, scoring every keyed question once per arm**
+  ([docs/full-quiz-measure-2026-12-04.md](docs/full-quiz-measure-2026-12-04.md)):
+  - Mixed quiz: all of `data/gold/quiz_mc_2026-11-13.jsonl` with `--pass-mark 53` (60 of its 64 questions are keyed).
+  - Official test: all of `data/gold/official_basic_test.jsonl` (37 of 40 keyed).
+  - Pass bar (Cody): at least 53 of the 60 keyed mixed-quiz questions with the Qwen3-8B 4-bit. That is the old 35 of
+    40 (87.5%). Improve the 8B; gains are expected to carry to larger models.
+  - The 40-question seeds are retired. An item gets the same answer in every sample, so seeds 1 to 3 were overlapping
+    views of one answer set.
+- **Compare arms only within one batch, and judge a change by where its flips land.**
+  - Runs within one batch are deterministic. Identical prompts gave different answers on different days, so every
+    batch carries its own baseline arm.
+  - The version stamp alone flipped 13 of 97 keyed outcomes. A total difference under about 7 of 97 is noise unless
+    the flips land on the questions the change touched.
+  - Name the target questions before the run. Split the flips by whether the change touched the question's input.
+  - Add a stamp-control arm (the baseline with only the stamp changed) when a change touches nearly every question,
+    such as prompt text.
+  - Results are dated docs (`docs/engine-probe-quiz-*.md`, `docs/*-quiz-*.md`).
 - **Tried and dropped**, with no need to retry without a new reason:
   - LoRA fine-tuning;
   - a game-flow outline in the prompt (v6);
@@ -192,8 +201,9 @@ Models run only on Cody's Mac (M3 Max, 64 GB; Qwen3-8B 4-bit about 1.4 s per mov
 - Ask Cody before every model run, and check first that no other job (a model batch or an engine baseline
   regeneration) is using the Mac. Only one runs at a time.
 - Never call the model server, including the assistant's check command, while a benchmark runs.
-- Run a quiz batch from its own git worktree at the commit being measured, under `caffeinate`, with a status file
-  that ends in `ALL DONE`. A batch of 8 runs takes about 2 hours.
+- Run a quiz batch from its own git worktree at the commit being measured, under `caffeinate` on AC power, with a
+  status file that ends in `ALL DONE`. One arm (full quiz and official test, 104 questions) takes about 45 to 60
+  minutes.
 - `nvm use` for the pinned Node. Pass `PYTHON=.venv/bin/python` to `run_tests.sh`, because the default `python3`
   is Homebrew 3.15 without the requirements.
 - An engine runtime change needs `npm run baseline:regenerate` (40 to 60 minutes on the Mac) before its PR.
