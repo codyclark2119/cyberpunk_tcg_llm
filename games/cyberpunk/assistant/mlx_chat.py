@@ -80,11 +80,13 @@ class WorkerChatModel:
         return self.response_timeout if self.response_timeout is not None else step_timeout(max_tokens)
 
     async def generate(self, messages: list[dict], tools: list[dict], *, max_tokens: int,
-                       enable_thinking: bool) -> dict:
+                       enable_thinking: bool, sampling: dict | None = None) -> dict:
         try:
-            return await self.worker.request({"messages": messages, "tools": tools, "max_tokens": max_tokens,
-                                              "enable_thinking": enable_thinking},
-                                             timeout=self.timeout_for(max_tokens))
+            payload = {"messages": messages, "tools": tools, "max_tokens": max_tokens,
+                       "enable_thinking": enable_thinking}
+            if sampling is not None:
+                payload["sampling"] = sampling
+            return await self.worker.request(payload, timeout=self.timeout_for(max_tokens))
         except ChatWorkerError as exc:
             return {"ok": False, "error": exc.code}
 

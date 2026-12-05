@@ -98,11 +98,13 @@ With no deck loaded the system message is the bare prompt.
 
 from __future__ import annotations
 
+import collections
 import hashlib
 import json
 import math
 import re
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -148,7 +150,10 @@ from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
 # v20 (2026-12-04): no prompt text change beyond this stamp; sibling rules are off by default again, so the preload
 # sends what v18 sent. In the v18 against v19 runs they cost 7 mixed points and 1 official point
 # (docs/preload-sibling-quiz-2026-12-04.md).
-ASSISTANT_PROMPT_VERSION = "assistant-chat-v20"
+# v21 (2026-12-05): optional seeded sampling for the answer stage, and run_voted_turn (the majority of several
+# seeded answers). Qwen3's model card advises against greedy decoding in thinking mode. Default runs stay greedy
+# and unchanged apart from this stamp. See docs/answer-voting-2026-12-05.md.
+ASSISTANT_PROMPT_VERSION = "assistant-chat-v21"
 MAX_TOOL_CALLS = 6
 MAX_TOOL_CALLS_LIMIT = 16           # the most a run may allow (scripts/eval_assistant.py --max-tool-calls)
 MAX_TOKENS_LIMIT = 16384            # per model step; same as scripts/mlx_chat_worker.py (see the docstring)
@@ -271,7 +276,12 @@ EMPTY_MESSAGE = "The model returned no answer text."
 
 class ChatModel(Protocol):
     async def generate(self, messages: list[dict], tools: list[dict], *, max_tokens: int,
-                       enable_thinking: bool) -> dict: ...
+                       enable_thinking: bool, sampling: dict | None = None) -> dict: ...
+
+
+def _sampling_kwargs(sampling: dict | None) -> dict:
+    """Pass `sampling` to a model only when it is set, so models without the keyword keep working."""
+    return {} if sampling is None else {"sampling": sampling}
 
 
 @dataclass
@@ -685,11 +695,12 @@ def _snapped(arguments: Any, prefer: list[str]) -> tuple[Any, list[str]]:
 
 
 async def _verify_answer(messages: list[dict], model: ChatModel, add, turn: TurnResult, *, max_tokens: int,
-                         enable_thinking: bool) -> None:
+                         enable_thinking: bool, sampling: dict | None = None) -> None:
     """The restriction check (see the module docstring); replaces ``turn.answer`` only with a usable reply."""
     draft = turn.answer
     check = list(messages) + [{"role": "assistant", "content": draft}, {"role": "user", "content": VERIFY_PROMPT}]
-    reply = await model.generate(check, [], max_tokens=max_tokens, enable_thinking=enable_thinking)
+    reply = await model.generate(check, [], max_tokens=max_tokens, enable_thinking=enable_thinking,
+                                 **_sampling_kwargs(sampling))
     if not isinstance(reply, dict) or reply.get("ok") is not True or not isinstance(reply.get("text"), str):
         error = reply.get("error", "model_error") if isinstance(reply, dict) else "model_error"
         add({"kind": "model", "verify": True, "ok": False, "error": error, "kept": "draft"})
@@ -714,7 +725,8 @@ async def run_turn(history: list[dict], user_message: str, model: ChatModel, *,
                    preload_cards: list[str] | None = None, max_prompt_tokens: int | None = None,
                    engine_check: bool = True, engine_scenario: bool = True,
                    preload_demos: bool = False, engine_probe: bool = DEFAULT_ENGINE_PROBE,
-                   verify_restrictions: bool = DEFAULT_VERIFY_RESTRICTIONS) -> TurnResult:
+                   verify_restrictions: bool = DEFAULT_VERIFY_RESTRICTIONS,
+                   sampling: dict | None = None) -> TurnResult:
     """Run one user turn to an answer, an error or the tool-call cap. ``history`` is not modified.
 
     ``deck`` is the session's loaded deck (see ``deck_context``), or None.
@@ -730,6 +742,8 @@ async def run_turn(history: list[dict], user_message: str, model: ChatModel, *,
     (``--preload-demos``; off by default since v11). ``engine_probe=False`` skips the engine probe
     (``--no-engine-probe``); it runs only with engine_scenario offered and a card looked up by the preload.
     ``verify_restrictions=False`` skips the restriction check (``--no-verify-restrictions``).
+    ``sampling``: sampler settings with a seed (temperature, top_p, top_k, min_p, seed) for the answer stage and the
+    restriction check; None keeps greedy decoding. The engine probe always stays greedy.
     """
     started = time.monotonic()
     max_tokens = default_max_tokens(enable_thinking) if max_tokens is None else max_tokens
@@ -798,7 +812,8 @@ async def run_turn(history: list[dict], user_message: str, model: ChatModel, *,
         fitted = guard.fit(messages)
         if fitted is not None:
             add(fitted)
-        reply = await model.generate(messages, specs, max_tokens=max_tokens, enable_thinking=enable_thinking)
+        reply = await model.generate(messages, specs, max_tokens=max_tokens, enable_thinking=enable_thinking,
+                                     **_sampling_kwargs(sampling))
         if isinstance(reply, dict) and reply.get("error") == "prompt_too_large":
             # The worker counted the real prompt and refused it: learn its size, drop more, ask again.
             add({"kind": "model", "ok": False, "error": "prompt_too_large", "promptTokens": reply.get("promptTokens"),
@@ -870,6 +885,58 @@ async def run_turn(history: list[dict], user_message: str, model: ChatModel, *,
             messages.append({"role": "tool", "content": json.dumps(result, ensure_ascii=False,
                                                                    separators=(",", ":"))})
     if verify_restrictions and turn.stop_reason == "answer" and RESTRICTION_RE.search(turn.answer):
-        await _verify_answer(messages, model, add, turn, max_tokens=max_tokens, enable_thinking=enable_thinking)
+        await _verify_answer(messages, model, add, turn, max_tokens=max_tokens, enable_thinking=enable_thinking,
+                             sampling=sampling)
     turn.elapsed_ms = round((time.monotonic() - started) * 1000, 2)
     return turn
+
+
+# Qwen3 model card, thinking mode: "use Temperature=0.6, TopP=0.95, TopK=20, and MinP=0" and "DO NOT use greedy
+# decoding". run_voted_turn adds the seed for each vote.
+QWEN3_THINKING_SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0}
+
+
+@dataclass
+class VotedTurn:
+    """The answer kept by majority over several seeded turns, and what each vote said."""
+
+    turn: TurnResult
+    verdict: str | None
+    votes: list[dict]
+
+
+def majority_verdict(verdicts: list[str | None]) -> str | None:
+    """The most common verdict that is not None. A tie goes to the verdict given first; None if no vote gave one."""
+    counts = collections.Counter(v for v in verdicts if v is not None)
+    if not counts:
+        return None
+    best = max(counts.values())
+    return next(v for v in verdicts if v is not None and counts[v] == best)
+
+
+async def run_voted_turn(history: list[dict], user_message: str, model: ChatModel, *, votes: int, sampling: dict,
+                         verdict: Callable[[str], str | None], **turn_kwargs) -> VotedTurn:
+    """Run the turn once for each seed 1..votes with the given sampler settings, and keep the majority verdict.
+
+    The preload is code and the engine probe decodes greedily, so every vote starts from the same messages; only the
+    answer stage and the restriction check are sampled. The kept turn is the first vote whose verdict won, or vote 1
+    when no vote gave a verdict.
+    """
+    if isinstance(votes, bool) or not isinstance(votes, int) or votes < 1:
+        raise ValueError("votes must be a whole number of at least 1")
+    if not isinstance(sampling, dict) or "seed" in sampling:
+        raise ValueError("sampling must be the sampler settings without a seed; the votes use seeds 1..votes")
+    turns = []
+    for seed in range(1, votes + 1):
+        turns.append(await run_turn(history, user_message, model, sampling={**sampling, "seed": seed}, **turn_kwargs))
+    verdicts = [verdict(turn.answer) for turn in turns]
+    winner = majority_verdict(verdicts)
+    kept = turns[verdicts.index(winner)] if winner is not None else turns[0]
+    return VotedTurn(
+        turn=kept,
+        verdict=winner,
+        votes=[
+            {"seed": seed, "verdict": v, "stop_reason": t.stop_reason, "elapsed_ms": t.elapsed_ms}
+            for seed, (t, v) in enumerate(zip(turns, verdicts), start=1)
+        ],
+    )

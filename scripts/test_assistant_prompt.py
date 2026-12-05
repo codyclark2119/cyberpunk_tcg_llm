@@ -251,7 +251,7 @@ def test_system_prompt_v4_warns_from_the_snapshot_wording():
                    # v4: policy is answered from the Tournament Rules and cited; what neither covers is not covered.
                    "Tournament procedure, penalties, deck registration, event policy: use the Tournament Rules "
                    "(TR 3.4.2), cite them. Anything in neither is not covered.",
-                   "Snapshot 2026-11-17, TR 2026-12-03. Prompt assistant-chat-v20."):
+                   "Snapshot 2026-11-17, TR 2026-12-03. Prompt assistant-chat-v21."):
         assert needle in SYSTEM_PROMPT, needle
     assert "not in the snapshot" not in SYSTEM_PROMPT, "v3's 'policy is not in the snapshot' is gone"
     assert "rule:TR 3.4.2" in {d["doc_id"] for d in tools.rule_docs()}, "the prompt's example id exists"
@@ -308,7 +308,7 @@ def test_v7_addition_stays_under_its_budget():
     added = v7_addition()
     assert len(added) <= V7_ADDITION_MAX_CHARS, len(added)
     assert len(SYSTEM_PROMPT) == len(base_prompt()) + len(added) + len(v8_addition()) + len(v9_addition())
-    assert ASSISTANT_PROMPT_VERSION == "assistant-chat-v20" and "Prompt assistant-chat-v20." in SYSTEM_PROMPT
+    assert ASSISTANT_PROMPT_VERSION == "assistant-chat-v21" and "Prompt assistant-chat-v21." in SYSTEM_PROMPT
 
 
 def test_v8_engine_guidance_is_one_short_general_line():
@@ -509,7 +509,9 @@ def test_no_code_path_reads_the_question_beyond_the_linker():
             and not line.strip().startswith(("async def", "def", "#"))]
     assert uses == ['return [{"role": "system", "content": system}, *history, {"role": "user", "content": user_message}]',
                     "messages = build_messages(history, user_message, deck, max_tool_calls=max_tool_calls, engine_check=engine_check,",
-                    "auto = run_preload(user_message if preload_text is None else preload_text, k=preload_k,"], uses
+                    "auto = run_preload(user_message if preload_text is None else preload_text, k=preload_k,",
+                    # run_voted_turn only hands the question on to run_turn, once per vote.
+                    'turns.append(await run_turn(history, user_message, model, sampling={**sampling, "seed": seed}, **turn_kwargs))'], uses
     preload_source = (REPO_ROOT / "games/cyberpunk/assistant/preload.py").read_text(encoding="utf-8")
     body = preload_source[preload_source.index("def preload("):]
     body = body[body.index('"""', body.index('"""') + 3) + 3:]  # the code after the docstring
