@@ -202,6 +202,8 @@ def list_runs(runs_dir: Path = RUNS_DIR) -> list[dict]:
             for key in ("sample", "seed", "pass_mark"):  # only in sampled or pass-marked runs' headers
                 if key in header:
                     entry[key] = header[key]
+            for key in ("sampler", "votes"):  # None when the run decoded greedily
+                entry[key] = header.get(key)
             if "pass_mark" in header and not entry.get("incomplete"):
                 entry["passed"] = entry["summary"]["correct"] >= header["pass_mark"]
         except (EvalSetError, FileNotFoundError, ValueError, AttributeError) as exc:

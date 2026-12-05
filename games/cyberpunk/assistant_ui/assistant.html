@@ -97,6 +97,8 @@ __SCRIPT__</script>
         <label>Sample N keyed questions<input type="number" id="evalSample" min="1" step="1" placeholder="e.g. 40 (needs a seed)"></label>
         <label>Seed<input type="number" id="evalSeed" min="0" step="1" placeholder="e.g. 1"></label>
         <label>Pass mark<input type="number" id="evalPassMark" min="1" step="1" placeholder="e.g. 35"></label>
+        <label>Sampler<select id="evalSampler"><option value="">Greedy (default)</option><option value="qwen3-thinking">Qwen3 thinking, seeded</option></select></label>
+        <label>Votes<input type="number" id="evalVotes" min="1" max="9" step="1" placeholder="1"></label>
         <label class="inline"><input type="checkbox" id="evalThinking"> think first</label>
         <label class="inline"><input type="checkbox" id="evalPreload"> look up rules and cards first</label>
         <label class="inline"><input type="checkbox" id="evalForce"> replace a run of this name</label>
