@@ -6,7 +6,8 @@ everything that trains or prompts the assistant, its rows have one fixed shape,
 and its labels come from the engine. So: the reserved seed prefixes are refused;
 a tiny real build (one seed, one engine worker) writes well-formed rows with
 card slugs from the card data, deterministically, and the engine re-confirms
-them; nothing under games/ or the two training builders mentions the quiz; the
+them; nothing under games/ but the Eval tab's set listing (eval_store.py, which
+only the Eval tab imports) and neither training builder mentions the quiz; the
 gold leak guard drops nothing, or the test names what it drops; and each class
 keeps equal Yes and No. Needs node and installed npm dependencies; no model.
 """
@@ -17,6 +18,7 @@ import argparse
 import contextlib
 import io
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -85,10 +87,19 @@ def test_tiny_build_deterministic_and_verified():
 
 
 def test_isolation_and_leak_guard():
-    for path in list((REPO_ROOT / "games").rglob("*.py")) + [REPO_ROOT / "scripts/build_tf_dataset.py",
-                                                            REPO_ROOT / "scripts/build_engine_tf_items.py"]:
+    # The Eval tab's set listing is the one file under games/ that may name the quiz, and only the Eval tab
+    # imports it, so the quiz never reaches a prompt; neither training builder mentions it.
+    listing = REPO_ROOT / "games/cyberpunk/assistant/eval_store.py"
+    games = sorted((REPO_ROOT / "games").rglob("*.py"))
+    for path in games + [REPO_ROOT / "scripts/build_tf_dataset.py", REPO_ROOT / "scripts/build_engine_tf_items.py"]:
+        if path == listing:
+            continue
         text = path.read_text(encoding="utf-8")
         assert "engine_quiz" not in text and "engine-quiz" not in text, path
+    assert "data/engine_quiz" in listing.read_text(encoding="utf-8")
+    users = [p.relative_to(REPO_ROOT).as_posix() for p in games
+             if p != listing and re.search(r"\beval_store\b", p.read_text(encoding="utf-8"))]
+    assert users == ["games/cyberpunk/assistant_app.py"], users
     _, _, manifest = tiny()
     dropped = manifest["leak_guard"]["dropped"]
     assert dropped == 0, f"leak guard dropped {dropped}: {manifest['leak_guard']['tripped_first_pass']}"

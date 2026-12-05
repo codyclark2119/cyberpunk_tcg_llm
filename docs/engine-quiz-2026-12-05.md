@@ -27,6 +27,9 @@ sample below. No model has answered it yet.
     The first review found one ("attacking your Corpo Security ... your Corpo Security is ready"), and the filter
     dropped 5.
   - **Balance:** each class keeps at most 60 per label, with Yes and No equal.
+- **Eval tab:** the page lists the set after the gold sets, marked "engine-labelled, not gold". Notes on its
+  questions go to `eval/notes/` as for any set. `eval_store.py` is the only file under `games/` that names its
+  folder, and only the Eval tab imports it, so the set cannot reach a prompt. `test_engine_quiz.py` checks both.
 - **Checks:** 40 rows replayed on the engine matched their labels, and `--check` rebuilds the set byte for byte.
 - **Engine and cards:** `0.4.105-effect-sell-not-action`, 605 positions and 25 distinct cards.
 
@@ -57,7 +60,8 @@ sample below. No model has answered it yet.
 This is 20 questions: 2 Yes and 2 No from each class, picked by a hash of the id. "Why" is the fact the builder
 says decides the answer.
 
-Please mark each one valid or not within the established rules. An invalid question points to a builder fault,
+Please mark each one valid or not within the established rules, here or as a note on the question in the Eval
+tab. An invalid question points to a builder fault,
 and that fault gets fixed for the whole class, never by editing a row.
 
 | # | Id | Class | Question | Engine | Why | Valid? |

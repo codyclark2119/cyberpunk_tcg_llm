@@ -38,8 +38,10 @@ live in ``games/cyberpunk/assistant_ui/`` and are inlined into ``ASSISTANT_HTML`
 at import (no CDN, works offline). The theme is dark by default with a light
 variant behind a header toggle; the choice is kept in the browser only.
 
-Eval tab: the multiple-choice gold sets under ``data/gold/`` (questions,
-choices, the key and a review note per question), a Run button and the scored
+Eval tab: the multiple-choice gold sets under ``data/gold/``, then the
+engine-labelled sets (``eval_store.ENGINE_SET_DIR``, marked "engine-labelled,
+not gold"), each with its questions, choices, key and a review note per
+question; a Run button; and the scored
 runs under ``eval/runs/``. Notes are written atomically to a sidecar under
 ``eval/notes/`` and never to ``data/gold/`` (``assistant/eval_store.py``). The
 Run button is one allowlisted ``Runner`` action (``eval_action``, the same
@@ -91,6 +93,7 @@ import re
 import secrets
 from collections import OrderedDict
 from dataclasses import dataclass, field
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from games.cyberpunk.assistant import eval_store
@@ -488,16 +491,25 @@ def registry_view() -> dict:
 
 
 def build_assistant_app(*, token: str | None = None, lan: bool = False, chat: ChatService | None = None,
-                        gold_dir=None, runs_dir=None, notes_dir=None, reports_dir=None):
+                        gold_dir=None, engine_set_dir=None, runs_dir=None, notes_dir=None, reports_dir=None):
     """The FastAPI app: the monitor's app (token, job routes) plus the tool, chat and eval routes and a
-    Host/Origin guard. ``gold_dir``, ``runs_dir``, ``notes_dir`` and ``reports_dir`` default to data/gold,
-    eval/runs, eval/notes and eval/reports; tests point them at temporary directories."""
+    Host/Origin guard. ``gold_dir``, ``engine_set_dir``, ``runs_dir``, ``notes_dir`` and ``reports_dir``
+    default to data/gold, ``eval_store.ENGINE_SET_DIR``, eval/runs, eval/notes and eval/reports; tests point
+    them at temporary directories."""
     chat = chat if chat is not None else ChatService()
-    gold_dir = eval_store.GOLD_DIR if gold_dir is None else gold_dir
+    gold_dir = Path(eval_store.GOLD_DIR if gold_dir is None else gold_dir)
+    engine_set_dir = Path(eval_store.ENGINE_SET_DIR if engine_set_dir is None else engine_set_dir)
     runs_dir = eval_store.RUNS_DIR if runs_dir is None else runs_dir
     notes_dir = eval_store.NOTES_DIR if notes_dir is None else notes_dir
     sets = eval_store.list_sets(gold_dir)
-    set_paths = {s["name"]: _repo_relative(gold_dir / s["name"]) for s in sets}
+    gold_names = {s["name"] for s in sets}
+    sets += [s for s in eval_store.list_sets(engine_set_dir, source="engine") if s["name"] not in gold_names]
+    set_dirs = {s["name"]: gold_dir if s["source"] == "gold" else engine_set_dir for s in sets}
+    set_paths = {s["name"]: _repo_relative(set_dirs[s["name"]] / s["name"]) for s in sets}
+
+    def set_dir_of(name) -> Path:
+        """The directory a listed set lives in; anything else is looked up (and refused) under gold."""
+        return set_dirs.get(name, gold_dir) if isinstance(name, str) else gold_dir
     reports_dir = eval_store.REPORTS_DIR if reports_dir is None else reports_dir
     action = eval_action(chat, list(set_paths.values()), runs_dir)
     actions = [action, index_action(), retrieval_action(reports_dir)]
@@ -652,7 +664,7 @@ def build_assistant_app(*, token: str | None = None, lan: bool = False, chat: Ch
         @app.get("/api/eval/sets/{name}")
         def eval_set(name: str):
             try:
-                path = eval_store.set_path(name, gold_dir)
+                path = eval_store.set_path(name, set_dir_of(name))
                 return {"name": name, "path": set_paths.get(name), "sha256": eval_store.file_sha256(path),
                         "items": eval_store.load_mc_set(path), "notes": eval_store.read_notes(name, notes_dir)}
             except FileNotFoundError:
@@ -670,7 +682,8 @@ def build_assistant_app(*, token: str | None = None, lan: bool = False, chat: Ch
                 return eval_refusal("Send {set, id, note}.", 400)
             try:
                 notes = eval_store.write_note(payload["set"], payload["id"], payload["note"],
-                                              gold_dir=gold_dir, notes_dir=notes_dir)
+                                              gold_dir=gold_dir, notes_dir=notes_dir,
+                                              set_dir=set_dir_of(payload["set"]))
             except FileNotFoundError:
                 return eval_refusal("No such set.", 404)
             except (KeyError, TypeError):

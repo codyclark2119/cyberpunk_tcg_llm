@@ -426,8 +426,9 @@ row per question (chosen, key, outcome, known-incorrect pick, tools called, rule
 and card slugs returned, cap and length flags, answer, full trace) and a summary. The
 file is deterministic and timestamp-free and is never replaced without `--force`;
 items with `correct: null` are recorded as unscored. The page's Eval tab shows each
-set with its key and a review note per question (saved to `eval/notes/`, never to
-`data/gold/`), a Run button that starts the scorer with the page's model settings
+gold set, then each engine-labelled set under `data/engine_quiz/` (marked "engine-labelled,
+not gold"), with its key and a review note per question (saved to `eval/notes/`, never to
+`data/gold/` or `data/engine_quiz/`), a Run button that starts the scorer with the page's model settings
 (one job at a time; chat pauses while it runs) and the runs with per-question
 outcomes and traces.
 
@@ -900,7 +901,10 @@ python scripts/test_engine_tf_items.py
 multiple-choice set format, answered by the engine, from the same five classes and audit as the legality items
 above. Its seeds use their own prefix (`engine-quiz-v1`), which never feeds training or a prompt. Each question is
 worded as a question, and one that names two of your cards by the same name is dropped. Each class is capped at 60
-per label. It never counts as gold, and it counts in a measurement only after Cody accepts its review sample
+per label. The Eval tab lists it after the gold sets, marked "engine-labelled, not gold", and keeps review
+notes on its questions in `eval/notes/` like any set. Only `eval_store.py` names its folder under `games/`, and
+only the Eval tab imports that module, so the set never reaches a prompt.
+It never counts as gold, and it counts in a measurement only after Cody accepts its review sample
 ([docs/engine-quiz-2026-12-05.md](docs/engine-quiz-2026-12-05.md)).
 
 ```bash

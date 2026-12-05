@@ -169,7 +169,8 @@ def eval_dirs():
 
 def app_client(root: Path, *, model_path: str | None = "models/qwen3-8b-4bit", chat: ChatService | None = None):
     chat = chat or ChatService(object(), model_path=model_path)
-    app = build_assistant_app(chat=chat, gold_dir=root / "gold", runs_dir=root / "runs", notes_dir=root / "notes")
+    app = build_assistant_app(chat=chat, gold_dir=root / "gold", engine_set_dir=root / "engine",
+                              runs_dir=root / "runs", notes_dir=root / "notes")
     return TestClient(app), chat, app
 
 
@@ -1243,6 +1244,43 @@ def test_notes_save_atomically_and_never_touch_gold():
             pass
         assert tree_digest(root / "gold") == gold_before
     assert tree_digest(REPO_ROOT / "data/gold") == repo_gold
+
+
+def test_eval_tab_lists_engine_labelled_sets_after_gold():
+    committed = eval_store.list_sets(eval_store.ENGINE_SET_DIR, source="engine")
+    assert [s["name"] for s in committed] == ["engine-quiz-v1.jsonl"], committed
+    assert committed[0]["source"] == "engine" and committed[0]["scored"] == committed[0]["items"] > 0
+    rows = read_jsonl(eval_store.ENGINE_SET_DIR / "engine-quiz-v1.jsonl", missing_ok=False)
+    assert {r["answer_key_by"] for r in rows} == {"engine"}
+    with eval_dirs() as root:
+        engine = root / "engine"
+        engine.mkdir()
+        (engine / "eq-mini.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows[:4]), encoding="utf-8")
+        shutil.copyfile(GOLD, engine / GOLD.name)  # a gold name in the engine folder: gold wins
+        engine_before = tree_digest(engine)
+        client, _, _ = app_client(root)
+        with client:
+            config = client.get("/api/eval/config", headers=LOCAL).json()
+            assert [(s["name"], s["source"]) for s in config["sets"]] == [(GOLD.name, "gold"), ("eq-mini.jsonl", "engine")]
+            assert config["sets"][0]["path"].endswith("gold/" + GOLD.name)
+            assert config["sets"][1]["path"].endswith("engine/eq-mini.jsonl")
+            data = client.get("/api/eval/sets/eq-mini.jsonl", headers=LOCAL).json()
+            assert [i["id"] for i in data["items"]] == [r["id"] for r in rows[:4]] and data["notes"] == {}
+            ok = client.post("/api/eval/notes", headers=LOCAL, json={"set": "eq-mini.jsonl", "id": rows[0]["id"],
+                                                                      "note": "valid"})
+            assert ok.status_code == 200 and ok.json()["note"] == "valid"
+            assert read_jsonl(root / "notes" / "eq-mini.jsonl") == [{"id": rows[0]["id"], "note": "valid"}]
+            assert client.get("/api/eval/sets/eq-mini.jsonl", headers=LOCAL).json()["notes"] == {rows[0]["id"]: "valid"}
+            gold_data = client.get(f"/api/eval/sets/{GOLD.name}", headers=LOCAL).json()
+            assert gold_data["path"].endswith("gold/" + GOLD.name)
+        try:
+            eval_store.write_note("eq-mini.jsonl", rows[0]["id"], "x", gold_dir=root / "gold", notes_dir=engine,
+                                  set_dir=engine)
+            raise AssertionError("wrote notes into the engine set's directory")
+        except eval_store.EvalSetError:
+            pass
+        assert tree_digest(engine) == engine_before
+    assert "engine-labelled, not gold" in page_script()
 
 
 def page_script() -> str:
