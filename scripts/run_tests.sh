@@ -72,11 +72,12 @@ py-assistant-tools   | quick | "$PY" scripts/test_assistant_tools.py           |
 py-assistant-decks   | quick | "$PY" scripts/test_assistant_deck_tools.py      | line:PASS assistant deck tools: 12/12
 py-assistant-loop    | quick | "$PY" scripts/test_assistant_loop.py            | line:PASS assistant loop: 44/44
 py-assistant-ui      | quick | "$PY" scripts/test_assistant_ui.py              | line:PASS assistant UI: 31/31
-py-assistant-eval    | quick | "$PY" scripts/test_assistant_eval.py            | line:PASS assistant eval: 38/38
+py-assistant-eval    | quick | "$PY" scripts/test_assistant_eval.py            | line:PASS assistant eval: 39/39
 py-assistant-retrieval | quick | "$PY" scripts/test_assistant_retrieval.py    | line:PASS assistant retrieval: 15/15
 py-assistant-prompt  | quick | "$PY" scripts/test_assistant_prompt.py          | line:PASS assistant prompt: 21/21
 py-tf-dataset        | quick | "$PY" scripts/test_tf_dataset.py               | line:PASS tf dataset: 41/41
 py-engine-tf-items   | quick | "$PY" scripts/test_engine_tf_items.py          | line:PASS engine tf items: 14/14
+py-engine-quiz       | quick | "$PY" scripts/test_engine_quiz.py              | line:PASS engine quiz: 7/7
 py-engine-positions  | quick | "$PY" scripts/test_engine_positions.py         | line:PASS engine positions: 10/10
 py-engine-check      | quick | "$PY" scripts/test_engine_check.py            | line:PASS engine check: 7/7
 py-engine-scenario   | quick | "$PY" scripts/test_engine_scenario.py         | line:PASS engine scenario: 27/27

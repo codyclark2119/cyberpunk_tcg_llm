@@ -5,6 +5,12 @@ A multiple-choice set is a gold file under ``data/gold/`` (see
 ``correct`` letter or null (null = unscored) and ``known_incorrect`` letters. A
 person wrote and keyed it, so nothing here ever writes to ``data/gold/``.
 
+An engine-labelled set lives under ``data/engine_quiz/`` (``scripts/build_engine_quiz.py``): the same format,
+but the engine set every key and no person did, so it is never gold. The Eval tab lists it after the gold sets
+with ``source: "engine"``; a gold set of the same name wins. Nothing here writes to that directory either. This
+module is the only one under ``games/`` that names it, and only the Eval tab imports this module, so the set
+never reaches a prompt (``scripts/test_engine_quiz.py`` checks both).
+
 Review notes live beside the runs, in ``eval/notes/<set stem>.jsonl`` (one
 ``{"id", "note"}`` row per question), written atomically with
 ``write_jsonl_atomic``. A run is ``eval/runs/<name>.jsonl`` written by
@@ -28,6 +34,7 @@ from games.cyberpunk.config import REPO_ROOT
 from harness.core.io import file_sha256, read_jsonl, write_jsonl_atomic
 
 GOLD_DIR = REPO_ROOT / "data/gold"
+ENGINE_SET_DIR = REPO_ROOT / "data/engine_quiz"
 RUNS_DIR = REPO_ROOT / "eval/runs"
 NOTES_DIR = REPO_ROOT / "eval/notes"
 SET_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.jsonl$")
@@ -88,17 +95,17 @@ def load_mc_set(path: Path) -> list[dict]:
     return rows
 
 
-def list_sets(gold_dir: Path = GOLD_DIR) -> list[dict]:
-    """The multiple-choice sets in ``gold_dir`` (files that are not MC sets are skipped)."""
+def list_sets(set_dir: Path = GOLD_DIR, source: str = "gold") -> list[dict]:
+    """The multiple-choice sets in ``set_dir``, each tagged with ``source`` (files that are not MC sets are skipped)."""
     out = []
-    for path in sorted(Path(gold_dir).glob("*.jsonl")):
+    for path in sorted(Path(set_dir).glob("*.jsonl")):
         if not SET_NAME_RE.match(path.name):
             continue
         try:
             items = load_mc_set(path)
         except EvalSetError:
             continue
-        out.append({"name": path.name, "items": len(items),
+        out.append({"name": path.name, "source": source, "items": len(items),
                     "scored": sum(1 for i in items if i.get("correct") is not None),
                     "sha256": file_sha256(path)})
     return out
@@ -129,9 +136,12 @@ def read_notes(set_name: str, notes_dir: Path = NOTES_DIR) -> dict[str, str]:
 
 
 def write_note(set_name: str, item_id: str, note: str, *, gold_dir: Path = GOLD_DIR,
-               notes_dir: Path = NOTES_DIR) -> dict[str, str]:
-    """Set (or, with empty text, remove) one question's note; the sidecar is rewritten atomically."""
-    items = load_mc_set(set_path(set_name, gold_dir))
+               notes_dir: Path = NOTES_DIR, set_dir: Path | None = None) -> dict[str, str]:
+    """Set (or, with empty text, remove) one question's note; the sidecar is rewritten atomically.
+
+    ``set_dir`` is where the set lives when it is not a gold set (an engine-labelled set)."""
+    set_dir = gold_dir if set_dir is None else set_dir
+    items = load_mc_set(set_path(set_name, set_dir))
     if item_id not in {i["id"] for i in items}:
         raise KeyError(item_id)
     if not isinstance(note, str) or len(note) > MAX_NOTE_CHARS:
@@ -139,6 +149,8 @@ def write_note(set_name: str, item_id: str, note: str, *, gold_dir: Path = GOLD_
     path = notes_path(set_name, notes_dir)
     if Path(gold_dir).resolve() in path.resolve().parents:
         raise EvalSetError("notes never go under the gold directory")
+    if Path(set_dir).resolve() in path.resolve().parents:
+        raise EvalSetError("notes never go under a set's directory")
     notes = read_notes(set_name, notes_dir)
     if note.strip():
         notes[item_id] = note
