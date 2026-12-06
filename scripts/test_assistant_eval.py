@@ -304,7 +304,7 @@ def test_fake_run_writes_header_records_and_summary_deterministically():
     from games.cyberpunk.assistant.loop import ASSISTANT_PROMPT_VERSION
     from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
     assert header["assistant_prompt_version"] == ASSISTANT_PROMPT_VERSION and header["rules_version"] == RULES_VERSION
-    assert header["assistant_prompt_version"] == "assistant-chat-v22", "the default fake run names the v21 prompt"
+    assert header["assistant_prompt_version"] == "assistant-chat-v23", "the default fake run names the v23 prompt"
     assert header["tournament_rules_version"] == TOURNAMENT_RULES_VERSION
     assert len(items) == 40 and summary["kind"] == "summary"
     keys = {"kind", "id", "chosen", "correct", "outcome", "parse", "known_incorrect", "known_incorrect_hit",
@@ -325,13 +325,10 @@ def test_fake_run_writes_header_records_and_summary_deterministically():
         assert all("implied" in s for s in record["trace"][:len(auto)] if s["tool"] == "get_rule")
         # With a card looked up, the engine probe asks once first; the fake answers NONE, so no probe tool step.
         probe = ["model"] if "get_card" in cards else []
-        # The research step then asks once; the fake answers NONE, so it adds a model step and no tool step.
-        research = ["model"]
-        assert [s["kind"] for s in record["trace"]] == ["tool"] * len(auto) + probe + research + [
-            "model", "tool", "model"]
+        # The research step is off by default (v23), so a default run adds no research step.
+        assert [s["kind"] for s in record["trace"]] == ["tool"] * len(auto) + probe + ["model", "tool", "model"]
         assert [s for s in record["trace"] if s.get("probe")] == record["trace"][len(auto):len(auto) + len(probe)]
-        assert [s for s in record["trace"] if s.get("research")] == record["trace"][
-            len(auto) + len(probe):len(auto) + len(probe) + 1]
+        assert not any(s.get("research") for s in record["trace"]), "the research step is off by default"
         assert all(s.get("auto") for s in record["trace"][:len(auto)])
         assert record["trace"][len(auto) - 1]["step"] == len(auto), "the automatic steps come first"
         assert record["outcome"] == scorer().outcome_of(record["chosen"], record["correct"])
@@ -1555,7 +1552,7 @@ def test_eval_tab_shows_linked_cards():
     assert json.loads(out.stdout) == ["linked cards: a-b, c", "linked cards: none", ""]
 
 
-def test_no_research_reaches_run_turn_and_the_header_records_it():
+def test_research_flag_reaches_run_turn_and_the_header_records_it():
     module = scorer()
     original = module.run_turn
     seen: list[bool] = []
@@ -1567,7 +1564,7 @@ def test_no_research_reaches_run_turn_and_the_header_records_it():
     runs = {}
     module.run_turn = spy
     try:
-        for flag, name in (("--no-research", "off"), (None, "on")):
+        for flag, name in (("--research", "on"), (None, "off")):
             with tempfile.TemporaryDirectory() as tmp:
                 extra = [flag] if flag else []
                 code, _, err = main_in_process("--set", str(GOLD), "--fake", "--sample", "2", "--seed", "1", "--name", name,
@@ -1576,8 +1573,8 @@ def test_no_research_reaches_run_turn_and_the_header_records_it():
                 runs[name] = read_jsonl(Path(tmp) / f"{name}.jsonl")[0]
     finally:
         module.run_turn = original
-    assert seen and seen[:2] == [False, False] and seen[2:] == [True] * (len(seen) - 2)
-    assert runs["off"]["research"] is False and "research" not in runs["on"], "a default header is unchanged"
+    assert seen and seen[:2] == [True, True] and seen[2:] == [False] * (len(seen) - 2)
+    assert runs["on"]["research"] is True and "research" not in runs["off"], "a default header is unchanged"
 
 
 def run(node: str) -> None:

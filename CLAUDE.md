@@ -193,7 +193,9 @@ and card questions with Qwen3 native tool calling, run on the Mac through MLX.
   - LoRA fine-tuning;
   - a game-flow outline in the prompt (v6);
   - preload card demos (v10, off by default);
-  - engine_check, which the model never calls on its own.
+  - engine_check, which the model never calls on its own;
+  - a research step after the probe (v22): 2 questions gained, 3 lost, so it is off by default since v23
+    (`--research`; docs/research-step-results-2026-12-06.md).
 
 ## Model runs on the Mac
 

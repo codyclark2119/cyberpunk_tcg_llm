@@ -19,8 +19,8 @@ before the model speaks) are on by default; ``--no-thinking`` and
 ``--no-preload`` set the page's defaults off, and the page has a toggle for each.
 ``--no-engine-probe`` turns off the engine probe (the model builds the question's
 board with engine_scenario before answering a card question; on by default).
-``--no-research`` turns off the research step (one search_rules or get_rule call in
-rules terms after the preload, sending only rules not already sent; on by default).
+``--research`` turns on the research step (one search_rules or get_rule call in
+rules terms after the preload, sending only rules not already sent; off by default).
 ``--no-verify-restrictions`` turns off the restriction check (an answer that says
 something cannot happen is checked once against the rules it rests on; on by default).
 ``--max-prompt-tokens`` (default 32,768) and ``--worker-timeout`` (default:
@@ -66,9 +66,9 @@ def main():
     parser.add_argument("--engine-probe", action=argparse.BooleanOptionalAction, default=True,
                         help="before answering a card question, have the model build its board with "
                              "engine_scenario (default on)")
-    parser.add_argument("--research", action=argparse.BooleanOptionalAction, default=True,
+    parser.add_argument("--research", action=argparse.BooleanOptionalAction, default=False,
                         help="after the preload, let the model make one search_rules or get_rule call in rules "
-                             "terms; only rules not already sent join the conversation (default on)")
+                             "terms; only rules not already sent join the conversation (default off)")
     parser.add_argument("--verify-restrictions", action=argparse.BooleanOptionalAction, default=True,
                         help="check an answer that says something cannot happen against the rules it rests on "
                              "(default on)")

@@ -20,6 +20,7 @@ import asyncio
 import copy
 import dataclasses
 import importlib.util
+import inspect
 import json
 import math
 import re
@@ -1272,6 +1273,9 @@ def test_research_off_makes_no_research_generation():
     model = ThinkingScriptedModel(["Answer."])
     result = research_turn(model, research=False)
     assert result.ok and len(model.seen) == 1 and not any(s.get("research") for s in result.trace)
+    # v23: off by default (docs/research-step-results-2026-12-06.md).
+    assert loop_module.DEFAULT_RESEARCH is False
+    assert inspect.signature(loop_module.run_turn).parameters["research"].default is False
 
 
 def run() -> None:
