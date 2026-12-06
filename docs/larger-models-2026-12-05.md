@@ -113,5 +113,6 @@ kind; for rules and card lookups, it is the most-used tool of that kind.
   change with a new stamp.
 - **More measurement of the 27B.** Either a 4-bit 27B (a download) or a higher tool limit (a code change and a run).
   Each needs approval.
-- **The 80B.** Using the engine would need a probe step that allows thinking. Given its scores, I suggest dropping
-  it.
+- **The 80B.** Using the engine would need a probe step that allows thinking.
+  - **Decision (Cody, 2026-12-06): dropped.** No further runs of the 80B. Its model files stay on disk unless
+    Cody asks for them to be deleted.
