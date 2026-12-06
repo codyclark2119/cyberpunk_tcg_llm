@@ -66,6 +66,39 @@ The bot must choose only from what its seat can see.
 - **The guard is a test:** two true states with the same `observe(state, seat)` must give the same choice under the
   same bot seed. Hidden cards are permuted and the seed is changed between them.
 
+### The determiniser as built (step 6a, 2026-12-05)
+
+`scripts/search-bot/determinize.ts`, tested by `tests/search-bot-determinize.test.ts`. Demo format only.
+
+- **What counts as seen:**
+  - every card id the seat's observation names;
+  - every face-down card the seat remembers (its own `privateKnowledge`).
+  - Anything else must sit in a deck, hand, Eddies or Legends zone of its owner, or the call fails.
+- **Content:** the unseen cards' contents are dealt back at random, Legends slots first, then Eddies, deck and hand.
+  Each slot gets only content it may legally hold.
+- **Ids:**
+  - Instance ids follow deck-list order, so an id would reveal which card it is. Unseen cards therefore get the
+    unseen ids in a fixed order.
+  - Every reference to an unseen id elsewhere in the state follows its slot to the new id. Examples are a pending
+    Legend call, payment sources and other seats' memories.
+  - A card id used as an object key fails the call.
+  - Payment options are re-sorted, because the engine orders them by card id.
+- **The seed:** a bot-derived seed that reproduces the recorded first-player rolls, plus a random counter offset.
+  It is found once per bot seed and cached.
+- **Checks on every call:** the engine's `validateState`, and an unchanged observation hash for the seat.
+- **Matching moves back:** `offerKey` names an offer by slots, and a choice by the options it picks. The bot maps
+  the move it chose in a sampled state back to the real offer this way.
+- **The tests:**
+  - observation and validation on about 50 seat-positions;
+  - invariance: the output is byte-identical from two different true states with the same view;
+  - hidden hands and the seed vary between samples;
+  - the acting seat's offers match by `offerKey`, with each key unique.
+- **Speed:** about 14 ms per call, and 25 ms for the first, which includes the seed search. This was measured while
+  a model batch ran.
+- **Residual risk:** any id-ordered list that `validateState` does not check would keep its old order. Payment
+  options were the only such list in the test positions, and the offer test would catch one that changes what the
+  seat may do.
+
 ### How the bot gets a state (decided: route 1)
 
 Today a bot in `play_match` (`games/cyberpunk/local_match.py`) sees only its public observation and the offered
