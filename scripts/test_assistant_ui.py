@@ -105,6 +105,7 @@ def run_pure(expression: str, payload) -> object:
 def client_for(model=None, **kwargs) -> TestClient:
     """A page over ``model``; the preload is off unless a test asks for it, so turns hold only scripted steps."""
     kwargs.setdefault("preload", False)
+    kwargs.setdefault("research", False)  # the research step is a second model call; the loop suite covers it
     return TestClient(build_assistant_app(chat=ChatService(model, **kwargs)))
 
 
@@ -284,7 +285,7 @@ def test_preload_toggle_reaches_the_route_and_auto_steps_show_distinctly():
         "search_rules", "get_card"] + ["get_rule"] * len(implied), "card demos are off by default since v11"
     # A turn with card demos on (preload_demos=True) traces the demo step, which the page draws distinctly.
     demo_turn = asyncio.run(run_turn([], "Is Sketchy Ripper a Unit?", ScriptedModel(["a"]), preload=True,
-                                     preload_demos=True))
+                                     preload_demos=True, research=False))
     demo = [s for s in demo_turn.trace if s.get("auto")][-1]
     assert demo["demo"]["card"] == "sketchy-ripper" and demo["sent"] and demo["result"]["demo"] == "sketchy-ripper"
     assert run_pure("stepLine(input)", demo).startswith("engine_scenario · ok · demo of sketchy-ripper · sent ")
@@ -363,7 +364,7 @@ def test_deck_context_is_structured_and_absent_without_a_deck():
     messages = build_messages([{"role": "user", "content": "earlier"}], "q", deck)
     assert [m["role"] for m in messages] == ["system", "user", "user"] and messages[-1]["content"] == "q"
     assert loaded_deck_from(messages) == deck and "deck argument" in messages[0]["content"]
-    assert ASSISTANT_PROMPT_VERSION == "assistant-chat-v21"
+    assert ASSISTANT_PROMPT_VERSION == "assistant-chat-v22"
 
 
 # Trace and sources -------------------------------------------------------------------------
