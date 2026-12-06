@@ -100,10 +100,10 @@ thinking off, to build the question's board with engine_scenario (``loop._engine
 call, so it is listed in ``tools_called``. ``--no-engine-probe`` skips it and the header records
 ``engine_probe: false``; a default run records nothing new.
 
-Research step (2026-12-06, prompt v22). After the preload (and the probe) the loop asks the model once, thinking
+Research step (2026-12-06, prompt v22; off by default since v23). When on, after the preload (and the probe) the loop asks the model once, thinking
 off, for one search_rules or get_rule call in rules terms (``loop._research``) and sends only rules not already
-sent. Its call is a model call, so it is listed in ``tools_called``. ``--no-research`` skips it and the header
-records ``research: false``; a default run records nothing new.
+sent. Its call is a model call, so it is listed in ``tools_called``. ``--research`` turns it on and the header
+records ``research: true``; a default run records nothing new. docs/research-step-results-2026-12-06.md says why.
 
 Restriction check (2026-11-26, prompt v13). When an answer states a restriction (cannot, may not, a leading No), the
 loop asks the model once more to back it with a rule sentence that applies, then repeat or correct the answer
@@ -145,7 +145,7 @@ from games.cyberpunk.assistant.eval_store import (PARTIAL_SUFFIX, RUN_NAME_RE, R
                                                   summarize)
 from games.cyberpunk.assistant.loop import (ASSISTANT_PROMPT_VERSION, DEFAULT_PRELOAD,  # noqa: E402
                                             DEFAULT_THINKING, MAX_TOKENS_LIMIT, MAX_TOOL_CALLS,
-                                            MAX_TOOL_CALLS_LIMIT, DEFAULT_ENGINE_PROBE,
+                                            MAX_TOOL_CALLS_LIMIT, DEFAULT_ENGINE_PROBE, DEFAULT_RESEARCH,
                                             DEFAULT_VERIFY_RESTRICTIONS, PROBE_PROMPT, RESEARCH_PROMPT,
                                             default_max_tokens, run_turn, system_prompt, QWEN3_THINKING_SAMPLING,
                                             run_voted_turn,
@@ -307,8 +307,8 @@ def header_row(args, set_path: Path, items: list[dict], selected: list[dict]) ->
         header["preload_demos"] = True  # absent by default, so a default run's header is unchanged
     if not getattr(args, "engine_probe", DEFAULT_ENGINE_PROBE):
         header["engine_probe"] = False  # absent by default, so a default run's header is unchanged
-    if not getattr(args, "research", True):
-        header["research"] = False  # absent by default, so a default run's header is unchanged
+    if getattr(args, "research", DEFAULT_RESEARCH):
+        header["research"] = True  # absent by default, so a default run's header is unchanged
     if not getattr(args, "verify_restrictions", DEFAULT_VERIFY_RESTRICTIONS):
         header["verify_restrictions"] = False  # absent by default, so a default run's header is unchanged
     engine_check, engine_scenario = getattr(args, "engine_check", True), getattr(args, "engine_scenario", True)
@@ -365,7 +365,7 @@ async def run_items(model, selected: list[dict], *, thinking: bool, max_tokens: 
                     max_tool_calls: int = MAX_TOOL_CALLS, on_record=None, done: int = 0,
                     total: int | None = None, engine_check: bool = True,
                     engine_scenario: bool = True, preload_demos: bool = False,
-                    engine_probe: bool = DEFAULT_ENGINE_PROBE, research: bool = True,
+                    engine_probe: bool = DEFAULT_ENGINE_PROBE, research: bool = DEFAULT_RESEARCH,
                     verify_restrictions: bool = DEFAULT_VERIFY_RESTRICTIONS,
                     sampler: str | None = None, votes: int = 1) -> list[dict]:
     """Records for ``selected``, in order; ``on_record(record)`` runs as each one finishes.
@@ -472,9 +472,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--engine-probe", action=argparse.BooleanOptionalAction, default=DEFAULT_ENGINE_PROBE,
                         help="for items whose preload looked up a card, ask the model once (thinking off) to build "
                              "the question's board with engine_scenario (default on)")
-    parser.add_argument("--research", action=argparse.BooleanOptionalAction, default=True,
+    parser.add_argument("--research", action=argparse.BooleanOptionalAction, default=DEFAULT_RESEARCH,
                         help="after the preload, ask the model once (thinking off) for a search_rules or get_rule "
-                             "call and send only the rules not already sent (default on)")
+                             "call and send only the rules not already sent (default off)")
     parser.add_argument("--verify-restrictions", action=argparse.BooleanOptionalAction,
                         default=DEFAULT_VERIFY_RESTRICTIONS,
                         help="when an answer states a restriction, ask the model once to back it with a rule "

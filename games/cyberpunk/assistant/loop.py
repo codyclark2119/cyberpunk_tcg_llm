@@ -156,7 +156,10 @@ from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
 # v22 (2026-12-06): a no-thinking research step after the engine probe offers search_rules or get_rule once and
 # injects only rules not already sent (at most 3); --no-research turns it off. Cody asked for the 8B to research
 # like the 27B (docs/larger-models-2026-12-05.md).
-ASSISTANT_PROMPT_VERSION = "assistant-chat-v22"
+# v23 (2026-12-06): no prompt text change beyond this stamp; the research step is off by default
+# (DEFAULT_RESEARCH), so a default turn sends what v21 sent. In the v22 batch it gained 2 questions and lost 3
+# (docs/research-step-results-2026-12-06.md). --research turns it on.
+ASSISTANT_PROMPT_VERSION = "assistant-chat-v23"
 MAX_TOOL_CALLS = 6
 MAX_TOOL_CALLS_LIMIT = 16           # the most a run may allow (scripts/eval_assistant.py --max-tool-calls)
 MAX_TOKENS_LIMIT = 16384            # per model step; same as scripts/mlx_chat_worker.py (see the docstring)
@@ -165,6 +168,7 @@ DEFAULT_THINKING_MAX_TOKENS = 2048  # per model step, thinking on (see the modul
 DEFAULT_THINKING = True
 DEFAULT_PRELOAD = True
 DEFAULT_ENGINE_PROBE = True
+DEFAULT_RESEARCH = False  # v23: off; see docs/research-step-results-2026-12-06.md
 PROBE_MAX_TOKENS = 1024  # the probe step runs with thinking off
 PROBE_ATTEMPTS = 2       # a rejected scenario goes back to the model once with its error
 PROBE_TOOL = "engine_try"
@@ -826,7 +830,7 @@ async def run_turn(history: list[dict], user_message: str, model: ChatModel, *,
                    engine_check: bool = True, engine_scenario: bool = True,
                    preload_demos: bool = False, engine_probe: bool = DEFAULT_ENGINE_PROBE,
                    verify_restrictions: bool = DEFAULT_VERIFY_RESTRICTIONS,
-                   sampling: dict | None = None, research: bool = True) -> TurnResult:
+                   sampling: dict | None = None, research: bool = DEFAULT_RESEARCH) -> TurnResult:
     """Run one user turn to an answer, an error or the tool-call cap. ``history`` is not modified.
 
     ``deck`` is the session's loaded deck (see ``deck_context``), or None.
@@ -842,7 +846,7 @@ async def run_turn(history: list[dict], user_message: str, model: ChatModel, *,
     (``--preload-demos``; off by default since v11). ``engine_probe=False`` skips the engine probe
     (``--no-engine-probe``); it runs only with engine_scenario offered and a card looked up by the preload.
     ``verify_restrictions=False`` skips the restriction check (``--no-verify-restrictions``).
-    ``research=False`` skips the research step (``--no-research``); it runs only after the preload.
+    ``research=True`` runs the research step (``--research``; off by default); it runs only after the preload.
     ``sampling``: sampler settings with a seed (temperature, top_p, top_k, min_p, seed) for the answer stage and the
     restriction check; None keeps greedy decoding. The engine probe and research step always stay greedy.
     """
