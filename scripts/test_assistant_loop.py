@@ -102,6 +102,7 @@ def turn(history, message, model, **kwargs):
     """One turn; the preload and the restriction check are off unless a test asks, so loop mechanics are alone."""
     kwargs.setdefault("preload", False)
     kwargs.setdefault("verify_restrictions", False)
+    kwargs.setdefault("research", False)  # the research step has its own tests, which ask for it
     return asyncio.run(run_turn(history, message, model, **kwargs))
 
 
@@ -1161,6 +1162,116 @@ def test_run_voted_turn_refuses_bad_arguments():
             assert model.seeds == []
             continue
         raise AssertionError((votes, sampling))
+
+
+# The research step ---------------------------------------------------------------------------------------
+
+
+RESEARCH_QUESTION = "What happens when a Unit is attacked?"
+
+
+def research_turn(model, **kwargs):
+    kwargs.setdefault("research", True)
+    return turn([], RESEARCH_QUESTION, model, preload=True, preload_cards=[], engine_probe=False, **kwargs)
+
+
+def passage(rule_id: str) -> dict:
+    return {"chunk_id": f"rule:{rule_id}", "source": "comprehensive", "doc": "comprehensive", "score": 1.0,
+            "section": "s", "rule_ids": [rule_id], "path": None, "card_slug": None, "text": f"Text of {rule_id}."}
+
+
+def stub_search_rules(rule_ids: list[str], seen: list | None = None):
+    """Replaces loop.call_tool for search_rules only: returns one passage per id; returns the restore."""
+    real = loop_module.call_tool
+
+    def fake(name, arguments):
+        if name != "search_rules":
+            return real(name, arguments)
+        if seen is not None:
+            seen.append(arguments)
+        results = [passage(i) for i in rule_ids]
+        return {"ok": True, "tool": name, "result": {"query": arguments["query"], "method": "stub",
+                                                    "k": arguments.get("k"), "results": results},
+                "sources": {"card_slugs": [], "rule_ids": list(rule_ids), "errata_ids": [], "deck_ids": [],
+                            "chunk_ids": [f"rule:{i}" for i in rule_ids]}}
+
+    loop_module.call_tool = fake
+    return lambda: setattr(loop_module, "call_tool", real)
+
+
+def preload_rule_ids() -> list[str]:
+    result = research_turn(ThinkingScriptedModel(["Answer."]), research=False)
+    return result.sources["rule_ids"]
+
+
+def test_research_search_with_new_rules_joins_the_conversation_and_stays_off_the_cap():
+    seen: list = []
+    restore = stub_search_rules(["99.1", "99.2"], seen)
+    try:
+        model = ThinkingScriptedModel([call("search_rules", query="attack step", k=20), "It is blocked."])
+        result = research_turn(model)
+    finally:
+        restore()
+    assert result.ok and result.answer == "It is blocked." and len(model.seen) == 2
+    assert model.thinking == [False, True]
+    assert sorted(t["function"]["name"] for t in model.tools_seen[0]) == sorted(loop_module.RESEARCH_TOOLS)
+    assert model.seen[0][-1] == {"role": "user", "content": loop_module.RESEARCH_PROMPT}
+    answering = model.seen[1]
+    assert all(m.get("content") != loop_module.RESEARCH_PROMPT for m in answering)
+    assert answering[-2]["role"] == "assistant" and answering[-2]["tool_calls"][0]["function"]["name"] == "search_rules"
+    assert json.loads(answering[-1]["content"])["result"]["results"][0]["rule_ids"] == ["99.1"]
+    assert seen[0]["k"] == loop_module.RESEARCH_K, "the step sets k itself"
+    steps = [s for s in result.trace if s.get("research")]
+    assert [s["kind"] for s in steps] == ["model", "tool"] and steps[1]["ok"] and steps[1]["sent"] is True
+    assert not steps[1].get("auto") and steps[1]["sources"]["rule_ids"] == ["99.1", "99.2"]
+    assert result.research_calls == 1 and result.tool_calls == 0, "research does not count against the cap"
+    assert result.to_dict()["researchCalls"] == 1
+
+
+def test_research_none_adds_nothing_to_the_conversation():
+    researched = ThinkingScriptedModel(["NONE", "Answer."])
+    result = research_turn(researched)
+    plain = ThinkingScriptedModel(["Answer."])
+    research_turn(plain, research=False)
+    assert result.ok and result.research_calls == 0 and len(researched.seen) == 2
+    assert researched.seen[1] == plain.seen[0], "after NONE the answering step sees exactly the research-off input"
+    assert [s["kind"] for s in result.trace if s.get("research")] == ["model"]
+
+
+def test_research_that_finds_only_rules_already_sent_injects_nothing():
+    sent = preload_rule_ids()
+    assert sent, "the preload sends rules for a rules question"
+    restore = stub_search_rules(sent[:2])
+    try:
+        model = ThinkingScriptedModel([call("search_rules", query="attack step"), "Answer."])
+        result = research_turn(model)
+    finally:
+        restore()
+    plain = ThinkingScriptedModel(["Answer."])
+    research_turn(plain, research=False)
+    assert result.ok and model.seen[1] == plain.seen[0]
+    tool = next(s for s in result.trace if s.get("research") and s["kind"] == "tool")
+    assert tool["sent"] is False and tool["summary"] == "research: nothing new"
+
+
+def test_research_keeps_at_most_three_new_rules():
+    new = ["99.1", "99.2", "99.3", "99.4", "99.5"]
+    restore = stub_search_rules(new)
+    try:
+        model = ThinkingScriptedModel([call("search_rules", query="attack step"), "Answer."])
+        result = research_turn(model)
+    finally:
+        restore()
+    kept = json.loads(model.seen[1][-1]["content"])["result"]["results"]
+    assert [r["rule_ids"][0] for r in kept] == new[:loop_module.RESEARCH_KEEP]
+    tool = next(s for s in result.trace if s.get("research") and s["kind"] == "tool")
+    assert tool["sources"]["rule_ids"] == new[:loop_module.RESEARCH_KEEP]
+
+
+def test_research_off_makes_no_research_generation():
+    model = ThinkingScriptedModel(["Answer."])
+    result = research_turn(model, research=False)
+    assert result.ok and len(model.seen) == 1 and not any(s.get("research") for s in result.trace)
 
 
 def run() -> None:

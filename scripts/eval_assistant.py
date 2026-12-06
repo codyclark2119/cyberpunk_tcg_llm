@@ -100,6 +100,11 @@ thinking off, to build the question's board with engine_scenario (``loop._engine
 call, so it is listed in ``tools_called``. ``--no-engine-probe`` skips it and the header records
 ``engine_probe: false``; a default run records nothing new.
 
+Research step (2026-12-06, prompt v22). After the preload (and the probe) the loop asks the model once, thinking
+off, for one search_rules or get_rule call in rules terms (``loop._research``) and sends only rules not already
+sent. Its call is a model call, so it is listed in ``tools_called``. ``--no-research`` skips it and the header
+records ``research: false``; a default run records nothing new.
+
 Restriction check (2026-11-26, prompt v13). When an answer states a restriction (cannot, may not, a leading No), the
 loop asks the model once more to back it with a rule sentence that applies, then repeat or correct the answer
 (``loop._verify_answer``); the record holds the final answer and the trace the draft. ``--no-verify-restrictions``
@@ -141,7 +146,7 @@ from games.cyberpunk.assistant.eval_store import (PARTIAL_SUFFIX, RUN_NAME_RE, R
 from games.cyberpunk.assistant.loop import (ASSISTANT_PROMPT_VERSION, DEFAULT_PRELOAD,  # noqa: E402
                                             DEFAULT_THINKING, MAX_TOKENS_LIMIT, MAX_TOOL_CALLS,
                                             MAX_TOOL_CALLS_LIMIT, DEFAULT_ENGINE_PROBE,
-                                            DEFAULT_VERIFY_RESTRICTIONS, PROBE_PROMPT,
+                                            DEFAULT_VERIFY_RESTRICTIONS, PROBE_PROMPT, RESEARCH_PROMPT,
                                             default_max_tokens, run_turn, system_prompt, QWEN3_THINKING_SAMPLING,
                                             run_voted_turn,
                                             tool_specs_sha256)
@@ -238,13 +243,14 @@ class FakeModel:
     a run exercises correct, wrong and unanswered outcomes without a model.
     It makes its own call once whether or not the preload ran: it answers once
     it sees its own call (arguments ``{"query": <question>, "k": 3}``). It
-    answers the engine probe (``loop.PROBE_PROMPT``) with NONE.
+    answers the engine probe and the research step (``loop.PROBE_PROMPT``, ``loop.RESEARCH_PROMPT``) with NONE.
     """
 
     label = "fake"
 
     async def generate(self, messages, tools, *, max_tokens, enable_thinking, sampling: dict | None = None):
-        if messages and messages[-1] == {"role": "user", "content": PROBE_PROMPT}:
+        if messages and messages[-1] in ({"role": "user", "content": PROBE_PROMPT},
+                                         {"role": "user", "content": RESEARCH_PROMPT}):
             return {"ok": True, "finishReason": "stop", "promptTokens": 0, "generationTokens": 0, "elapsedMs": 0,
                     "text": "NONE"}
         user = next(m["content"] for m in reversed(messages) if m["role"] == "user")
@@ -301,6 +307,8 @@ def header_row(args, set_path: Path, items: list[dict], selected: list[dict]) ->
         header["preload_demos"] = True  # absent by default, so a default run's header is unchanged
     if not getattr(args, "engine_probe", DEFAULT_ENGINE_PROBE):
         header["engine_probe"] = False  # absent by default, so a default run's header is unchanged
+    if not getattr(args, "research", True):
+        header["research"] = False  # absent by default, so a default run's header is unchanged
     if not getattr(args, "verify_restrictions", DEFAULT_VERIFY_RESTRICTIONS):
         header["verify_restrictions"] = False  # absent by default, so a default run's header is unchanged
     engine_check, engine_scenario = getattr(args, "engine_check", True), getattr(args, "engine_scenario", True)
@@ -357,7 +365,7 @@ async def run_items(model, selected: list[dict], *, thinking: bool, max_tokens: 
                     max_tool_calls: int = MAX_TOOL_CALLS, on_record=None, done: int = 0,
                     total: int | None = None, engine_check: bool = True,
                     engine_scenario: bool = True, preload_demos: bool = False,
-                    engine_probe: bool = DEFAULT_ENGINE_PROBE,
+                    engine_probe: bool = DEFAULT_ENGINE_PROBE, research: bool = True,
                     verify_restrictions: bool = DEFAULT_VERIFY_RESTRICTIONS,
                     sampler: str | None = None, votes: int = 1) -> list[dict]:
     """Records for ``selected``, in order; ``on_record(record)`` runs as each one finishes.
@@ -372,7 +380,7 @@ async def run_items(model, selected: list[dict], *, thinking: bool, max_tokens: 
                            preload_chars=preload_chars, max_tool_calls=max_tool_calls,
                            preload_cards=item.get("cards"), engine_check=engine_check,
                            engine_scenario=engine_scenario, preload_demos=preload_demos,
-                           engine_probe=engine_probe, verify_restrictions=verify_restrictions)
+                           engine_probe=engine_probe, research=research, verify_restrictions=verify_restrictions)
         if sampler is None:
             turn = await run_turn([], question_message(item), model, **turn_kwargs)
         else:
@@ -464,6 +472,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--engine-probe", action=argparse.BooleanOptionalAction, default=DEFAULT_ENGINE_PROBE,
                         help="for items whose preload looked up a card, ask the model once (thinking off) to build "
                              "the question's board with engine_scenario (default on)")
+    parser.add_argument("--research", action=argparse.BooleanOptionalAction, default=True,
+                        help="after the preload, ask the model once (thinking off) for a search_rules or get_rule "
+                             "call and send only the rules not already sent (default on)")
     parser.add_argument("--verify-restrictions", action=argparse.BooleanOptionalAction,
                         default=DEFAULT_VERIFY_RESTRICTIONS,
                         help="when an answer states a restriction, ask the model once to back it with a rule "
@@ -609,7 +620,7 @@ def main(argv: list[str] | None = None) -> int:
                                        on_record=lambda record: append_row(handle, record), done=len(done),
                                        total=len(selected), engine_check=args.engine_check,
                                        engine_scenario=args.engine_scenario, preload_demos=args.preload_demos,
-                                       engine_probe=args.engine_probe,
+                                       engine_probe=args.engine_probe, research=args.research,
                                        verify_restrictions=args.verify_restrictions,
                                        sampler=args.sampler, votes=args.votes or 1)
         finally:

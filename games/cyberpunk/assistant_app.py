@@ -155,7 +155,7 @@ class ChatService:
     def __init__(self, model=None, *, max_history_messages: int = 8, max_sessions: int = 32,
                  enable_thinking: bool = DEFAULT_THINKING, max_tokens: int | None = None,
                  preload: bool = DEFAULT_PRELOAD, model_path: str | None = None, adapter_path: str | None = None,
-                 engine_probe: bool = DEFAULT_ENGINE_PROBE,
+                 engine_probe: bool = DEFAULT_ENGINE_PROBE, research: bool = True,
                  verify_restrictions: bool = DEFAULT_VERIFY_RESTRICTIONS):
         self.model = model
         # The model and adapter directories as given on the command line, for the Eval tab's runs.
@@ -167,6 +167,7 @@ class ChatService:
         self.max_tokens = max_tokens  # None: by thinking (loop.default_max_tokens)
         self.preload = preload
         self.engine_probe = engine_probe  # loop._engine_probe on card questions (default on)
+        self.research = research  # loop._research after the preload (default on)
         self.verify_restrictions = verify_restrictions  # loop._verify_answer on restrictive answers (default on)
         self.sessions: OrderedDict[str, Session] = OrderedDict()
         self._lock: asyncio.Lock | None = None
@@ -205,7 +206,7 @@ class ChatService:
             try:
                 turn = await run_turn(history, message, self.model, enable_thinking=thinking, preload=preload,
                                       max_tokens=self.max_tokens or default_max_tokens(thinking), deck=record.deck,
-                                      engine_probe=self.engine_probe,
+                                      engine_probe=self.engine_probe, research=self.research,
                                       verify_restrictions=self.verify_restrictions)
             finally:
                 self.busy = False
@@ -322,6 +323,8 @@ def eval_action(chat: "ChatService", set_paths: list[str], runs_dir) -> dict:
               "label": "Preload rules and cards (off)"},
              {"name": "--no-engine-probe", "key": "no_engine_probe", "type": "flag",
               "default": not chat.engine_probe, "label": "Engine probe on card questions (off)"},
+             {"name": "--no-research", "key": "no_research", "type": "flag",
+              "default": not chat.research, "label": "Research step (off)"},
              {"name": "--no-verify-restrictions", "key": "no_verify_restrictions", "type": "flag",
               "default": not chat.verify_restrictions, "label": "Restriction check on No answers (off)"},
              {"name": "--max-tokens", "key": "max_tokens", "type": "text",

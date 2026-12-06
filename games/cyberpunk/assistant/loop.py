@@ -153,7 +153,10 @@ from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
 # v21 (2026-12-05): optional seeded sampling for the answer stage, and run_voted_turn (the majority of several
 # seeded answers). Qwen3's model card advises against greedy decoding in thinking mode. Default runs stay greedy
 # and unchanged apart from this stamp. See docs/answer-voting-2026-12-05.md.
-ASSISTANT_PROMPT_VERSION = "assistant-chat-v21"
+# v22 (2026-12-06): a no-thinking research step after the engine probe offers search_rules or get_rule once and
+# injects only rules not already sent (at most 3); --no-research turns it off. Cody asked for the 8B to research
+# like the 27B (docs/larger-models-2026-12-05.md).
+ASSISTANT_PROMPT_VERSION = "assistant-chat-v22"
 MAX_TOOL_CALLS = 6
 MAX_TOOL_CALLS_LIMIT = 16           # the most a run may allow (scripts/eval_assistant.py --max-tool-calls)
 MAX_TOKENS_LIMIT = 16384            # per model step; same as scripts/mlx_chat_worker.py (see the docstring)
@@ -172,6 +175,16 @@ PROBE_PROMPT = ("Before you answer, test this on the game engine. Call engine_tr
                 "cards the situation needs. Example: {\"play\": \"ATTACK\", \"card\": \"<your-unit>\", \"target\": "
                 "\"<rival-unit>\"}. If the question is not about what a card or a play does in a situation, reply with "
                 "the single word NONE.")
+RESEARCH_TOOLS = ("search_rules", "get_rule")
+RESEARCH_MAX_TOKENS = 512
+RESEARCH_K = 5
+RESEARCH_KEEP = 3
+RESEARCH_PROMPT = (
+    "Before you answer, check whether the rules above decide this question. They were found by searching with "
+    "the question's own words, so a rule written in other terms may be missing. If one may be missing, make one "
+    "call: search_rules with a short query in rules terms (the game action, step, zone or keyword the answer "
+    "turns on, not the question's wording), or get_rule for a rule id that a rule above refers to. If the rules "
+    "above already decide it, reply NONE.")
 DEFAULT_VERIFY_RESTRICTIONS = True
 RESTRICTION_RE = re.compile(r"\b(?:cannot|can't|can not|may not|must not|not allowed|isn't allowed|is not able|"
                             r"isn't able|unable|never)\b|^\W*no\b", re.I | re.M)
@@ -310,12 +323,14 @@ class TurnResult:
     preload: bool = False
     auto_calls: int = 0
     probe_calls: int = 0
+    research_calls: int = 0
     revised: bool = False  # the restriction check changed the answer text
     max_tokens: int = DEFAULT_MAX_TOKENS
 
     def to_dict(self) -> dict:
         return {"ok": self.ok, "answer": self.answer, "stopReason": self.stop_reason, "error": self.error,
                 "toolCalls": self.tool_calls, "autoToolCalls": self.auto_calls, "probeCalls": self.probe_calls,
+                "researchCalls": self.research_calls,
                 "revised": self.revised,
                 "preload": self.preload,
                 "maxTokens": self.max_tokens, "sources": self.sources, "trace": self.trace,
@@ -686,6 +701,91 @@ async def _engine_probe(messages: list[dict], model: ChatModel, add, collect, tu
         probe = probe + [_assistant_message(content, [call]), payload]
 
 
+async def _research(messages: list[dict], model: ChatModel, add, collect, turn: TurnResult) -> None:
+    """The research step (see ``RESEARCH_PROMPT``); appends to ``messages`` only rules not already sent."""
+    from games.cyberpunk.assistant.preload import fit_result
+    from games.cyberpunk.assistant.tools import tool_specs as _specs
+
+    specs = [s for s in _specs() if s["function"]["name"] in RESEARCH_TOOLS]
+    probe = list(messages) + [{"role": "user", "content": RESEARCH_PROMPT}]
+    reply = await model.generate(probe, specs, max_tokens=RESEARCH_MAX_TOKENS, enable_thinking=False)
+    if not isinstance(reply, dict) or reply.get("ok") is not True or not isinstance(reply.get("text"), str):
+        error = reply.get("error", "model_error") if isinstance(reply, dict) else "model_error"
+        add({"kind": "model", "research": True, "ok": False, "error": error})
+        return
+    _, body = split_thinking(reply["text"])
+    calls, _content = parse_tool_calls(body)
+    add({"kind": "model", "research": True, "ok": True, "toolCallsRequested": len(calls),
+         "finishReason": reply.get("finishReason"), "promptTokens": reply.get("promptTokens"),
+         "generationTokens": reply.get("generationTokens"), "elapsedMs": reply.get("elapsedMs")})
+    if not calls:  # NONE or prose: nothing joins the conversation
+        return
+    call = calls[0]
+    turn.research_calls += 1
+    tool_started = time.monotonic()
+    if call.error is not None:
+        hint = XML_CALL_HINT if call.format == "xml" else JSON_CALL_HINT
+        result = _tool_error(call.name, "malformed_tool_call",
+                             f"{call.error}. Write {hint} with one of: {', '.join(RESEARCH_TOOLS)}.")
+    elif call.name not in RESEARCH_TOOLS:
+        result = _tool_error(call.name, "unknown_tool",
+                             f"No tool named {call.name!r}. Tools: {', '.join(RESEARCH_TOOLS)}.")
+    else:
+        arguments = dict(call.arguments) if isinstance(call.arguments, dict) else call.arguments
+        if call.name == "search_rules" and isinstance(arguments, dict):
+            arguments["k"] = RESEARCH_K
+        result = call_tool(call.name, arguments)
+    sent_ids = {i for s in turn.trace if s.get("kind") == "tool" and s.get("sent", s.get("ok"))
+                for i in (s.get("sources") or {}).get("rule_ids", [])}
+    sent_chunks = {i for s in turn.trace if s.get("kind") == "tool" and s.get("sent", s.get("ok"))
+                   for i in (s.get("sources") or {}).get("chunk_ids", [])}
+    note = None
+    if result.get("ok") and isinstance(result.get("result"), dict):
+        body_result = result["result"]
+        if call.name == "search_rules":
+            fresh = [r for r in body_result.get("results") or []
+                     if not (r.get("rule_ids") and all(i in sent_ids for i in r["rule_ids"]))
+                     and r.get("chunk_id") not in sent_chunks][:RESEARCH_KEEP]
+            body_result["results"] = fresh
+            body_result["k"] = len(fresh)
+            result["sources"] = {
+                "card_slugs": list(dict.fromkeys(r["card_slug"] for r in fresh if r.get("card_slug"))),
+                "rule_ids": list(dict.fromkeys(i for r in fresh for i in r.get("rule_ids") or [])),
+                "errata_ids": [r["chunk_id"] for r in fresh if str(r.get("chunk_id")).startswith("errata:")],
+                "deck_ids": [], "chunk_ids": [r["chunk_id"] for r in fresh]}
+            empty = not fresh
+        else:
+            empty = str((body_result.get("rule") or {}).get("id")) in sent_ids
+        if empty:
+            note = "research: nothing new"
+    sources = result.get("sources") or {}
+    entry = {"kind": "tool", "research": True, "tool": call.name, "arguments": call.arguments,
+             "ok": bool(result.get("ok")), "errorKind": result.get("error_kind"), "error": result.get("error"),
+             "summary": note or summarize_result(result),
+             "sources": {k: list(sources.get(k) or []) for k in SOURCE_KEYS},
+             "result": result.get("result") if result.get("ok") and not note else None,
+             "elapsedMs": round((time.monotonic() - tool_started) * 1000, 2)}
+    if call.format != "json":
+        entry["callFormat"] = call.format
+    if not result.get("ok"):
+        add(entry)
+        return
+    content = None
+    if note is None:
+        content, fit_note, fitted = fit_result(result, DEFAULT_PRELOAD_CHARS)
+        entry["sources"] = fitted
+        if fit_note:
+            entry["contextNote"] = fit_note
+    entry["sent"] = content is not None
+    if note is not None:
+        entry["sources"] = {k: [] for k in SOURCE_KEYS}
+    add(entry)
+    if content is None:
+        return
+    collect(entry["sources"])
+    messages.extend([_assistant_message("", [call]), {"role": "tool", "content": content}])
+
+
 def _snapped(arguments: Any, prefer: list[str]) -> tuple[Any, list[str]]:
     """The probe's call with unknown card slugs read as the looked-up cards, and a note per slug read."""
     from games.cyberpunk.assistant import engine_template as et
@@ -726,7 +826,7 @@ async def run_turn(history: list[dict], user_message: str, model: ChatModel, *,
                    engine_check: bool = True, engine_scenario: bool = True,
                    preload_demos: bool = False, engine_probe: bool = DEFAULT_ENGINE_PROBE,
                    verify_restrictions: bool = DEFAULT_VERIFY_RESTRICTIONS,
-                   sampling: dict | None = None) -> TurnResult:
+                   sampling: dict | None = None, research: bool = True) -> TurnResult:
     """Run one user turn to an answer, an error or the tool-call cap. ``history`` is not modified.
 
     ``deck`` is the session's loaded deck (see ``deck_context``), or None.
@@ -742,8 +842,9 @@ async def run_turn(history: list[dict], user_message: str, model: ChatModel, *,
     (``--preload-demos``; off by default since v11). ``engine_probe=False`` skips the engine probe
     (``--no-engine-probe``); it runs only with engine_scenario offered and a card looked up by the preload.
     ``verify_restrictions=False`` skips the restriction check (``--no-verify-restrictions``).
+    ``research=False`` skips the research step (``--no-research``); it runs only after the preload.
     ``sampling``: sampler settings with a seed (temperature, top_p, top_k, min_p, seed) for the answer stage and the
-    restriction check; None keeps greedy decoding. The engine probe always stays greedy.
+    restriction check; None keeps greedy decoding. The engine probe and research step always stay greedy.
     """
     started = time.monotonic()
     max_tokens = default_max_tokens(enable_thinking) if max_tokens is None else max_tokens
@@ -794,6 +895,9 @@ async def run_turn(history: list[dict], user_message: str, model: ChatModel, *,
         looked = [slug for s in turn.trace if s.get("kind") == "tool" and s.get("auto") and s.get("tool") == "get_card"
                   and s.get("ok") for slug in (s.get("sources") or {}).get("card_slugs", [])]
         await _engine_probe(messages, model, add, collect, turn, looked)
+
+    if research and preload:
+        await _research(messages, model, add, collect, turn)
 
     if max_prompt_tokens is None:
         limit_of = getattr(model, "prompt_token_limit", None)
