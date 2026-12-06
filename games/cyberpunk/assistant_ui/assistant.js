@@ -1312,7 +1312,7 @@ async function loadEval() {
   evalState.loaded = true;
   const pick = $("evalSetPick");
   pick.textContent = "";
-  for (const s of config.sets || []) pick.appendChild(el("option", {value: s.name}, s.name + " · " + s.items + " items, " + s.scored + " keyed"));
+  for (const s of config.sets || []) pick.appendChild(el("option", {value: s.name}, s.name + " · " + s.items + " items, " + s.scored + " keyed" + (s.source === "engine" ? " · engine-labelled, not gold" : "")));
   $("evalModel").textContent = config.model ? "Model: " + config.model + (config.adapter ? " + " + config.adapter : "") :
     "No model configured: restart with --model to run an eval. Sets and runs still show.";
   $("evalRunBtn").disabled = !config.model;
@@ -1325,7 +1325,7 @@ async function loadEval() {
   $("evalThinking").checked = !!config.thinkingDefault;
   $("evalPreload").checked = config.preloadDefault !== false;
   if (config.active) watchJob(config.active);
-  if ((config.sets || []).length) await loadSet(pick.value); else $("evalSetStatus").textContent = "No multiple-choice sets in data/gold.";
+  if ((config.sets || []).length) await loadSet(pick.value); else $("evalSetStatus").textContent = "No multiple-choice sets in data/gold or the engine-labelled sets.";
   await loadRuns();
   await loadRetr();
 }

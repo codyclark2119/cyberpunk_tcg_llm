@@ -1,0 +1,161 @@
+{
+ "source": "engine-quiz-v1",
+ "generator": "build-engine-quiz-v1",
+ "answer_key_by": "engine",
+ "engine": {
+  "version": "0.4.105-effect-sell-not-action",
+  "artifactHash": "5159a44339d804fbaea586d580ef14ed26b751a2030a8aafc7cdaab9c2fecad1"
+ },
+ "ruleset": {
+  "id": "beta",
+  "version": "demo-overtime-1",
+  "hash": "0cf3dcd40766cd4b699e16842a0b6a66d3b1ecdf9b678986bf7686139dc800ab"
+ },
+ "content_manifest_hash": "9f3ea0043002d260e79da273727b1ec66b89a65f12cb0b94897ee0e1ea7b72b7",
+ "decks": [
+  "ARASAKA_DEMO_V1",
+  "MERC_DEMO_V1"
+ ],
+ "format": "DEMO_STARTER_V1",
+ "seeds": {
+  "prefix": "engine-quiz-v1",
+  "count": 12,
+  "first": "engine-quiz-v1-0",
+  "last": "engine-quiz-v1-11"
+ },
+ "policy": "baseline_action_id on both seats",
+ "positions": 605,
+ "candidates": 6611,
+ "counts": {
+  "items": 396,
+  "by_class_and_label": {
+   "attack-declare:no": 60,
+   "attack-declare:yes": 60,
+   "attack-target:no": 55,
+   "attack-target:yes": 55,
+   "block:no": 11,
+   "block:yes": 11,
+   "play-from-hand:no": 60,
+   "play-from-hand:yes": 60,
+   "sell:no": 12,
+   "sell:yes": 12
+  },
+  "by_class_and_no_reason": {
+   "attack-declare:lagging": 19,
+   "attack-declare:outside-main": 19,
+   "attack-declare:spent": 22,
+   "attack-target:ready-target": 55,
+   "block:no-blocker": 10,
+   "block:spent": 1,
+   "play-from-hand:no-equip-target": 4,
+   "play-from-hand:outside-main": 14,
+   "play-from-hand:unaffordable": 42,
+   "sell:no-sell-tag": 8,
+   "sell:outside-main": 4
+  },
+  "distinct_cards": 25
+ },
+ "audit": {
+  "signature": "question class + every fact the text states, card identities left out",
+  "by_class": {
+   "attack-declare": {
+    "candidates": 865,
+    "signatures": 21,
+    "conflicting_signatures": 0,
+    "dropped": 0,
+    "dropped_share": 0.0
+   },
+   "attack-target": {
+    "candidates": 791,
+    "signatures": 59,
+    "conflicting_signatures": 0,
+    "dropped": 0,
+    "dropped_share": 0.0
+   },
+   "play-from-hand": {
+    "candidates": 2410,
+    "signatures": 428,
+    "conflicting_signatures": 0,
+    "dropped": 0,
+    "dropped_share": 0.0
+   },
+   "sell": {
+    "candidates": 2410,
+    "signatures": 6,
+    "conflicting_signatures": 0,
+    "dropped": 0,
+    "dropped_share": 0.0
+   },
+   "block": {
+    "candidates": 135,
+    "signatures": 6,
+    "conflicting_signatures": 0,
+    "dropped": 0,
+    "dropped_share": 0.0
+   }
+  }
+ },
+ "drops": {
+  "leak_guard": 0,
+  "duplicate-text": 4961,
+  "cap": 813,
+  "balance": 231,
+  "same_name": 5,
+  "per_class_cap": 205
+ },
+ "selection": {
+  "per_class_cap": 60,
+  "cap_per_class_label_card": 8,
+  "max_per_class_before_cap": 300,
+  "order": "sorted id",
+  "phrasing": "question only"
+ },
+ "leak_guard": {
+  "gold_files": [
+   "official_basic_test.jsonl",
+   "quiz_mc_2026-11-12.jsonl",
+   "quiz_mc_2026-11-13.jsonl"
+  ],
+  "gold_questions": 144,
+  "dropped": 0,
+  "tripped_first_pass": [],
+  "result": "pass",
+  "nearest": [
+   {
+    "id": "ep-1c73d20bdfc7cd",
+    "statement": "It is your turn, in your Main phase. You have Floor It in your hand; its card has a Sell Tag. You have sold 0 cards this turn. Can you sell Floor It now?",
+    "gold": "official_basic_test.jsonl:official-5d81d41f",
+    "gold_text": "If a Unit in your hand has a “Sell Tag,” you may sell it as an action during your main phase.",
+    "ratio": 0.3636
+   },
+   {
+    "id": "ep-15ea96e0acd2da",
+    "statement": "It is your turn, in your Main phase. You have Industrial Assembly in your hand; its card has a Sell Tag. You have sold 0 cards this turn. Can you sell Industrial Assembly now?",
+    "gold": "official_basic_test.jsonl:official-5d81d41f",
+    "gold_text": "If a Unit in your hand has a “Sell Tag,” you may sell it as an action during your main phase.",
+    "ratio": 0.3273
+   },
+   {
+    "id": "ep-7a823d5d726051",
+    "statement": "It is your turn, in your Main phase. You have MT0D12 Flathead in your hand; its card has a Sell Tag. You have sold 0 cards this turn. Can you sell MT0D12 Flathead now?",
+    "gold": "official_basic_test.jsonl:official-5d81d41f",
+    "gold_text": "If a Unit in your hand has a “Sell Tag,” you may sell it as an action during your main phase.",
+    "ratio": 0.3273
+   },
+   {
+    "id": "ep-b5e40544a552fc",
+    "statement": "It is your turn, in your Main phase. You have Mandibular Upgrade in your hand; its card has a Sell Tag. You have sold 0 cards this turn. Can you sell Mandibular Upgrade now?",
+    "gold": "official_basic_test.jsonl:official-5d81d41f",
+    "gold_text": "If a Unit in your hand has a “Sell Tag,” you may sell it as an action during your main phase.",
+    "ratio": 0.3273
+   },
+   {
+    "id": "ep-b91c16c95aae3b",
+    "statement": "It is your turn, in your Main phase. You have Corporate Surveillance in your hand; its card has a Sell Tag. You have sold 0 cards this turn. Can you sell Corporate Surveillance now?",
+    "gold": "official_basic_test.jsonl:official-5d81d41f",
+    "gold_text": "If a Unit in your hand has a “Sell Tag,” you may sell it as an action during your main phase.",
+    "ratio": 0.3273
+   }
+  ]
+ }
+}
