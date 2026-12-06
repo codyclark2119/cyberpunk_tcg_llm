@@ -66,6 +66,7 @@ python scripts/test_engine_check.py      # engine_check tool: verdicts recounted
 python scripts/test_engine_scenario.py   # engine_scenario: step matcher and diffs on composed scenarios
 python scripts/eval_engine_scenarios.py --check  # stage-1 quiz card scenarios on the engine (report current)
 python scripts/eval_engine_check.py --check  # engine_check vs the engine on held-out positions (report current)
+python scripts/test_engine_quiz.py       # held-out engine quiz: reserved seeds, isolation, same-name drop, balance
 python scripts/check_deck_rules.py --negative-control
 ```
 
