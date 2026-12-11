@@ -71,7 +71,7 @@ persistent yes/no misses answered No where the key is Yes, each by applying a
 retrieved rule to a case it does not cover.
 
 Thinking is on by default (``DEFAULT_THINKING``) with a larger generation limit
-(``DEFAULT_THINKING_MAX_TOKENS``, 2048) than without (1024). A step cut off
+(``DEFAULT_THINKING_MAX_TOKENS``, 8192 since v24) than without (1024). A step cut off
 inside ``<think>`` has no answer at all, and a thought over several retrieved
 rules plus the answer can plausibly pass 1024 tokens; 2048 doubles the room.
 That is an estimate, not a measurement: the scorer's ``hit_length`` flag on the
@@ -159,12 +159,13 @@ from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
 # v23 (2026-12-06): no prompt text change beyond this stamp; the research step is off by default
 # (DEFAULT_RESEARCH), so a default turn sends what v21 sent. In the v22 batch it gained 2 questions and lost 3
 # (docs/research-step-results-2026-12-06.md). --research turns it on.
-ASSISTANT_PROMPT_VERSION = "assistant-chat-v23"
+# v24 (2026-12-11): default model is the Qwen3.8-27B 8-bit and thinking steps get 8192 tokens. Cody: maximum correct answers matter more than speed; the 27B 8-bit scored 54/60 and 33/37 on v21 (docs/larger-models-2026-12-05.md).
+ASSISTANT_PROMPT_VERSION = "assistant-chat-v24"
 MAX_TOOL_CALLS = 6
 MAX_TOOL_CALLS_LIMIT = 16           # the most a run may allow (scripts/eval_assistant.py --max-tool-calls)
 MAX_TOKENS_LIMIT = 16384            # per model step; same as scripts/mlx_chat_worker.py (see the docstring)
 DEFAULT_MAX_TOKENS = 1024           # per model step, thinking off
-DEFAULT_THINKING_MAX_TOKENS = 2048  # per model step, thinking on (see the module docstring)
+DEFAULT_THINKING_MAX_TOKENS = 8192  # per model step, thinking on (see the module docstring)
 DEFAULT_THINKING = True
 DEFAULT_PRELOAD = True
 DEFAULT_ENGINE_PROBE = True

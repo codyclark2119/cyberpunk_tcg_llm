@@ -252,7 +252,7 @@ def test_system_prompt_v4_warns_from_the_snapshot_wording():
                    # v4: policy is answered from the Tournament Rules and cited; what neither covers is not covered.
                    "Tournament procedure, penalties, deck registration, event policy: use the Tournament Rules "
                    "(TR 3.4.2), cite them. Anything in neither is not covered.",
-                   "Snapshot 2026-11-17, TR 2026-12-03. Prompt assistant-chat-v23."):
+                   "Snapshot 2026-11-17, TR 2026-12-03. Prompt assistant-chat-v24."):
         assert needle in SYSTEM_PROMPT, needle
     assert "not in the snapshot" not in SYSTEM_PROMPT, "v3's 'policy is not in the snapshot' is gone"
     assert "rule:TR 3.4.2" in {d["doc_id"] for d in tools.rule_docs()}, "the prompt's example id exists"
@@ -309,7 +309,7 @@ def test_v7_addition_stays_under_its_budget():
     added = v7_addition()
     assert len(added) <= V7_ADDITION_MAX_CHARS, len(added)
     assert len(SYSTEM_PROMPT) == len(base_prompt()) + len(added) + len(v8_addition()) + len(v9_addition())
-    assert ASSISTANT_PROMPT_VERSION == "assistant-chat-v23" and "Prompt assistant-chat-v23." in SYSTEM_PROMPT
+    assert ASSISTANT_PROMPT_VERSION == "assistant-chat-v24" and "Prompt assistant-chat-v24." in SYSTEM_PROMPT
 
 
 def test_v8_engine_guidance_is_one_short_general_line():
@@ -729,12 +729,12 @@ def test_thinking_is_on_by_default_with_a_larger_token_limit():
     assert model.kwargs[0] == {"max_tokens": DEFAULT_MAX_TOKENS, "enable_thinking": False}
     result, model = turn("hi", preload=False, max_tokens=300)
     assert model.kwargs[0]["max_tokens"] == 300 and result.to_dict()["maxTokens"] == 300
-    assert (DEFAULT_THINKING_MAX_TOKENS, DEFAULT_MAX_TOKENS) == (2048, 1024)
+    assert (DEFAULT_THINKING_MAX_TOKENS, DEFAULT_MAX_TOKENS) == (8192, 1024)
     chat = ChatService(ScriptedModel(["a", "b"]))
     assert chat.enable_thinking is True and chat.preload is True and chat.max_tokens is None
     asyncio.run(chat.chat("s", "hi", preload=False))
     asyncio.run(chat.chat("s", "hi", thinking=False, preload=False))
-    assert chat.model.kwargs == [{"max_tokens": 2048, "enable_thinking": True},
+    assert chat.model.kwargs == [{"max_tokens": 8192, "enable_thinking": True},
                                  {"max_tokens": 1024, "enable_thinking": False}]
 
 

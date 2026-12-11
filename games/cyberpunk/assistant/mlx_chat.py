@@ -19,7 +19,7 @@ from harness.core.chat_worker import (DEFAULT_MAX_PROMPT_TOKENS, MAX_PROMPT_TOKE
                                       ChatWorkerError, context_length, prompt_cap, step_timeout)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_MODEL = "models/qwen3-8b-4bit"
+DEFAULT_MODEL = "models/qwen3.8-27b-8bit"
 WORKER_SCRIPT = REPO_ROOT / "scripts/mlx_chat_worker.py"
 
 

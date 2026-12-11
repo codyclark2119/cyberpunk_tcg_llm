@@ -176,8 +176,8 @@ and card questions with Qwen3 native tool calling, run on the Mac through MLX.
   ([docs/full-quiz-measure-2026-12-04.md](docs/full-quiz-measure-2026-12-04.md)):
   - Mixed quiz: all of `data/gold/quiz_mc_2026-11-13.jsonl` with `--pass-mark 53` (60 of its 64 questions are keyed).
   - Official test: all of `data/gold/official_basic_test.jsonl` (37 of 40 keyed).
-  - Pass bar (Cody): at least 53 of the 60 keyed mixed-quiz questions with the Qwen3-8B 4-bit. That is the old 35 of
-    40 (87.5%). Improve the 8B; gains are expected to carry to larger models.
+  - Pass bar (Cody, 2026-12-11): at least 53 of 60 on the full keyed quiz (docs/full-quiz-measure-2026-12-04.md). Model
+    size does not matter and speed is secondary: the default is the Qwen3.8-27B 8-bit.
   - The 40-question seeds are retired. An item gets the same answer in every sample, so seeds 1 to 3 were overlapping
     views of one answer set.
 - **Compare arms only within one batch, and judge a change by where its flips land.**

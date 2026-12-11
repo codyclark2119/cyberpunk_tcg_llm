@@ -454,7 +454,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="let Qwen3 think before answering (default on; --no-thinking to compare)")
     parser.add_argument("--max-tokens", type=int, default=None,
                         help=f"generation limit per model step, 1..{MAX_TOKENS_LIMIT} "
-                             "(default 2048 thinking, 1024 not)")
+                             "(default 8192 thinking, 1024 not)")
     parser.add_argument("--max-tool-calls", type=int, default=MAX_TOOL_CALLS,
                         help=f"model tool calls per question, 1..{MAX_TOOL_CALLS_LIMIT} (default {MAX_TOOL_CALLS})")
     parser.add_argument("--max-prompt-tokens", type=int, default=DEFAULT_MAX_PROMPT_TOKENS,

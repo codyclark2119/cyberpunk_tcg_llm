@@ -299,12 +299,12 @@ def test_fake_run_writes_header_records_and_summary_deterministically():
         "assistant_prompt_version": header["assistant_prompt_version"], "rules_version": header["rules_version"],
         "tournament_rules_version": "2026-12-03", "set": "data/gold/quiz_mc_2026-11-12.jsonl", "set_sha256": hashlib.sha256(GOLD.read_bytes()).hexdigest(),
         "set_items": 40, "items_run": 40, "ids": None, "limit": 0, "model": "fake", "adapter": None, "fake": True,
-        "thinking": True, "max_tokens": 2048, "max_tool_calls": 6, "preload": True, "preload_k": 5,
+        "thinking": True, "max_tokens": 8192, "max_tool_calls": 6, "preload": True, "preload_k": 5,
         "preload_chars": 8000, "tool_specs_sha256": tool_specs_sha256()}, header
     from games.cyberpunk.assistant.loop import ASSISTANT_PROMPT_VERSION
     from games.cyberpunk.prompts import RULES_VERSION, TOURNAMENT_RULES_VERSION
     assert header["assistant_prompt_version"] == ASSISTANT_PROMPT_VERSION and header["rules_version"] == RULES_VERSION
-    assert header["assistant_prompt_version"] == "assistant-chat-v23", "the default fake run names the v23 prompt"
+    assert header["assistant_prompt_version"] == "assistant-chat-v24", "the default fake run names the v24 prompt"
     assert header["tournament_rules_version"] == TOURNAMENT_RULES_VERSION
     assert len(items) == 40 and summary["kind"] == "summary"
     keys = {"kind", "id", "chosen", "correct", "outcome", "parse", "known_incorrect", "known_incorrect_hit",
