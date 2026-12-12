@@ -710,7 +710,7 @@ switchable so the Mac comparison can isolate it:
   trace with `auto: true` and do not count against the 6-call cap. The scorer
   preloads the question and its choices, the text `eval_retrieval.py` measures.
   Since prompt `assistant-chat-v5` it also adds implied rules (see Step limits).
-- **Thinking on** by default, with 2,048 tokens per model step (1,024 without).
+- **Thinking on** by default, with 2,048 tokens per model step (1,024 without); 8,192 since `assistant-chat-v24`.
 
 The A/B on the Mac (not yet run), each against the same set and snapshot:
 

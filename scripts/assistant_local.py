@@ -73,7 +73,7 @@ def main():
                         help="check an answer that says something cannot happen against the rules it rests on "
                              "(default on)")
     parser.add_argument("--max-tokens", type=int, default=None,
-                        help="generation limit per model step (default 2048 with thinking, 1024 without)")
+                        help="generation limit per model step (default 8192 with thinking, 1024 without)")
     parser.add_argument("--max-prompt-tokens", type=int, default=DEFAULT_MAX_PROMPT_TOKENS,
                         help=f"prompt cap per model step, 1..{MAX_PROMPT_TOKENS_LIMIT} (default {DEFAULT_MAX_PROMPT_TOKENS})")
     parser.add_argument("--worker-timeout", type=float, default=None,
